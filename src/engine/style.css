@@ -27,6 +27,10 @@
 html,body{min-height:100%}
 body{background:var(--paper);background-image:radial-gradient(var(--dot) 1px,transparent 1.2px);background-size:18px 18px;color:var(--ink);font:15px/1.5 var(--f-body);-webkit-font-smoothing:antialiased}
 .wrap{max-width:860px;margin:0 auto;padding-inline:16px;padding-block:18px 64px}
+/* screens with content side by side (diagram workshop, graph labs, key problems) use a wide window; reading text keeps its
+   own measure. Layouts inside ask their container, so they adapt in the page and in the overlay alike. */
+.wrap.wide{max-width:1400px}
+.wrap,.gmodal-card{container-type:inline-size}
 h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;letter-spacing:-.01em}
 h1{font-size:clamp(26px,5vw,36px);font-weight:800;font-stretch:118%;line-height:1.05}
 h2{font-size:21px;font-weight:750;font-stretch:112%}
@@ -374,6 +378,11 @@ textarea.key{min-height:84px;word-break:break-all}
 .pb-tag{margin-left:auto;font-family:var(--f-mono);font-size:11px;color:var(--muted)}
 .pb-also{font-size:12.5px;color:var(--muted);margin-top:4px}
 .pb-step{margin-top:10px;scroll-margin-top:12px}
+.pb-lay{min-width:0}
+@container (min-width:1080px){
+  .pb-lay:has(>.pb-stmt:is([open],article)){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:start}
+  .pb-lay:has(>.pb-stmt:is([open],article))>.pb-stmt{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto;margin-top:10px}
+  .pb-lay:has(>.pb-stmt:is([open],article))>.pb-main>:first-child{margin-top:10px}}
 .pb-res+.pb-res{margin-top:4px}
 .pb-answer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
 .pb-mat{display:inline-flex;flex-direction:column;gap:5px;padding:5px 8px;border-inline:2px solid var(--muted);border-radius:7px}
@@ -646,6 +655,13 @@ body:has(.pb-actions) .calc-fab{bottom:calc(84px + env(safe-area-inset-bottom,0p
 .gp-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:12px;align-items:start}
 .gp-side{display:flex;flex-direction:column;gap:10px;min-width:0}
 @media (max-width:760px){.gp-cols{grid-template-columns:minmax(0,1fr)}}
+@container (min-width:1080px){
+  .gp{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px 16px;align-items:start}
+  .gp-top,.gp-tabs{grid-column:1/-1}
+  .gp-stage{grid-column:1;grid-row:2}
+  .gp-ctl{grid-column:1;grid-row:3}
+  .gp-cols{grid-column:2;grid-row:2/span 2;grid-template-columns:minmax(0,1fr)}
+  .gp-svg{max-height:520px}}
 .gp-code,.gp-tb{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:10px 0 8px;min-width:0}
 .gp-code .eyebrow,.gp-tb .eyebrow{padding:0 12px 6px;display:block}
 .gp-code pre{margin:0;overflow-x:auto;font:11.5px/1.7 var(--f-mono)}
@@ -673,7 +689,7 @@ body:has(.pb-actions) .calc-fab{bottom:calc(84px + env(safe-area-inset-bottom,0p
 .anim-row .anim-btn{margin:0}
 .lesson .anim-btn{display:inline-flex;margin-top:10px}
 .gmodal{position:fixed;inset:0;z-index:60;background:rgba(10,14,20,.55);backdrop-filter:blur(3px);display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;padding:24px 12px;animation:gp-fade .2s ease}
-.gmodal-card{width:min(980px,100%);background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.gmodal-card{width:min(1400px,100%);background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 .gmodal-open{overflow:hidden}
 @keyframes gp-fade{from{opacity:0}}
 @media (max-width:560px){.gp-svg{max-height:none}.gp-b{min-width:34px;height:36px}.gp-scrub{order:9;flex-basis:100%}}
@@ -686,8 +702,20 @@ body:has(.pb-actions) .calc-fab{bottom:calc(84px + env(safe-area-inset-bottom,0p
 .bd-left{display:grid;gap:12px;min-width:0}
 .bd-right{position:sticky;top:10px;min-width:0}
 .bd-right .diagram{margin-top:0}
-/* on a phone: the decision, then the diagram it grows, then the statement (on paper: the statement first) */
-@media (max-width:900px){.bd{display:flex;flex-direction:column;gap:12px}.bd-left{display:contents}.bd-right{position:static;order:2}
+/* a wide window: statement | decision | diagram, the statement and the diagram held in view (when the statement is folded,
+   as while marking, back to two columns). On paper the statement sits beside the drawing card. */
+@container (min-width:1080px){
+  .bd:not(.solo):has(.bd-uod[open]){grid-template-columns:minmax(0,1.05fr) minmax(0,.9fr) minmax(0,1.25fr)}
+  .bd:not(.solo):has(.bd-uod[open]) .bd-left{display:contents}
+  .bd:not(.solo):has(.bd-uod[open]) .bd-uod{grid-column:1;grid-row:1}
+  .bd:not(.solo):has(.bd-uod[open]) .bd-step{grid-column:2;grid-row:1}
+  .bd:not(.solo):has(.bd-uod[open]) .bd-right{grid-column:3;grid-row:1}
+  .bd.solo{max-width:none}
+  .bd.solo .bd-left{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start;gap:16px}
+  .bd.solo .bd-step{position:sticky;top:10px}
+  .bd .bd-uod[open]{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}}
+/* narrow: the decision, then the diagram it grows, then the statement (on paper: the statement first) */
+@container (max-width:860px){.bd{display:flex;flex-direction:column;gap:12px}.bd-left{display:contents}.bd-right{position:static;order:2}
   .bd-step{order:1}.bd-uod{order:3}.bd-right,.bd-step,.bd-uod{min-width:0;max-width:100%}.bd-right .diagram{max-width:100%}.bd.paper .bd-uod{order:0}.bd-dg svg{min-width:520px}}
 .bd-uod{padding:14px 18px}
 .bd-uod>summary{cursor:pointer;list-style:none}

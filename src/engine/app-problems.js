@@ -170,7 +170,7 @@ function Problem() {
   const stmt = `<details class="card pb-stmt" id="pb-stmt" ${pb.stmtOpen ? 'open' : ''}><summary><span class="eyebrow">${esc(S_.src || 'Como no exame')}${S_.pts ? ` · ${pbNum(S_.pts)} valores` : ''}</span><span class="pb-stmt-t">${pb.stmtOpen ? 'Enunciado' : 'Ver enunciado'}</span></summary>
       <p class="qtext" style="margin-top:6px">${md(S_.stmt)}</p>${S_.d ? `<div class="diagram">${renderD(S_.d)}</div>` : ''}</details>`;
   const rows = pb.steps.slice(0, pb.i).map(pbRow).join('');   // only what comes before: a later step that is filled in would give away the answer
-  return `${head}${stmt}${rows ? `<div class="pb-work" aria-label="Contas feitas">${rows}</div>` : ''}${pbStep(x, k, typed.length)}`;
+  return `${head}<div class="pb-lay">${stmt}<div class="pb-main">${rows ? `<div class="pb-work" aria-label="Contas feitas">${rows}</div>` : ''}${pbStep(x, k, typed.length)}</div></div>`;
 }
 function pbSheet(T, S_) {
   const head = `<div class="qhead"><button class="btn small" data-act="pbQuit" aria-label="Sair do problema">←</button><span class="badge" style="--c:${T.c}"><span class="sw"></span>${T.short}</span><span class="badge kind">${pb.review ? 'Revisão' : PB_KIND[S_.kind]}</span></div>`;
@@ -178,11 +178,11 @@ function pbSheet(T, S_) {
       <p class="qtext" style="margin-top:6px">${md(S_.stmt)}</p>${S_.d ? `<div class="diagram">${renderD(S_.d)}</div>` : ''}</article>`;
   const boxes = pb.steps.map((x, j) => x.state === 'given' ? '' : `<div class="pb-res">${pbGrid(x, j)}${x.msg ? `<p class="pb-msg" role="status">${md(x.msg)}</p>` : ''}</div>`).join('');
   const all = pb.steps.filter(x => x.state !== 'given').length, left = pb.steps.filter(x => x.state === 'todo').length;
-  return `${head}${stmt}<article class="card pb-step" id="pbStep"><span class="eyebrow">Sem passos nem pistas, como no exame</span>
+  return `${head}<div class="pb-lay">${stmt}<div class="pb-main"><article class="card pb-step" id="pbStep"><span class="eyebrow">Sem passos nem pistas, como no exame</span>
     <p class="muted" style="margin-top:6px;font-size:13.5px">Resolve no papel e escreve aqui só os resultados. Verificas tudo no fim; o que estiver errado podes corrigir.</p>
     ${boxes}${pb.msg ? `<p class="pb-msg" role="status">${md(pb.msg)}</p>` : ''}
     ${cabPeek(pb.p.skill, 'pb:' + pb.p.id)}
-    <div class="pb-actions"><button class="btn primary" data-act="pbCheck">Verificar${left < all ? ` (faltam ${left})` : ''}</button><button class="btn pb-sign" data-act="pbSign" aria-label="Trocar o sinal da caixa ativa">±</button><span class="spacer"></span><button class="btn ghost small" data-act="pbHint">Não sei: ver a resolução</button></div></article>`;
+    <div class="pb-actions"><button class="btn primary" data-act="pbCheck">Verificar${left < all ? ` (faltam ${left})` : ''}</button><button class="btn pb-sign" data-act="pbSign" aria-label="Trocar o sinal da caixa ativa">±</button><span class="spacer"></span><button class="btn ghost small" data-act="pbHint">Não sei: ver a resolução</button></div></article></div></div>`;
 }
 function pbRow(y) {
   const tag = { clean: ['ok', 'à primeira'], helped: ['help', y.hints ? `com ${y.hints} pista${y.hints > 1 ? 's' : ''}` : 'corrigido'], revealed: ['rev', 'vista'], given: ['giv', y.byQ ? 'já fizeste' : 'já sabes'] }[y.state];

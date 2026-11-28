@@ -111,7 +111,7 @@ const BUILD = (() => {
 
     function control(p, x, fixed) {
       const ans = new Set(answers(p).map(String)), sel = new Set((fixed ? answers(p) : x.sel).map(String)), bad = new Set(x.bad.map(String));
-      if (p.kind === 'spans') return `<p class="muted bd-how">${fixed ? 'No texto ficam marcados os que contam.' : `Toca no enunciado, aqui em baixo, em cada um. ${sel.size ? `Marcaste ${sel.size}.` : ''}`}</p>`;
+      if (p.kind === 'spans') return `<p class="muted bd-how">${fixed ? 'No texto ficam marcados os que contam.' : `Toca em cada um no enunciado. ${sel.size ? `Marcaste ${sel.size}.` : ''}`}</p>`;
       if (p.kind === 'rows') return `<div class="bd-rows">${p.rows.map((r, j) => `<div class="bd-row"><span class="bd-rl">${md(r.lb)}</span><span class="seg">${r.o.map((o, k) => { const on = fixed ? acc(r.a)[0] === k : x.sel[j] === k;
           return `<button data-b="row" data-r="${j}" data-k="${k}" aria-pressed="${on}" class="${fixed && on ? 'ok' : !fixed && on && bad.has(String(j)) ? 'bad' : ''}" ${fixed ? 'disabled' : ''}>${esc(o)}</button>`; }).join('')}</span></div>`).join('')}</div>`;
       return `<div class="bd-opts ${p.kind}">${p.o.map((o, k) => { const on = sel.has(String(k)), cls = fixed ? (ans.has(String(k)) ? 'ok' : '') : on && bad.has(String(k)) ? 'bad' : on ? 'on' : '';
@@ -145,7 +145,7 @@ const BUILD = (() => {
       if (st.phase === 'draw') {
         const sec = Math.floor((Date.now() - st.t0) / 1000), lim = (b.min || 10) * 60;
         return `<article class="card bd-step"><span class="eyebrow">${opts.review ? 'Revisão · sem ajudas' : 'Volta 2 · no papel'}</span><h2 style="margin:6px 0">Desenha sozinho</h2>
-          <p>Lê o enunciado acima e desenha o diagrama numa folha, como no teste. Sem olhar para a volta 1. Quando acabares, corriges peça a peça com a grelha.</p>
+          <p>Lê o enunciado e desenha o diagrama numa folha, como no teste. Sem olhar para a volta 1. Quando acabares, corriges peça a peça com a grelha.</p>
           <p class="bd-timer mono" id="bdTimer">${fmtT(sec)} <span class="muted">/ ${b.min || 10} min sugeridos</span></p>
           <div class="row"><button class="btn primary" data-b="toMark">Já desenhei: corrigir →</button><button class="btn ghost small" data-b="watch">Não sei por onde começar: ver resolvido</button></div></article>`;
       }

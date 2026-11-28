@@ -33,6 +33,10 @@
 html,body{min-height:100%}
 body{background:var(--paper);background-image:radial-gradient(var(--dot) 1px,transparent 1.2px);background-size:18px 18px;color:var(--ink);font:15px/1.5 var(--f-body);-webkit-font-smoothing:antialiased}
 .wrap{max-width:860px;margin:0 auto;padding-inline:16px;padding-block:18px 64px}
+/* screens with content side by side (diagram workshop, graph labs, key problems) use a wide window; reading text keeps its
+   own measure. Layouts inside ask their container, so they adapt in the page and in the overlay alike. */
+.wrap.wide{max-width:1400px}
+.wrap,.gmodal-card{container-type:inline-size}
 h1,h2,h3{font-family:var(--f-display);text-wrap:balance;margin:0;letter-spacing:-.01em}
 h1{font-size:clamp(26px,5vw,36px);font-weight:800;font-stretch:118%;line-height:1.05}
 h2{font-size:21px;font-weight:750;font-stretch:112%}
@@ -380,6 +384,11 @@ textarea.key{min-height:84px;word-break:break-all}
 .pb-tag{margin-left:auto;font-family:var(--f-mono);font-size:11px;color:var(--muted)}
 .pb-also{font-size:12.5px;color:var(--muted);margin-top:4px}
 .pb-step{margin-top:10px;scroll-margin-top:12px}
+.pb-lay{min-width:0}
+@container (min-width:1080px){
+  .pb-lay:has(>.pb-stmt:is([open],article)){display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:16px;align-items:start}
+  .pb-lay:has(>.pb-stmt:is([open],article))>.pb-stmt{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto;margin-top:10px}
+  .pb-lay:has(>.pb-stmt:is([open],article))>.pb-main>:first-child{margin-top:10px}}
 .pb-res+.pb-res{margin-top:4px}
 .pb-answer{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:14px}
 .pb-mat{display:inline-flex;flex-direction:column;gap:5px;padding:5px 8px;border-inline:2px solid var(--muted);border-radius:7px}
@@ -652,6 +661,13 @@ body:has(.pb-actions) .calc-fab{bottom:calc(84px + env(safe-area-inset-bottom,0p
 .gp-cols{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.05fr);gap:12px;align-items:start}
 .gp-side{display:flex;flex-direction:column;gap:10px;min-width:0}
 @media (max-width:760px){.gp-cols{grid-template-columns:minmax(0,1fr)}}
+@container (min-width:1080px){
+  .gp{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:12px 16px;align-items:start}
+  .gp-top,.gp-tabs{grid-column:1/-1}
+  .gp-stage{grid-column:1;grid-row:2}
+  .gp-ctl{grid-column:1;grid-row:3}
+  .gp-cols{grid-column:2;grid-row:2/span 2;grid-template-columns:minmax(0,1fr)}
+  .gp-svg{max-height:520px}}
 .gp-code,.gp-tb{border:1px solid var(--line);border-radius:10px;background:var(--panel);padding:10px 0 8px;min-width:0}
 .gp-code .eyebrow,.gp-tb .eyebrow{padding:0 12px 6px;display:block}
 .gp-code pre{margin:0;overflow-x:auto;font:11.5px/1.7 var(--f-mono)}
@@ -679,7 +695,7 @@ body:has(.pb-actions) .calc-fab{bottom:calc(84px + env(safe-area-inset-bottom,0p
 .anim-row .anim-btn{margin:0}
 .lesson .anim-btn{display:inline-flex;margin-top:10px}
 .gmodal{position:fixed;inset:0;z-index:60;background:rgba(10,14,20,.55);backdrop-filter:blur(3px);display:flex;justify-content:center;align-items:flex-start;overflow-y:auto;padding:24px 12px;animation:gp-fade .2s ease}
-.gmodal-card{width:min(980px,100%);background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
+.gmodal-card{width:min(1400px,100%);background:var(--paper);border:1px solid var(--line);border-radius:14px;padding:16px;box-shadow:0 20px 60px rgba(0,0,0,.35)}
 .gmodal-open{overflow:hidden}
 @keyframes gp-fade{from{opacity:0}}
 @media (max-width:560px){.gp-svg{max-height:none}.gp-b{min-width:34px;height:36px}.gp-scrub{order:9;flex-basis:100%}}
@@ -692,8 +708,20 @@ body:has(.pb-actions) .calc-fab{bottom:calc(84px + env(safe-area-inset-bottom,0p
 .bd-left{display:grid;gap:12px;min-width:0}
 .bd-right{position:sticky;top:10px;min-width:0}
 .bd-right .diagram{margin-top:0}
-/* on a phone: the decision, then the diagram it grows, then the statement (on paper: the statement first) */
-@media (max-width:900px){.bd{display:flex;flex-direction:column;gap:12px}.bd-left{display:contents}.bd-right{position:static;order:2}
+/* a wide window: statement | decision | diagram, the statement and the diagram held in view (when the statement is folded,
+   as while marking, back to two columns). On paper the statement sits beside the drawing card. */
+@container (min-width:1080px){
+  .bd:not(.solo):has(.bd-uod[open]){grid-template-columns:minmax(0,1.05fr) minmax(0,.9fr) minmax(0,1.25fr)}
+  .bd:not(.solo):has(.bd-uod[open]) .bd-left{display:contents}
+  .bd:not(.solo):has(.bd-uod[open]) .bd-uod{grid-column:1;grid-row:1}
+  .bd:not(.solo):has(.bd-uod[open]) .bd-step{grid-column:2;grid-row:1}
+  .bd:not(.solo):has(.bd-uod[open]) .bd-right{grid-column:3;grid-row:1}
+  .bd.solo{max-width:none}
+  .bd.solo .bd-left{grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);align-items:start;gap:16px}
+  .bd.solo .bd-step{position:sticky;top:10px}
+  .bd .bd-uod[open]{position:sticky;top:10px;max-height:calc(100vh - 20px);overflow:auto}}
+/* narrow: the decision, then the diagram it grows, then the statement (on paper: the statement first) */
+@container (max-width:860px){.bd{display:flex;flex-direction:column;gap:12px}.bd-left{display:contents}.bd-right{position:static;order:2}
   .bd-step{order:1}.bd-uod{order:3}.bd-right,.bd-step,.bd-uod{min-width:0;max-width:100%}.bd-right .diagram{max-width:100%}.bd.paper .bd-uod{order:0}.bd-dg svg{min-width:520px}}
 .bd-uod{padding:14px 18px}
 .bd-uod>summary{cursor:pointer;list-style:none}
@@ -6950,8 +6978,8 @@ STUDY.builds('ams', [
     { id: 'p3', kind: 'one', phase: 'include', from: ['b3b', 'b9'], el: ['U3', 'i1'],
       ask: 'Criar o plano começa sempre por selecionar um pacote ativo, e consultar pacotes também se faz sozinho (B9). Que relação entre os dois casos?',
       o: ['«include» de Criar plano para Consultar pacotes', '«extend» de Consultar pacotes para Criar plano', '«include» de Consultar pacotes para Criar plano', 'Generalização de Criar plano em Consultar pacotes'], a: 0,
-      why: { 1: 'O extend é para o que é opcional; selecionar o pacote é obrigatório para criar o plano.', 2: 'A seta do include vai da base (Criar plano) para o incluído (Consultar pacotes).', 3: 'Criar plano não é um tipo de consulta.' },
-      e: 'Passo **obrigatório** e **reutilizável**: Criar plano de formação «include» **Consultar pacotes de formação**. É o include que o enunciado pede.',
+      why: { 1: 'O extend é para o que é opcional, e selecionar o pacote é obrigatório para criar o plano (B3b). O «pode» de B9 diz quem pode e quando, não que o passo seja opcional.', 2: 'A seta do include vai da base (Criar plano) para o incluído (Consultar pacotes).', 3: 'Criar plano não é um tipo de consulta.' },
+      e: 'Passo **obrigatório** (B3b: criar o plano começa por selecionar o pacote) e **reutilizável**: Criar plano de formação «include» **Consultar pacotes de formação**. O «pode ser» de B9 é permissão (qualquer comercial, com o pacote ativo), não um passo opcional. É o include que o enunciado pede.',
       rub: 'Criar plano de formação «include» Consultar pacotes de formação (seta da base para o incluído)', pts: 0.5 },
     { id: 'p4', kind: 'one', phase: 'Ator de suporte', from: ['b3b'], el: ['Doc', 'a-doc'],
       ask: 'O sistema envia uma confirmação por email ao docente associado quando o plano é criado. Como entra o Docente?',
@@ -25083,6 +25111,7 @@ function courseProgress(c) {
 
 /* ---------- view router ---------- */
 let view = { name: 'home' };
+const WIDE_VIEWS = ['build', 'glab', 'problem'];
 let ses = null; // active session
 function go(name, extra = {}) { view = Object.assign({ name }, extra); renderView(); window.scrollTo({ top: 0, behavior: 'instant' in window ? 'instant' : 'auto' }); }
 function renderView() {
@@ -25091,6 +25120,7 @@ function renderView() {
   const v = C || view.name === 'sync' ? view.name : 'courses';
   const html = v === 'courses' ? Courses() : v === 'home' ? Home() : v === 'quiz' ? Quiz() : v === 'lesson' ? LessonScreen() : v === 'results' ? Results() : v === 'library' ? Library() : v === 'reader' ? Reader() : v === 'bank' ? Bank() : v === 'notes' ? Notes() : v === 'learnpick' ? LearnPick() : v === 'reviewpick' ? ReviewPick() : v === 'routepick' ? RoutePick() : v === 'brief' ? BriefScreen() : v === 'sync' ? Sync() : v === 'ready' ? Ready() : v === 'past' ? Past() : v === 'sheet' ? Sheet() : v === 'formulas' ? Formulas() : v === 'recap' ? Recap() : v === 'prob' ? ProblemPick() : v === 'problem' ? Problem() : v === 'glab' ? GraphLab() : v === 'builds' ? BuildList() : v === 'build' ? BuildScreen() : Home();
   document.documentElement.dataset.course = C && v !== 'courses' && v !== 'sync' ? C.id : '';
+  $app.classList.toggle('wide', WIDE_VIEWS.includes(v));   // side-by-side screens get the room a wide window has
   $app.innerHTML = Top() + html;
   document.title = C && v !== 'courses' ? `${C.code} · Estudo IST` : 'Estudo IST';
   if (v === 'quiz') afterQuizRender();
@@ -25565,7 +25595,7 @@ function Problem() {
   const stmt = `<details class="card pb-stmt" id="pb-stmt" ${pb.stmtOpen ? 'open' : ''}><summary><span class="eyebrow">${esc(S_.src || 'Como no exame')}${S_.pts ? ` · ${pbNum(S_.pts)} valores` : ''}</span><span class="pb-stmt-t">${pb.stmtOpen ? 'Enunciado' : 'Ver enunciado'}</span></summary>
       <p class="qtext" style="margin-top:6px">${md(S_.stmt)}</p>${S_.d ? `<div class="diagram">${renderD(S_.d)}</div>` : ''}</details>`;
   const rows = pb.steps.slice(0, pb.i).map(pbRow).join('');   // only what comes before: a later step that is filled in would give away the answer
-  return `${head}${stmt}${rows ? `<div class="pb-work" aria-label="Contas feitas">${rows}</div>` : ''}${pbStep(x, k, typed.length)}`;
+  return `${head}<div class="pb-lay">${stmt}<div class="pb-main">${rows ? `<div class="pb-work" aria-label="Contas feitas">${rows}</div>` : ''}${pbStep(x, k, typed.length)}</div></div>`;
 }
 function pbSheet(T, S_) {
   const head = `<div class="qhead"><button class="btn small" data-act="pbQuit" aria-label="Sair do problema">←</button><span class="badge" style="--c:${T.c}"><span class="sw"></span>${T.short}</span><span class="badge kind">${pb.review ? 'Revisão' : PB_KIND[S_.kind]}</span></div>`;
@@ -25573,11 +25603,11 @@ function pbSheet(T, S_) {
       <p class="qtext" style="margin-top:6px">${md(S_.stmt)}</p>${S_.d ? `<div class="diagram">${renderD(S_.d)}</div>` : ''}</article>`;
   const boxes = pb.steps.map((x, j) => x.state === 'given' ? '' : `<div class="pb-res">${pbGrid(x, j)}${x.msg ? `<p class="pb-msg" role="status">${md(x.msg)}</p>` : ''}</div>`).join('');
   const all = pb.steps.filter(x => x.state !== 'given').length, left = pb.steps.filter(x => x.state === 'todo').length;
-  return `${head}${stmt}<article class="card pb-step" id="pbStep"><span class="eyebrow">Sem passos nem pistas, como no exame</span>
+  return `${head}<div class="pb-lay">${stmt}<div class="pb-main"><article class="card pb-step" id="pbStep"><span class="eyebrow">Sem passos nem pistas, como no exame</span>
     <p class="muted" style="margin-top:6px;font-size:13.5px">Resolve no papel e escreve aqui só os resultados. Verificas tudo no fim; o que estiver errado podes corrigir.</p>
     ${boxes}${pb.msg ? `<p class="pb-msg" role="status">${md(pb.msg)}</p>` : ''}
     ${cabPeek(pb.p.skill, 'pb:' + pb.p.id)}
-    <div class="pb-actions"><button class="btn primary" data-act="pbCheck">Verificar${left < all ? ` (faltam ${left})` : ''}</button><button class="btn pb-sign" data-act="pbSign" aria-label="Trocar o sinal da caixa ativa">±</button><span class="spacer"></span><button class="btn ghost small" data-act="pbHint">Não sei: ver a resolução</button></div></article>`;
+    <div class="pb-actions"><button class="btn primary" data-act="pbCheck">Verificar${left < all ? ` (faltam ${left})` : ''}</button><button class="btn pb-sign" data-act="pbSign" aria-label="Trocar o sinal da caixa ativa">±</button><span class="spacer"></span><button class="btn ghost small" data-act="pbHint">Não sei: ver a resolução</button></div></article></div></div>`;
 }
 function pbRow(y) {
   const tag = { clean: ['ok', 'à primeira'], helped: ['help', y.hints ? `com ${y.hints} pista${y.hints > 1 ? 's' : ''}` : 'corrigido'], revealed: ['rev', 'vista'], given: ['giv', y.byQ ? 'já fizeste' : 'já sabes'] }[y.state];
@@ -26745,7 +26775,7 @@ const BUILD = (() => {
 
     function control(p, x, fixed) {
       const ans = new Set(answers(p).map(String)), sel = new Set((fixed ? answers(p) : x.sel).map(String)), bad = new Set(x.bad.map(String));
-      if (p.kind === 'spans') return `<p class="muted bd-how">${fixed ? 'No texto ficam marcados os que contam.' : `Toca no enunciado, aqui em baixo, em cada um. ${sel.size ? `Marcaste ${sel.size}.` : ''}`}</p>`;
+      if (p.kind === 'spans') return `<p class="muted bd-how">${fixed ? 'No texto ficam marcados os que contam.' : `Toca em cada um no enunciado. ${sel.size ? `Marcaste ${sel.size}.` : ''}`}</p>`;
       if (p.kind === 'rows') return `<div class="bd-rows">${p.rows.map((r, j) => `<div class="bd-row"><span class="bd-rl">${md(r.lb)}</span><span class="seg">${r.o.map((o, k) => { const on = fixed ? acc(r.a)[0] === k : x.sel[j] === k;
           return `<button data-b="row" data-r="${j}" data-k="${k}" aria-pressed="${on}" class="${fixed && on ? 'ok' : !fixed && on && bad.has(String(j)) ? 'bad' : ''}" ${fixed ? 'disabled' : ''}>${esc(o)}</button>`; }).join('')}</span></div>`).join('')}</div>`;
       return `<div class="bd-opts ${p.kind}">${p.o.map((o, k) => { const on = sel.has(String(k)), cls = fixed ? (ans.has(String(k)) ? 'ok' : '') : on && bad.has(String(k)) ? 'bad' : on ? 'on' : '';
@@ -26779,7 +26809,7 @@ const BUILD = (() => {
       if (st.phase === 'draw') {
         const sec = Math.floor((Date.now() - st.t0) / 1000), lim = (b.min || 10) * 60;
         return `<article class="card bd-step"><span class="eyebrow">${opts.review ? 'Revisão · sem ajudas' : 'Volta 2 · no papel'}</span><h2 style="margin:6px 0">Desenha sozinho</h2>
-          <p>Lê o enunciado acima e desenha o diagrama numa folha, como no teste. Sem olhar para a volta 1. Quando acabares, corriges peça a peça com a grelha.</p>
+          <p>Lê o enunciado e desenha o diagrama numa folha, como no teste. Sem olhar para a volta 1. Quando acabares, corriges peça a peça com a grelha.</p>
           <p class="bd-timer mono" id="bdTimer">${fmtT(sec)} <span class="muted">/ ${b.min || 10} min sugeridos</span></p>
           <div class="row"><button class="btn primary" data-b="toMark">Já desenhei: corrigir →</button><button class="btn ghost small" data-b="watch">Não sei por onde começar: ver resolvido</button></div></article>`;
       }

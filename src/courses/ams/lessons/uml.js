@@ -301,12 +301,14 @@ STUDY.lessons('ams', [
   html: `<p>Um <b>diagrama de sequência</b> representa interações entre objetos <b>ao longo do tempo</b> (de cima para baixo), num contexto de execução específico. É um diagrama de interação.</p>
   ${U(atm, 'O caso Validar utilizador do ATM como diagrama de sequência.')}
   <ul><li><b>Lifeline</b>: um participante (um objeto <i>:Classe</i>, o sistema, ou um ator) com uma linha tracejada para baixo: o seu tempo de vida.</li>
-  <li><b>Mensagem síncrona</b>: seta cheia (quem envia espera); <b>resposta</b>: seta tracejada aberta; <b>assíncrona</b>: seta aberta (não espera).</li>
+  <li><b>Mensagem síncrona</b>: linha contínua, ponta cheia ▶. Quem envia espera.</li>
+  <li><b>Retorno</b> (a resposta que volta a quem enviou): linha tracejada, ponta aberta.</li>
+  <li><b>Mensagem assíncrona</b>: linha contínua, ponta aberta. Quem envia não espera.</li>
   <li><b>Self-message</b>: o objeto envia a si próprio (o sistema valida os dados).</li>
   <li><b>Barra de ativação</b>: quando o objeto está a executar.</li>
   <li><b>Criação</b> «create» (o objeto aparece a meio) e <b>destruição</b> ✕ no fim da lifeline.</li></ul>
   <p>No exemplo dos slides, <i>:ShoppingCart</i> e <i>:Order</i> já existem quando a interação começa; <i>o1:OrderLine</i> é criada a meio e destruída no fim.</p>`,
-  key: 'Tempo de cima para baixo. Lifelines (atores, sistema, objetos); síncrona ▶ cheia, resposta tracejada, assíncrona aberta; self-message para o que o sistema faz sozinho.' },
+  key: 'Tempo de cima para baixo. Lifelines (atores, sistema, objetos); síncrona contínua ▶ cheia, retorno tracejado, assíncrona contínua aberta; self-message para o que o sistema faz sozinho.' },
 { id: 'seq-frag', t: 'seq', title: 'Fragmentos combinados: alt, opt, loop',
   html: `<p>Um <b>fragmento combinado</b> é uma caixa com um <b>operador</b> que estrutura parte da interação:</p>
   ${U(frags, 'opt: inscreve só se não deve nada. loop: envia o horário de cada disciplina.')}

@@ -972,9 +972,9 @@ mark.bd-sp{cursor:default;border:0;border-bottom:2px solid var(--good);backgroun
 .lesson .trap{margin:10px 0;padding:10px 12px;border-left:3px solid var(--bad);background:color-mix(in srgb,var(--bad) 7%,var(--panel));border-radius:0 8px 8px 0;font-size:15.5px}
 
 /* IEco: topic colours (global, used by chips) */
-:root{ --t-mkt:#2F6FDB; --t-sd:#0F7A5A; --t-surp:#B4235A; --t-tax:#8A5A12; --t-pub:#5B5FD6; --t-info:#0E7C8C; --t-pow:#A0522D; --t-ext:#C2410C; --t-env:#2E8B57; --t-iex:#C2392F; }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){ --t-mkt:#7EA8FF; --t-sd:#4FD1A0; --t-surp:#FF7AAE; --t-tax:#E3B25F; --t-pub:#A3A6FF; --t-info:#5CD4E3; --t-pow:#E0A07A; --t-ext:#FF8F5C; --t-env:#6FE0A0; --t-iex:#FF7468; }}
-:root[data-theme="dark"]{ --t-mkt:#7EA8FF; --t-sd:#4FD1A0; --t-surp:#FF7AAE; --t-tax:#E3B25F; --t-pub:#A3A6FF; --t-info:#5CD4E3; --t-pow:#E0A07A; --t-ext:#FF8F5C; --t-env:#6FE0A0; --t-iex:#FF7468; }
+:root{ --t-mkt:#2F6FDB; --t-sd:#0F7A5A; --t-surp:#B4235A; --t-tax:#8A5A12; --t-pub:#5B5FD6; --t-info:#0E7C8C; --t-pow:#A0522D; --t-ext:#C2410C; --t-env:#2E8B57; --t-iex:#C2392F; --t-gdp:#1E40AF; --t-cyc:#475569; --t-grow:#4D7C0F; --t-inov:#B45309; --t-infl:#A21CAF; --t-infc:#9F1239; --t-money:#0369A1; --t-bank:#6B21A8; }
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){ --t-mkt:#7EA8FF; --t-sd:#4FD1A0; --t-surp:#FF7AAE; --t-tax:#E3B25F; --t-pub:#A3A6FF; --t-info:#5CD4E3; --t-pow:#E0A07A; --t-ext:#FF8F5C; --t-env:#6FE0A0; --t-iex:#FF7468; --t-gdp:#93B4FF; --t-cyc:#A9B6C9; --t-grow:#A7D96B; --t-inov:#F7B955; --t-infl:#EE8BFA; --t-infc:#FF8FA3; --t-money:#7CC8F8; --t-bank:#C99BFF; }}
+:root[data-theme="dark"]{ --t-mkt:#7EA8FF; --t-sd:#4FD1A0; --t-surp:#FF7AAE; --t-tax:#E3B25F; --t-pub:#A3A6FF; --t-info:#5CD4E3; --t-pow:#E0A07A; --t-ext:#FF8F5C; --t-env:#6FE0A0; --t-iex:#FF7468; --t-gdp:#93B4FF; --t-cyc:#A9B6C9; --t-grow:#A7D96B; --t-inov:#F7B955; --t-infl:#EE8BFA; --t-infc:#FF8FA3; --t-money:#7CC8F8; --t-bank:#C99BFF; }
 
 /* IEco look: green token (a euro coin finding its equilibrium) */
 :root[data-course="ieco"]{ --token:#0F8A5F; }
@@ -20511,7 +20511,8 @@ STUDY.course({
   group: { id: 'hacs', title: 'HACS', eyebrow: 'Fora do plano principal',
     desc: 'Humanidades, Artes e Ciências Sociais: fora da engenharia, mas também para estudar a sério.' },
   tagline: 'Da procura ao planeta.',
-  // Topics by chapter of the programme (1. Mercados e o Papel do Governo, 2. Falhas de Mercado & Ambiente).
+  // Topics by chapter of the programme (1. Mercados e o Papel do Governo, 2. Falhas de Mercado & Ambiente,
+  // 3. Crescimento Económico e Progresso Tecnológico, 5. Inflação, Moeda e Bancos).
   // Later chapters are added here, before exam, as they arrive.
   topics: {
     mkt:  { label: 'Economias de mercado', short: 'Mercado', c: 'var(--t-mkt)' },
@@ -20524,6 +20525,16 @@ STUDY.course({
     pow:  { label: 'Poder de mercado', short: 'Poder de mercado', c: 'var(--t-pow)' },
     ext:  { label: 'Externalidades e como corrigi-las', short: 'Externalidades', c: 'var(--t-ext)' },
     env:  { label: 'Ambiente e alterações climáticas', short: 'Ambiente', c: 'var(--t-env)' },
+    // 3. Crescimento Económico e Progresso Tecnológico
+    gdp:  { label: 'PIB e contas nacionais', short: 'PIB', c: 'var(--t-gdp)' },
+    cyc:  { label: 'Ciclos económicos e choques', short: 'Ciclos', c: 'var(--t-cyc)' },
+    grow: { label: 'Produção, tecnologia e crescimento', short: 'Crescimento', c: 'var(--t-grow)' },
+    inov: { label: 'Inovação e patentes', short: 'Inovação', c: 'var(--t-inov)' },
+    // 5. Inflação, Moeda e Bancos
+    infl: { label: 'Inflação: definir e medir', short: 'Medir a inflação', c: 'var(--t-infl)' },
+    infc: { label: 'Custos e causas da inflação', short: 'Causas da inflação', c: 'var(--t-infc)' },
+    money: { label: 'Moeda, juro e empréstimos', short: 'Moeda e juro', c: 'var(--t-money)' },
+    bank: { label: 'Bancos e crédito', short: 'Bancos', c: 'var(--t-bank)' },
     exam: { label: 'Estilo do exame (caderno de exercícios)', short: 'Exame', c: 'var(--t-iex)' },
   },
   // Nota final = 0,5 projeto + 0,5 exame (mínimo 8 no exame). The study app covers the exam.
@@ -20564,6 +20575,50 @@ STUDY.course({
     pv: { t: 'env', name: 'Valor presente (desconto)', f: 'VP = B / (1 + r)ᵗ',
       legend: [['B', 'o custo ou benefício que acontece daqui a t anos'], ['r', 'a taxa de desconto por ano'], ['t', 'quantos anos faltam']],
       note: 'Com r alto, danos climáticos daqui a 100 anos quase não contam hoje: é o dilema do desconto intertemporal.' },
+    gdp: { t: 'gdp', name: 'PIB pela ótica da despesa', f: 'PIB = C + I + G + X − M',
+      legend: [['C', 'consumo privado: despesa das famílias em bens e serviços'], ['I', 'investimento: novos bens de capital (equipamentos, edifícios, habitação nova) e inventários'], ['G', 'gastos do Governo em bens e serviços, sem as transferências'], ['X', 'exportações'], ['M', 'importações']],
+      note: 'X − M são as exportações líquidas (balança comercial). As três óticas dão o mesmo valor: produção (Σ VAB), rendimento (W + J + L + R) e despesa.' },
+    vab: { t: 'gdp', name: 'PIB pela ótica da produção', f: 'PIB = Σ VAB',
+      legend: [['VAB', 'valor acrescentado bruto de cada empresa: o valor do que vende menos os bens intermédios que comprou a outras empresas'], ['Σ', 'a soma sobre todas as empresas da economia']],
+      note: 'Somar o valor acrescentado de cada etapa dá o mesmo que contar só o bem final: trigo a 2 € e pão a 3 € → PIB = 2 + (3 − 2) = 3 €.' },
+    growth: { t: 'gdp', name: 'Taxa de crescimento do PIB', f: 'g = (Yₜ − Yₜ₋₁) / Yₜ₋₁ × 100',
+      legend: [['g', 'a taxa de crescimento, em %'], ['Yₜ', 'o PIB deste período (ano ou trimestre)'], ['Yₜ₋₁', 'o PIB do período anterior']],
+      note: 'Com o PIB real dá o crescimento da produção; com o nominal mistura produção e preços. Crescimento real ≈ crescimento nominal − inflação.' },
+    prodfn: { t: 'grow', name: 'Função de produção da economia', f: 'Y = A × f(K, L)',
+      legend: [['Y', 'o produto (output) da economia'], ['A', 'a tecnologia: a produtividade da economia'], ['K', 'o capital: infraestruturas e equipamento'], ['L', 'o trabalho (a mão de obra, não a população toda)']],
+      note: 'O progresso tecnológico sobe A: com os mesmos K e L produz-se mais, e a curva desloca-se para cima.' },
+    pmg: { t: 'grow', name: 'Produto marginal', f: 'Pmg = ΔY / ΔL',
+      legend: [['ΔY', 'quanto muda o output'], ['ΔL', 'a variação de uma unidade do input (mais uma hora, mais um trabalhador), com os outros constantes']],
+      note: 'É a inclinação da função de produção nesse ponto. Numa curva côncava vai descendo: produto marginal decrescente.' },
+    pme: { t: 'grow', name: 'Produto médio', f: 'Pme = Y / L',
+      legend: [['Y', 'o output total'], ['L', 'a quantidade total do input']],
+      note: 'É a inclinação da reta da origem até ao ponto da curva. Ex.: nota 15 com 4 horas → 3,75 valores por hora.' },
+    infl: { t: 'infl', name: 'Taxa de inflação', f: 'π = (Pₜ − Pₜ₋₁) / Pₜ₋₁ × 100',
+      legend: [['π', 'a taxa de inflação, em %'], ['Pₜ', 'o índice de preços deste ano (IPC ou deflator)'], ['Pₜ₋₁', 'o índice de preços do ano anterior']],
+      note: 'π < 0 é deflação. Se π desce mas continua positiva, é desinflação.' },
+    ipc: { t: 'infl', name: 'Índice de Preços no Consumidor', f: 'IPCₜ = custo do cabazₜ / custo do cabaz₀ × 100',
+      legend: [['custo do cabazₜ', 'o que custa, aos preços do ano t, o cabaz de bens fixado no ano base'], ['custo do cabaz₀', 'o que esse mesmo cabaz custava no ano base'], ['0', 'o ano base, em que o IPC é 100']],
+      note: 'As quantidades do cabaz ficam fixas (as do ano base); só os preços mudam. Preço de cada bem = despesa / quantidade.' },
+    defl: { t: 'infl', name: 'Deflator do PIB', f: 'Deflator = PIB nominal / PIB real × 100',
+      legend: [['PIB nominal', 'a produção a preços correntes (os desse ano)'], ['PIB real', 'a produção a preços constantes do ano base']],
+      note: 'No ano base nominal = real e o deflator é 100. Dado o deflator: PIB real = PIB nominal / (deflator / 100).' },
+    realw: { t: 'infc', name: 'Salário real', f: 'Salário real = salário nominal / nível de preços',
+      legend: [['salário nominal', 'o salário em euros'], ['nível de preços', 'um índice de preços, como o IPC (em fração: 110 → 1,10)']],
+      note: 'Mede o poder de compra. Se salários e preços sobem 5%, o salário real fica igual.' },
+    borrow: { t: 'money', name: 'Quanto pedir emprestado', f: 'Pede-se emprestado até ρ = r',
+      legend: [['ρ', 'a taxa de desconto: a impaciência, o benefício marginal de antecipar consumo'], ['r', 'a taxa de juro: o custo marginal de antecipar consumo']],
+      note: 'Se ρ > r, vale a pena pedir mais emprestado; se ρ < r, pedir menos ou poupar.' },
+    broad: { t: 'bank', name: 'Agregado monetário lato', f: 'Moeda em sentido lato = base monetária + moeda bancária',
+      legend: [['base monetária', 'notas, moedas e reservas dos bancos, criadas pelo banco central'], ['moeda bancária', 'a moeda criada pelos bancos comerciais quando concedem empréstimos (depósitos à ordem)']],
+      note: 'Em inglês: broad money = base money + bank money. Logo, base monetária = moeda lata − moeda bancária.' },
+  },
+  // Abbreviations: a tap on the first one in each text explains it (README).
+  glossary: {
+    PIB: 'Produto Interno Bruto: o valor de todos os bens e serviços finais produzidos num país num período.',
+    VAB: 'Valor Acrescentado Bruto: o que uma empresa vende menos os bens intermédios que comprou. A soma dos VAB é o PIB.',
+    PPP: 'Paridade de Poder de Compra (purchasing power parity): corrige as diferenças de preços entre países, para comparar o que o rendimento compra.',
+    IPC: 'Índice de Preços no Consumidor: o preço de um cabaz representativo de bens de consumo, face a um ano base (= 100).',
+    IHPC: 'Índice Harmonizado de Preços no Consumidor: o IPC calculado da mesma forma em todos os países da União Europeia, para os comparar.',
   },
   importHelp: {
     notes: 'Usa os termos das aulas (procura, oferta, excedente do consumidor, carga excedente…) em português de Portugal.',
@@ -20910,6 +20965,244 @@ STUDY.lessons('ieco', [
   key: 'Dilema do prisioneiro: a estratégia dominante de cada um leva a um equilíbrio pior para todos.' },
 ]);
 })();
+
+/* --- courses/ieco/lessons/growth.js --- */
+/* ===== Lessons: chapter 3, Crescimento Económico e Progresso Tecnológico ===== */
+(() => {
+// Production function of a student: hours of study → exam mark (our own numbers; concave = diminishing marginal product).
+const study = { sd: { r: [6, 20], ax: ['horas', 'nota'], ln: [{ n: 'f(h)', p: [[0, 0], [1, 6], [2, 10], [3, 13], [4, 15], [5, 16], [6, 16.5]], c: 'g' }], g: [[2, 10], [4, 15]], pt: [{ q: 2, p: 10 }, { q: 4, p: 15 }] } };
+STUDY.lessons('ieco', [
+/* ---------------- PIB ---------------- */
+{ id: 'g-gdp', t: 'gdp', title: 'PIB: o que mede e como comparar',
+  html: `<p>O <b>Produto Interno Bruto</b> (PIB) mede o <b>valor de todos os bens e serviços finais</b> produzidos numa região (país, cidade) num determinado período.</p>
+  <ul><li><b>Só bens finais</b>: o trigo que o padeiro compra já está dentro do preço do pão. Somar os dois seria <b>dupla contagem</b>.</li>
+  <li>O <b>nível</b> do PIB mede a produção total, e também o rendimento total da economia. A <b>taxa de crescimento</b> mede a rapidez com que esse valor muda: {f:growth}.</li></ul>
+  <p><b>Como comparar?</b></p>
+  <ul><li><b>PIB per capita</b> = PIB / população. Compara países de tamanhos diferentes: um país grande tem PIB alto sem que cada pessoa tenha muito.</li>
+  <li><b>Nominal vs real</b>: o nominal usa os preços de cada ano; o real usa os preços <b>constantes</b> de um ano base. Só o real diz se se produziu <b>mais</b> (e não apenas mais caro).</li>
+  <li><b>PPP</b> (paridade de poder de compra): corrige as diferenças de preços entre países, para comparar o que o rendimento compra de facto.</li></ul>
+  <p><b>Limitações</b>: o PIB não conta o <b>tempo livre</b>, o <b>ambiente</b>, o trabalho doméstico nem a <b>desigualdade</b>. Uma cheia ou um terramoto até podem <b>subir</b> o PIB (reconstrução) enquanto o bem-estar desce.</p>
+  <p>Duas questões centrais da macroeconomia: como garantir <b>crescimento sustentado</b> (longo prazo) e como reagir às <b>flutuações do ciclo</b> (curto prazo).</p>`,
+  key: 'PIB = valor dos bens e serviços FINAIS. Per capita para comparar países; real para comparar anos; não mede lazer, ambiente nem desigualdade.' },
+{ id: 'g-three', t: 'gdp', title: 'As três óticas: produção, rendimento e despesa',
+  html: `<p>As <b>Contas Nacionais</b> medem a produção e a despesa de um país. Há três métodos, que dão a <b>mesma grandeza</b> vista de lados diferentes:</p>
+  <ul><li><b>Produção</b>: o valor do que foi produzido, somando o valor acrescentado de cada empresa: {f:vab}.</li>
+  <li><b>Rendimento</b>: o que recebeu quem produziu: PIB = W + J + L + R (salários, juros, lucros e rendas).</li>
+  <li><b>Despesa</b>: o que gastou quem obteve rendimento: {f:gdp}.</li></ul>
+  <p><b>Porque é que o rendimento é igual à despesa?</b> Cada euro gasto num bem é receita de uma empresa, que o usa para pagar salários, rendas, juros e lucros. Toda a despesa acaba como rendimento de alguém.</p>
+  <p><b>Exemplo</b>: um agricultor vende trigo a um padeiro por 2 €, e o padeiro vende o pão por 3 €.</p>
+  <ul><li>Valor acrescentado do agricultor: 2 €. Do padeiro: 3 − 2 = 1 €.</li>
+  <li>PIB = 2 + 1 = <b>3 €</b>, que é o valor do bem final (o pão). Não é 5 €: o trigo é um bem intermédio.</li></ul>`,
+  key: 'Produção (Σ VAB) = Rendimento (W + J + L + R) = Despesa (C + I + G + X − M). Trigo a 2 € + pão a 3 € → PIB = 3 €.' },
+{ id: 'g-comp', t: 'gdp', title: 'As componentes da despesa: C, I, G e X − M',
+  html: `<ul><li><b>Consumo (C)</b>: despesa das famílias em bens e serviços. Em quase todos os países é a <b>maior fatia</b> do PIB (EUA ≈ 68%, zona euro ≈ 56%).</li>
+  <li><b>Investimento (I)</b>: despesa em <b>novos bens de capital</b>: equipamentos, edifícios, habitação nova comprada pelas famílias e <b>inventários</b> (produção ainda não vendida). Comprar ações <b>não</b> é investimento no PIB: é só trocar ativos financeiros.</li>
+  <li><b>Gastos do Governo (G)</b>: compras de bens e serviços pelo Estado. <b>Excluem as transferências</b> (pensões, subsídios), para não contar duas vezes: o dinheiro transferido já aparece quando quem o recebe o gasta. Os serviços públicos (escolas, hospitais) <b>contam</b>, avaliados pelo seu <b>custo</b>, porque não se vendem no mercado.</li>
+  <li><b>Exportações líquidas (X − M)</b> = balança comercial. As exportações entram; as importações saem, para o PIB contar só a produção <b>nacional</b> (as importações já estavam dentro de C, I e G).</li></ul>
+  <p><b>Casos que confundem</b>:</p>
+  <ul><li>Menos importações, com o resto igual → o PIB <b>sobe</b>. Menos exportações → <b>desce</b>.</li>
+  <li>Remessas de emigrantes para as famílias são <b>transferências</b>: sobem o rendimento de quem as recebe, mas não são produção, por isso não sobem o PIB diretamente.</li>
+  <li>A China é uma exceção: o investimento (≈ 47%) é maior do que o consumo (≈ 37%).</li></ul>`,
+  key: 'C maior fatia; I = novos bens de capital + inventários (não ações); G sem transferências; X entra, M sai.' },
+
+/* ---------------- CICLOS ---------------- */
+{ id: 'c-cycle', t: 'cyc', title: 'Ciclos económicos, recessões e choques',
+  html: `<p>O crescimento económico <b>não é suave</b>.</p>
+  <ul><li><b>Ciclos económicos</b>: períodos alternados de taxas de crescimento positivas e negativas.</li>
+  <li><b>Recessão</b>: período em que a produção está a diminuir. Por convenção, <b>dois trimestres consecutivos</b> de crescimento negativo.</li>
+  <li>As variações do crescimento do PIB estão <b>negativamente</b> relacionadas com o <b>desemprego</b>: a produção desce → o desemprego sobe → o bem-estar desce.</li></ul>
+  <p><b>Choque</b>: um evento <b>inesperado</b> (seca extrema, pandemia, guerra, choque petrolífero) que faz o PIB oscilar com mais força. Mas as economias também flutuam <b>por si mesmas</b> (endogenamente), de forma mais suave. Acontece tanto nas sociedades agrárias como nas industrializadas.</p>`,
+  key: 'Recessão = 2 trimestres seguidos de crescimento negativo. PIB desce ↔ desemprego sobe. Choque = evento inesperado.' },
+{ id: 'c-smooth', t: 'cyc', title: 'Famílias perante choques: suavizar o consumo',
+  html: `<p>As famílias preferem um consumo <b>estável</b> (<i>consumption smoothing</i>). Perante um choque no seu agregado (perder o emprego, uma doença) podem usar:</p>
+  <ol><li><b>Auto-seguro</b> (<i>self-insurance</i>): poupar nos anos bons, ou pedir emprestado nos maus.</li>
+  <li><b>Co-seguro</b> (<i>co-insurance</i>): apoio da família, dos amigos, da segurança social ou do Governo.</li></ol>
+  <p>O co-seguro funciona <b>pior</b> quando o choque atinge <b>todos ao mesmo tempo</b> (uma pandemia): ninguém pode ajudar ninguém. E é precisamente aí que o seguro faz mais falta.</p>
+  <p>Como o consumo pesa mais de metade do PIB, suavizá-lo é uma fonte básica de <b>estabilização</b>. Mas nem sempre estabiliza: se todos poupam mais ao mesmo tempo, a procura cai e os rendimentos também, e o choque <b>amplia-se</b> (<b>paradoxo da parcimónia</b>).</p>`,
+  key: 'Auto-seguro (poupar/pedir emprestado) e co-seguro (SS, Governo). Choque geral = co-seguro falha. Paradoxo da parcimónia.' },
+{ id: 'c-invest', t: 'cyc', title: 'O investimento é volátil; G, X e M',
+  html: `<p>As empresas <b>não</b> querem estabilizar o investimento como as famílias estabilizam o consumo: ajustam-no aos choques para <b>maximizar o lucro</b>.</p>
+  <ul><li>Procura alta → capacidade produtiva muito usada → as empresas investem → <b>ainda mais procura</b>.</li>
+  <li>O investimento depende sobretudo das <b>expectativas</b> sobre a procura futura. Reflete a <b>variação esperada</b> do PIB, não o seu nível: só se investe para aumentar a capacidade, e isso só faz sentido quando a procura está a crescer.</li>
+  <li>A <b>confiança empresarial</b> leva as empresas a investir <b>ao mesmo tempo</b>. Essa coordenação <b>reforça os ciclos</b>, e é por isso que o investimento é <b>mais volátil do que o PIB</b>.</li></ul>
+  <p><b>As outras componentes</b>:</p>
+  <ul><li><b>G</b> é menos volátil do que o investimento: não depende da confiança empresarial.</li>
+  <li><b>X</b> depende da procura dos <b>outros países</b>: segue os ciclos dos principais mercados de exportação.</li>
+  <li><b>M</b> depende do ciclo da economia <b>que importa</b>.</li></ul>`,
+  key: 'Investimento: expectativas + confiança → todos ao mesmo tempo → mais volátil que o PIB. G estável; X segue os outros países.' },
+
+/* ---------------- PRODUÇÃO E CRESCIMENTO ---------------- */
+{ id: 'y-prod', t: 'grow', title: 'Custo de oportunidade e função de produção',
+  html: `<p>As escolhas têm restrições e <b>trade-offs</b> (notas altas vs mais tempo livre). O <b>custo de oportunidade</b> de uma ação é o benefício da <b>melhor alternativa</b> de que se abdica.</p>
+  <p><b>Custo económico</b> = custo monetário (explícito) + custo de oportunidade (implícito). Uma ação vale a pena se o benefício for maior do que o custo económico.</p>
+  <p>A <b>função de produção</b> mostra como os <b>inputs</b> (horas de estudo, trabalho) se transformam em <b>outputs</b> (a nota, bens), com o resto constante. Dá o <b>máximo</b> de output possível para cada combinação de inputs.</p>
+  <ul><li><b>Produto marginal</b>: {f:pmg}. É a <b>inclinação</b> da curva nesse ponto.</li>
+  <li><b>Produto médio</b>: {f:pme}. É a inclinação da reta da origem até ao ponto.</li></ul>
+  <p>No gráfico: com 2 horas a nota é 10 (produto médio 5 valores/hora); com 4 horas é 15 (produto médio 3,75). A curva fica cada vez mais plana: o <b>produto marginal é decrescente</b>, e estudar mais uma hora rende cada vez menos.</p>
+  <p>Com um input <b>fixo</b> (a terra) e mais do outro (trabalhadores), a produção por trabalhador <b>desce</b>: lei dos rendimentos médios decrescentes.</p>`,
+  d: study,
+  key: 'Custo económico = monetário + oportunidade. Pmg = inclinação da curva; Pme = Y/L. Curva côncava = produto marginal decrescente.' },
+{ id: 'y-tech', t: 'grow', title: 'Tecnologias: dominadas e a mais barata',
+  html: `<p><b>Tecnologia</b> = processo que usa inputs para produzir outputs. Para fazer 100 m de tecido, uma empresa pode escolher entre várias combinações de trabalhadores e carvão (exemplo nosso):</p>
+  <div class="tbl-wrap"><table><tr><th>Tecnologia</th><th class="num">Trabalhadores</th><th class="num">Carvão (t)</th></tr>
+  <tr><td>A (intensiva em energia)</td><td class="num">1</td><td class="num">8</td></tr>
+  <tr><td>B</td><td class="num">4</td><td class="num">3</td></tr>
+  <tr><td>D</td><td class="num">5</td><td class="num">4</td></tr>
+  <tr><td>E (intensiva em trabalho)</td><td class="num">8</td><td class="num">1</td></tr></table></div>
+  <p>D é <b>dominada</b> por B: usa mais dos dois inputs para o mesmo output. Nunca se escolhe.</p>
+  <p>Entre as outras, a escolha depende dos <b>preços relativos dos inputs</b>, ligados à sua <b>escassez relativa</b>:</p>
+  <ul><li>Salário 10 €, carvão 5 €/t: A custa 10 + 40 = <b>50 €</b>, B custa 40 + 15 = 55 €, E custa 80 + 5 = 85 €. Escolhe-se A.</li>
+  <li>Salário 2 €, carvão 20 €/t: A custa 2 + 160 = 162 €, B custa 8 + 60 = 68 €, E custa 16 + 20 = <b>36 €</b>. Escolhe-se E.</li></ul>
+  <p>Onde o trabalho é barato usam-se tecnologias intensivas em trabalho; onde a energia é barata, intensivas em energia.</p>`,
+  key: 'Dominada = mais de todos os inputs para o mesmo output. Entre as restantes, escolhe a mais barata aos preços relativos dos inputs.' },
+{ id: 'y-growth', t: 'grow', title: 'O que faz crescer uma economia',
+  html: `<p>O crescimento depende da função de produção da economia: {f:prodfn}.</p>
+  <ul><li><b>L</b>: trabalho (a mão de obra, não a população toda).</li>
+  <li><b>K</b>: capital (infraestruturas e equipamento).</li>
+  <li><b>A</b>: tecnologia, a produtividade da economia.</li></ul>
+  <p>Os países hoje ricos tiveram um <b>aumento da produtividade do trabalho</b> à medida que se tornaram mais <b>intensivos em capital</b> (mais K por trabalhador) e com melhor tecnologia.</p>
+  <p>O <b>progresso tecnológico</b> (A sobe) desloca a função de produção para <b>cima</b>: para o <b>mesmo</b> capital por trabalhador, sobem o produto médio e o produto marginal.</p>
+  <ul><li>Melhora os padrões de vida a <b>longo prazo</b>, mas pode causar <b>desemprego a curto prazo</b> quando substitui trabalho.</li>
+  <li>O ganho pode ser usado para <b>consumir mais</b> ou para <b>trabalhar menos horas</b>. A França produz menos por pessoa do que os EUA em parte porque usou a produtividade para ter mais tempo livre; qual dos dois vive melhor depende das preferências.</li></ul>`,
+  key: 'Y = A·f(K, L). Mais K por trabalhador e melhor A → mais produtividade. Progresso tecnológico: bom a longo prazo, desemprego a curto.' },
+
+/* ---------------- INOVAÇÃO ---------------- */
+{ id: 'n-innov', t: 'inov', title: 'Inovação: processo, produto e rendas',
+  html: `<p><b>Inovação</b> = <b>invenção</b> e <b>difusão</b> de novos produtos ou métodos de produção. A difusão também faz parte da inovação.</p>
+  <ul><li><b>Inovação do processo</b>: produzir um bem que <b>já existe</b> a um <b>custo inferior</b>.</li>
+  <li><b>Inovação do produto</b>: produzir um bem <b>novo</b> a um preço que atrai compradores.</li>
+  <li>As invenções podem ser <b>radicais</b> (muito diferentes do que existe) ou <b>incrementais</b> (melhoram o que existe).</li></ul>
+  <p><b>Porque inovam as empresas?</b> Lucro = receitas − custos. Quando os preços relativos dos inputs mudam, a empresa que adota primeiro a nova tecnologia minimizadora de custos ganha vantagem: o lucro sobe tanto quanto o custo desce. Esse ganho é a <b>renda da inovação</b>.</p>
+  <ul><li>As rendas <b>desaparecem</b> quando a inovação é <b>copiada</b>.</li>
+  <li>As outras empresas ou <b>acompanham</b> a inovação ou <b>saem</b> do mercado.</li></ul>`,
+  key: 'Inovação = invenção + difusão. Processo: o mesmo bem mais barato. Produto: bem novo. Renda da inovação dura até ser copiada.' },
+{ id: 'n-patent', t: 'inov', title: 'Patentes e política de inovação',
+  html: `<p>Há um <b>trade-off</b> entre <b>incentivar a inovação</b> (dar rendas ao inventor) e permitir a <b>difusão</b> do conhecimento (os benefícios para a sociedade). Exemplo: as vacinas da COVID-19.</p>
+  <ul><li>Uma <b>patente</b> protege as rendas: mais duração → mais incentivo a inventar.</li>
+  <li>Mas impede outros de usar esse conhecimento: menos difusão e menos benefícios para os outros. Para lá de uma certa duração, até a probabilidade de inovar <b>desce</b>, porque os outros inovadores não podem partir dessa ideia.</li>
+  <li><b>Patente longa</b>: favorece a invenção. <b>Patente curta</b>: favorece a imitação rápida (difusão). A duração ótima depende da tecnologia.</li></ul>
+  <p>O conhecimento é <b>não-rival</b> (capítulo 2): usá-lo não o gasta. Por isso a inovação tem algo de bem público e de efeito externo, e o mercado sozinho não a faz no ponto ótimo.</p>
+  <p><b>As políticas de inovação</b> visam:</p>
+  <ul><li><b>aumentar o ritmo</b> da inovação (financiar ciência e infraestruturas, patentes e direitos de autor);</li>
+  <li><b>influenciar a direção</b>, para ideias de maior valor social: financiar investigação inicial, prémios por resolver um problema social. A investigação pública contribuiu para a internet, o GPS e os ecrãs táteis.</li></ul>`,
+  key: 'Patente: incentivo a inventar vs difusão. Longa = mais invenção; curta = mais difusão. Política: mais ritmo e melhor direção.' },
+]);
+})();
+
+/* --- courses/ieco/lessons/money.js --- */
+/* ===== Lessons: chapter 5, Inflação, Moeda e Bancos ===== */
+STUDY.lessons('ieco', [
+/* ---------------- INFLAÇÃO: MEDIR E DEFINIR ---------------- */
+{ id: 'v-def', t: 'infl', title: 'Inflação e os conceitos-chave',
+  html: `<ul><li><b>Inflação</b>: subida <b>generalizada</b> do nível de preços.</li>
+  <li><b>Inflação zero</b>: nível de preços constante de um período para o outro.</li>
+  <li><b>Deflação</b>: descida generalizada do nível de preços (inflação negativa).</li>
+  <li><b>Desinflação</b>: a <b>taxa</b> de inflação desce, mas continua <b>positiva</b>: os preços sobem, só que mais devagar.</li>
+  <li><b>Hiperinflação</b>: inflação acima de <b>50% por mês</b>.</li>
+  <li><b>Estagflação</b>: inflação com <b>estagnação</b> do crescimento económico.</li></ul>
+  <p><b>Nível de preços vs inflação</b>: o nível é o índice (IPC = 120); a inflação é a sua <b>variação</b> ({f:infl}). Inflação de 2% todos os anos quer dizer preços sempre a subir, não constantes.</p>
+  <p><b>Ler uma tabela de inflação</b> (ex.: Japão −1,9%, −1,7%, −0,8%, −0,3%):</p>
+  <ul><li>Valores negativos → <b>deflação</b>, mesmo que se aproximem de zero. Não é desinflação.</li>
+  <li>China 8,2% → 2,4% → 2,2% → <b>desinflação</b>: positiva e a descer.</li>
+  <li>Para comparar o nível de preços entre dois anos afastados, <b>multiplica</b> os fatores: +18% e depois −22% dá 1,18 × 0,78 ≈ 0,92, isto é, um nível 8% mais baixo.</li></ul>
+  <p>A inflação tende a ser <b>menor nas recessões</b> (desemprego alto) e <b>maior</b> nos países de rendimento baixo.</p>`,
+  key: 'Deflação: inflação < 0. Desinflação: inflação > 0 mas a descer. Hiperinflação > 50%/mês. Estagflação = inflação + estagnação.' },
+{ id: 'v-measure', t: 'infl', title: 'Medir: IPC, deflator do PIB e inflação subjacente',
+  html: `<p>O <b>Índice de Preços no Consumidor</b> (IPC) mede o nível de preços que os consumidores pagam, <b>com</b> os impostos sobre o consumo. Usa um <b>cabaz representativo</b> de bens de consumo: é o “custo de vida”. {f:ipc}</p>
+  <p>A medida mais comum de inflação é a variação do IPC: {f:infl}. Na zona euro usa-se o IHPC, a versão harmonizada para comparar países.</p>
+  <p>O <b>deflator do PIB</b> mede o nível de preços da <b>produção doméstica</b>: {f:defl}.</p>
+  <ul><li><b>PIB nominal</b>: produção a preços <b>correntes</b>.</li>
+  <li><b>PIB real</b>: produção a preços <b>constantes</b> do ano base. No ano base, nominal = real e o deflator é 100.</li>
+  <li>O IPC e o deflator medem o <b>mesmo fenómeno</b> (o nível de preços), com cabazes diferentes: o IPC inclui bens de consumo importados; o deflator inclui toda a produção nacional, investimento incluído.</li></ul>
+  <p><b>Inflação subjacente</b> (<i>core</i>): exclui as componentes mais <b>voláteis</b> (alguns alimentos, energia). Mostra a <b>tendência</b>, sem os choques temporários, e por isso oscila menos.</p>
+  <p><b>Que taxa?</b> A mesma inflação lê-se de três formas (nas notícias e no exame):</p>
+  <ul><li><b>Homóloga</b>: este mês face ao <b>mesmo mês do ano anterior</b> (dezembro de 2022 face a dezembro de 2021).</li>
+  <li><b>Média</b> (dos últimos 12 meses): o ano todo face ao ano anterior. É mais <b>suave</b> e dá a visão de mais longo prazo, mas reage com atraso.</li>
+  <li><b>Em cadeia</b>: face ao <b>mês anterior</b>. Dá números pequenos, porque é só um mês.</li></ul>
+  <p>Comparar duas taxas faz-se em <b>pontos percentuais</b> (p.p.): passar de 7,3% para 23,7% é acelerar 16,4 p.p., não 16,4%.</p>
+  <p><b>Exemplo</b> (Camboja, ano base 2015): em 2019 o PIB nominal foi 27 089 M$ e o deflator 114,01, logo o PIB real foi 27 089 / 1,1401 ≈ <b>23 760 M$</b>.</p>`,
+  key: 'IPC = cabaz do consumidor. Deflator = nominal / real × 100. Inflação = variação do índice. Core = sem alimentos e energia voláteis.' },
+
+/* ---------------- CUSTOS E CAUSAS ---------------- */
+{ id: 'v-cost', t: 'infc', title: 'Porque é que a inflação (e a deflação) são um problema',
+  html: `<ul><li>Quem tem <b>rendimentos nominais fixos</b> (pensionistas, bolseiros) perde <b>poder de compra</b>: o mesmo dinheiro compra menos.</li>
+  <li>A inflação reduz o <b>valor real das dívidas</b>: é boa para quem <b>deve</b> e má para quem <b>emprestou</b>.</li></ul>
+  <p>Uma inflação <b>alta</b> faz a economia funcionar pior:</p>
+  <ul><li>costuma ser <b>volátil</b>, o que cria <b>incerteza</b>;</li>
+  <li>os produtores têm dificuldade em distinguir uma mudança de <b>preços relativos</b> (o meu produto ficou mais procurado) da inflação geral;</li>
+  <li>há <b>custos de menu</b>: as empresas têm de mudar os preços mais vezes.</li></ul>
+  <p>A <b>deflação</b> pode ser ainda pior. Se os preços caem, as famílias <b>adiam</b> as compras (sobretudo de bens duradouros) à espera de preços mais baixos. É como um <b>choque negativo na procura</b>.</p>
+  <p><b>Poder de compra</b> = {f:realw}. Baixar a inflação não sobe por si só o poder de compra: evita que caia. Ele só sobe se os salários crescerem <b>mais</b> do que os preços.</p>`,
+  key: 'Inflação: perdem os rendimentos fixos e os credores; ganham os devedores. Alta = incerteza e custos de menu. Deflação = adiar consumo.' },
+{ id: 'v-cause', t: 'infc', title: 'As causas da inflação',
+  html: `<p>Os preços e os salários (o preço do trabalho) resultam da interação entre empresas, consumidores e trabalhadores.</p>
+  <p><b>Lado da procura</b>: um ciclo económico melhor anda muitas vezes com mais inflação. Procura agregada mais alta → mais emprego → salários mais altos → custos mais altos → <b>preços mais altos</b>. Salários e preços podem subir juntos sem que o salário real suba.</p>
+  <p><b>Lado da oferta</b>: a inflação pode vir de</p>
+  <ul><li>mais <b>poder negocial das empresas</b> sobre os consumidores (menos concorrência);</li>
+  <li>mais <b>poder negocial dos trabalhadores</b> sobre as empresas (perto do pleno emprego);</li>
+  <li>um aumento dos <b>custos de produção</b>.</li></ul>
+  <p><b>Inflação e desemprego</b>: os preços são estáveis quando o mercado de trabalho está em <b>equilíbrio</b>. Desemprego <b>abaixo</b> do equilíbrio → pressão para subir salários e preços; acima, o contrário. Este trade-off (<b>curva de Phillips</b>) não é estável: muda com o tempo, e manter o desemprego “baixo demais” leva a mais inflação.</p>
+  <p><b>Choques na oferta</b>: uma mudança inesperada na oferta agregada (o petróleo nos anos 70) sobe <b>ao mesmo tempo</b> o desemprego e os preços.</p>
+  <p><b>De temporária a permanente</b>: começa nas matérias-primas, passa aos bens intermédios, depois aos <b>salários</b> e por fim às <b>expectativas</b>. Fica permanente quando os agentes a incorporam nas expectativas (nas negociações salariais). Em Portugal, a subida de 2021–22 veio sobretudo de componentes <b>importadas</b>, como a energia.</p>
+  <p>A <b>hiperinflação</b> surge quase sempre quando o Governo paga a despesa imprimindo moeda. Por isso é rara onde o banco central é <b>independente</b> do Governo.</p>`,
+  key: 'Procura: mais emprego → salários → preços. Oferta: poder negocial, custos, choques (petróleo). Permanente quando entra nas expectativas.' },
+
+/* ---------------- MOEDA E JURO ---------------- */
+{ id: 'j-money', t: 'money', title: 'Moeda e consumo ao longo do tempo',
+  html: `<p><b>Moeda</b>: meio de troca usado para comprar bens e serviços. Permite transferir <b>poder de compra</b> entre agentes. Só funciona se todos <b>confiarem</b> que será aceite por todos.</p>
+  <ul><li><b>Moeda-mercadoria</b>: tem valor próprio (o ouro).</li>
+  <li><b>Moeda fiduciária</b>: não tem valor próprio; vale porque o Estado a declara e todos a aceitam. É a que usamos (notas, moedas, depósitos).</li>
+  <li>A moeda não é só o numerário: os <b>depósitos</b> bancários também servem para pagar.</li></ul>
+  <p>Há um trade-off entre consumir <b>hoje</b> ou no <b>futuro</b>: o custo de oportunidade de ter mais agora é ter menos depois. Pedir emprestado e emprestar permite <b>reorganizar</b> o consumo no tempo.</p>
+  <p>O quanto alguém quer antecipar o consumo depende de:</p>
+  <ul><li><b>suavização do consumo</b>: evitar consumir muito num período e pouco noutro;</li>
+  <li><b>impaciência</b>, por <b>miopia</b> (valorizar mais a satisfação de agora) ou por <b>prudência</b> (posso não estar cá no futuro).</li></ul>
+  <p><b>Riqueza e rendimento</b>: a riqueza é um <b>stock</b> (casa, depósitos, menos dívidas); o rendimento é um <b>fluxo</b>. Rendimento líquido = rendimento bruto − depreciação: é o máximo que se pode consumir <b>sem reduzir a riqueza</b>. A depreciação é a perda de valor de um bem com o <b>tempo</b> e o uso.</p>`,
+  key: 'Moeda = meio de troca, assente na confiança. Fiduciária (a nossa) vs mercadoria (ouro). Emprestar/pedir emprestado suaviza o consumo.' },
+{ id: 'j-interest', t: 'money', title: 'Juro, taxa de desconto e pedir emprestado',
+  html: `<p>A <b>taxa de juro (r)</b> é o preço de <b>antecipar</b> poder de compra no tempo. É o que se paga por um empréstimo e o que se recebe por um depósito.</p>
+  <ul><li>Pedir 1 000 € hoje a r = 10% obriga a pagar 1 100 € daqui a um ano: <b>mais 1 000 € agora custam 1 100 € depois</b>.</li>
+  <li>Quanto <b>mais alto r</b>, de mais consumo futuro é preciso abdicar para consumir agora.</li></ul>
+  <p>A <b>taxa de desconto (ρ)</b> mede a <b>impaciência</b>: quanto se valoriza mais ter um bem agora do que mais tarde.</p>
+  <p><b>Decisão ótima</b>: {f:borrow}. É onde o benefício marginal de antecipar (ρ) iguala o custo marginal (r).</p>
+  <ul><li>ρ &gt; r → vale a pena pedir <b>mais</b> emprestado.</li>
+  <li>ρ &lt; r → pedir <b>menos</b> (ou poupar).</li></ul>
+  <p>Quem <b>poupa</b> adia o consumo. Emprestar com juros (um depósito) <b>alarga</b> as possibilidades de consumo futuro face a guardar o dinheiro em casa.</p>
+  <p><b>Exemplo</b>: a Júlia quer uma casa, mas só terá o dinheiro daqui a 5 anos. Pode comprá-la <b>já</b> com um empréstimo (pagando juros), ou esperar, <b>depositar</b> o dinheiro a render juros e comprá-la depois, correndo o risco de o preço da casa mudar.</p>`,
+  key: 'r = preço de antecipar consumo. ρ = impaciência. Pede-se emprestado até ρ = r: se ρ > r, pede mais.' },
+
+/* ---------------- BANCOS ---------------- */
+{ id: 'b-bank', t: 'bank', title: 'Bancos e a moeda que criam',
+  html: `<p>Um <b>banco</b> é uma empresa que lucra a <b>pedir emprestado</b> e a <b>emprestar</b>. Pede emprestado às famílias (os <b>depósitos</b>), a outros bancos e ao <b>banco central</b>.</p>
+  <ul><li>A taxa que paga nos depósitos (<b>taxa passiva</b>) é <b>menor</b> do que a que cobra nos empréstimos (<b>taxa ativa</b>). A diferença é o lucro do banco.</li>
+  <li>Os bancos comerciais fixam a taxa dos seus empréstimos, acima da taxa de referência do banco central, e cobram <b>mais</b> a quem tem mais <b>risco de incumprimento</b>.</li></ul>
+  <p><b>Moeda bancária</b> (<i>bank money</i>): os bancos comerciais <b>criam moeda ao conceder empréstimos</b>: o empréstimo aparece como um depósito novo na conta de quem o pediu.</p>
+  <p>{f:broad}. A <b>base monetária</b> (notas, moedas e reservas dos bancos) é criada pelo <b>banco central</b>, não pela procura dos bancos comerciais.</p>
+  <p><b>Porque não guardam os bancos 100% dos depósitos?</b> Porque o lucro vem de emprestar, e normalmente só uma pequena parte dos depositantes levanta o dinheiro ao mesmo tempo.</p>`,
+  key: 'Banco: taxa ativa > taxa passiva. Os empréstimos criam moeda bancária. Moeda lata = base monetária + moeda bancária.' },
+{ id: 'b-risk', t: 'bank', title: 'Liquidez, maturidades e corridas aos bancos',
+  html: `<p>Os bancos prestam dois serviços:</p>
+  <ul><li><b>Transformação de maturidades</b>: os depósitos podem ser levantados <b>a qualquer momento</b>, mas os empréstimos só são reembolsados <b>ao fim de um prazo</b>.</li>
+  <li><b>Transformação de liquidez</b>: os depósitos são <b>líquidos</b>, mas os empréstimos são <b>ilíquidos</b> para o banco. Transforma depósitos líquidos em empréstimos ilíquidos, não o contrário. (Liquidez = facilidade de converter em meio de pagamento sem perder valor.)</li></ul>
+  <p>Isto traz dois riscos: <b>risco de incumprimento</b> (default: o empréstimo não é pago) e <b>risco de liquidez</b> (os depositantes querem o dinheiro antes de os empréstimos serem pagos).</p>
+  <p><b>Crises bancárias</b>: os bancos emprestam muito mais do que têm em notas e moedas.</p>
+  <ul><li><b>Corrida aos bancos</b>: <b>todos</b> os depositantes querem levantar o dinheiro de uma só vez. Pode nascer de um rumor (um problema de <b>informação</b>) e levar à falência um banco que estava são. Com a banca digital, as corridas são mais rápidas.</li>
+  <li>Os bancos também podem falir por <b>maus investimentos</b> (empréstimos que não são pagos).</li></ul>
+  <p>O <b>Governo intervém</b> porque, ao contrário da falência de uma empresa, uma crise bancária pode derrubar <b>todo o sistema financeiro</b>.</p>`,
+  key: 'Depósitos líquidos e de curto prazo → empréstimos ilíquidos e de longo prazo. Riscos: default e liquidez. Corrida = todos levantam ao mesmo tempo.' },
+{ id: 'b-credit', t: 'bank', title: 'Principal-agente e racionamento de crédito',
+  html: `<p><b>Problema principal-agente</b>: conflito de interesses entre o <b>principal</b> e o <b>agente</b> sobre uma ação ou característica <b>oculta</b> do agente, que <b>não pode</b> ser garantida por um contrato vinculativo.</p>
+  <p>No crédito: o <b>credor</b> (principal, quem empresta) não sabe se o projeto vai correr bem nem quanto <b>esforço</b> o <b>mutuário</b> (agente, quem pede) vai fazer. Não há contrato que garanta o sucesso.</p>
+  <p><b>Soluções</b>:</p>
+  <ul><li><b>Capital próprio</b>: o credor exige que o mutuário ponha parte da sua riqueza no projeto (assim perde se falhar e esforça-se mais).</li>
+  <li><b>Colateral</b>: o mutuário dá uma <b>garantia</b>, bens que passam para o credor se não pagar.</li></ul>
+  <p><b>Racionamento de crédito</b>: quem tem <b>menos riqueza</b> não consegue pôr capital próprio nem dar garantias, e por isso</p>
+  <ul><li>recebe empréstimos em <b>piores condições</b> (fica <b>credit-constrained</b>), ou</li>
+  <li>vê o empréstimo <b>recusado</b> (fica <b>credit-excluded</b>).</li></ul>
+  <p>Isto <b>aumenta a desigualdade</b>: quem tem pouco não aproveita oportunidades de investimento ao alcance de quem tem mais.</p>
+  <p><b>Limites legais aos juros</b> protegem quem pede emprestado, mas podem levar os credores a deixar de emprestar aos mais arriscados, aumentando a exclusão a longo prazo.</p>`,
+  key: 'Principal = credor, agente = mutuário; esforço oculto, sem contrato possível. Soluções: capital próprio e colateral. Quem tem pouco fica racionado.' },
+]);
 
 /* --- courses/ieco/questions/mkt.js --- */
 STUDY.questions('ieco', [
@@ -21365,6 +21658,510 @@ STUDY.questions('ieco', [
 ]);
 })();
 
+/* --- courses/ieco/questions/gdp.js --- */
+/* Chapter 3, short run: GDP and national accounts, business cycles */
+STUDY.questions('ieco', [
+/* ---------------- PIB ---------------- */
+{ id: 'gdp-01', t: 'gdp', l: 1, les: 'g-gdp',
+  q: 'O que mede o PIB?',
+  o: ['O valor dos bens e serviços finais produzidos num país num período', 'O valor de todas as compras e vendas feitas num país num ano inteiro', 'O rendimento dos cidadãos nacionais, onde quer que trabalhem', 'A riqueza acumulada de um país: casas, fábricas e depósitos'], a: 0,
+  e: 'PIB = valor de todos os bens e serviços **finais** produzidos numa região num período. Não soma todas as transações (isso contaria os bens intermédios duas vezes), e não é um stock de riqueza: é um fluxo de produção.' },
+{ id: 'gdp-02', t: 'gdp', l: 1, les: 'g-gdp',
+  q: 'Qual destas coisas o PIB não mede?',
+  o: ['O valor do tempo livre das pessoas', 'Os serviços das escolas públicas', 'A construção de casas novas', 'Os bens exportados para Espanha'], a: 0,
+  e: 'O PIB não conta o **tempo livre** (nem o ambiente, o trabalho doméstico ou a desigualdade). As escolas públicas entram em G, as casas novas em I e as exportações em X.' },
+{ id: 'gdp-03', t: 'gdp', l: 1, les: 'g-gdp',
+  q: 'Para comparar o nível de vida de dois países com populações muito diferentes, o que se deve usar?',
+  o: ['O PIB per capita', 'O PIB nominal total', 'A taxa de crescimento do PIB', 'O PIB real total'], a: 0,
+  e: 'Um país grande tem PIB total alto sem que cada pessoa tenha muito. O **PIB per capita** (PIB / população) compara o que cabe a cada habitante.' },
+{ id: 'gdp-04', t: 'gdp', l: 2, les: 'g-gdp',
+  q: 'O nível do PIB e a sua taxa de crescimento medem coisas diferentes. Qual é a diferença?',
+  o: ['O nível mede a produção total; a taxa, a rapidez com que muda', 'O nível mede os preços; a taxa mede a produção real do ano', 'O nível mede o rendimento; a taxa mede a sua desigualdade', 'O nível mede a riqueza; a taxa mede o investimento do ano'], a: 0,
+  e: 'O **nível** mede a produção (e o rendimento) total da economia; a **taxa de crescimento** mede a variação percentual de um período para o seguinte: {f:growth}. Um país rico que cresce pouco continua a ter um rendimento alto.' },
+{ id: 'gdp-05', t: 'gdp', l: 2, les: 'g-gdp', calc: true,
+  q: 'O PIB nominal de um país subiu 6% num ano em que os preços subiram 4%. O que aconteceu à produção?',
+  o: ['Cresceu cerca de 2%', 'Cresceu cerca de 6%', 'Cresceu cerca de 10%', 'Desceu cerca de 4%'], a: 0,
+  e: 'O PIB nominal mistura produção e preços. Crescimento **real** ≈ crescimento nominal − inflação = 6% − 4% ≈ **2%**. Os 6% não são produção a mais: dois terços são só preços mais altos.' },
+{ id: 'gdp-06', t: 'gdp', l: 3, les: 'g-gdp', src: 'Caderno 3.5 (adaptado)',
+  q: 'Qual destes acontecimentos pode fazer subir o PIB e, ainda assim, baixar o bem-estar?',
+  o: ['A reconstrução depois de um terramoto', 'Um aumento das horas de tempo livre', 'Mais trabalho voluntário nas associações', 'Uma descida da poluição do ar'], a: 0,
+  e: 'A **reconstrução** é produção (sobe o PIB), mas as pessoas ficaram pior. O tempo livre, o voluntariado e o ar limpo melhoram o bem-estar sem entrar no PIB: é uma das limitações do PIB.' },
+{ id: 'gdp-07', t: 'gdp', l: 1, les: 'g-three',
+  q: 'Quais são as três óticas de cálculo do PIB?',
+  o: ['Produção, rendimento e despesa', 'Consumo, investimento e exportações', 'Nominal, real e per capita', 'Famílias, empresas e Governo'], a: 0,
+  e: 'Produção ({f:vab}), rendimento (W + J + L + R) e despesa ({f:gdp}). Medem a mesma grandeza vista de lados diferentes.' },
+{ id: 'gdp-08', t: 'gdp', l: 2, les: 'g-three', src: 'Caderno 3.3 (adaptado)',
+  q: 'Porque é que, numa economia, o rendimento total é igual à despesa total?',
+  o: ['Toda a despesa acaba como rendimento de alguém', 'O Governo equilibra os dois com os impostos', 'As famílias gastam sempre tudo o que ganham', 'As importações anulam sempre as exportações'], a: 0,
+  e: 'O que uma família gasta é receita de uma empresa, que a usa para pagar **salários, rendas, juros e lucros**: cada euro de despesa é rendimento de alguém. Por isso o PIB dá o mesmo por qualquer das óticas.' },
+{ id: 'gdp-09', t: 'gdp', l: 2, les: 'g-three', calc: true, src: 'Caderno 3.4 (adaptado)',
+  q: 'Um agricultor vende trigo a um moleiro por 30 €. O moleiro vende a farinha a um padeiro por 50 €, e o padeiro vende o pão aos clientes por 80 €. Quanto contribuem estas trocas para o PIB?',
+  o: ['80 €, o valor do pão (o bem final)', '160 €, a soma das três vendas feitas', '130 €, as vendas entre as empresas', '50 €, o VAB do moleiro e do padeiro'], a: 0,
+  e: 'Só conta o **bem final**: 80 €. Pelo valor acrescentado dá o mesmo: 30 + (50 − 30) + (80 − 50) = 30 + 20 + 30 = **80 €**. Somar as três vendas (160 €) conta o trigo e a farinha duas vezes; 50 € esquece o valor acrescentado do agricultor.' },
+{ id: 'gdp-10', t: 'gdp', l: 3, les: 'g-three', a: [0, 3], src: 'Caderno 3.1 (adaptado)',
+  q: 'Quais destas afirmações sobre o PIB são verdadeiras?',
+  o: ['Mede-se pela despesa, pelo valor acrescentado ou pelos rendimentos', 'Para o calcular são precisas as exportações, mas não as importações', 'A produção do Governo (escolas, hospitais públicos) não entra no PIB', 'Os serviços públicos entram no PIB avaliados pelo seu custo'],
+  e: 'As três óticas dão o mesmo PIB ✓. As **importações** também são precisas: subtraem-se ✗. Os serviços públicos **entram** no PIB ✗, e como não se vendem no mercado são avaliados pelo **custo de produção** ✓.' },
+{ id: 'gdp-11', t: 'gdp', l: 2, les: 'g-comp',
+  q: 'Uma família compra uma casa acabada de construir. Em que componente do PIB entra esta despesa?',
+  o: ['Investimento (I)', 'Consumo (C)', 'Gastos do Governo (G)', 'Em nenhuma: é um ativo'], a: 0,
+  e: 'A habitação **nova** comprada pelas famílias é um novo bem de capital: entra no **investimento**. O consumo são os outros bens e serviços que as famílias compram.' },
+{ id: 'gdp-12', t: 'gdp', l: 2, les: 'g-comp',
+  q: 'Uma pessoa compra 5 000 € em ações de uma empresa cotada. Como conta para o PIB?',
+  o: ['Não conta: é uma troca de ativos financeiros', 'Conta como investimento (I), por ser poupança aplicada', 'Conta como consumo (C) dessa pessoa, de 5 000 €', 'Conta como exportação, se a empresa vender lá fora'], a: 0,
+  e: 'No PIB, **investimento** é a compra de novos bens de capital (máquinas, edifícios). Comprar ações só troca dinheiro por um ativo financeiro: **não há produção nova**, por isso não conta.' },
+{ id: 'gdp-13', t: 'gdp', l: 2, les: 'g-comp',
+  q: 'Porque é que as pensões pagas pelo Estado não entram em G no cálculo do PIB?',
+  o: ['São transferências: contá-las seria contar duas vezes', 'São pagas com impostos e não com dívida pública', 'Os pensionistas já não produzem bens nem serviços', 'Entram nas exportações líquidas do país em vez de G'], a: 0,
+  e: 'As pensões são **transferências**: o Estado não compra nada em troca. O que conta é quando o pensionista **gasta** o dinheiro (em C). Contar também em G seria **dupla contagem**.' },
+{ id: 'gdp-14', t: 'gdp', l: 2, les: 'g-comp',
+  q: 'Porque é que se subtraem as importações (M) no cálculo do PIB pela ótica da despesa?',
+  o: ['Estão dentro de C, I e G, mas não são produção nacional', 'Reduzem o emprego nas empresas nacionais do setor', 'São pagas em moeda estrangeira e não em euros', 'O Governo cobra impostos sobre elas à entrada'], a: 0,
+  e: 'Um carro importado comprado por uma família entra no **consumo**, mas foi produzido lá fora. Subtrair M deixa no PIB só a produção **interna**.' },
+{ id: 'gdp-15', t: 'gdp', l: 2, les: 'g-comp', calc: true,
+  q: 'Num país, o consumo é 600, o investimento 200, os gastos do Governo em bens e serviços 250, as exportações 300 e as importações 350 (mil milhões €). O Governo pagou ainda 100 em pensões. Qual é o PIB?',
+  o: ['1 000 mil milhões €', '1 100 mil milhões €', '1 700 mil milhões €', '1 050 mil milhões €'], a: 0,
+  e: '{f:gdp} = 600 + 200 + 250 + 300 − 350 = **1 000**. As pensões são transferências e não entram (com elas daria 1 100). Somar as importações em vez de as subtrair daria 1 700, e esquecer X − M daria 1 050.' },
+{ id: 'gdp-16', t: 'gdp', l: 3, les: 'g-comp', a: [0, 2], src: 'Caderno 3.2 (adaptado)',
+  q: 'Quais destes fatores fazem aumentar o PIB, com o resto constante?',
+  o: ['Uma diminuição das importações', 'Mais remessas de emigrantes para as famílias', 'Um aumento dos gastos do Governo', 'Uma diminuição das exportações'],
+  e: 'Menos **M** com o resto igual → X − M sobe ✓. Mais **G** sobe o PIB ✓. As remessas são **transferências**: sobem o rendimento das famílias, mas não são produção ✗. Menos **X** baixa o PIB ✗.' },
+
+/* ---------------- CICLOS ---------------- */
+{ id: 'cyc-01', t: 'cyc', l: 1, les: 'c-cycle',
+  q: 'Por convenção, quando se diz que uma economia entrou em recessão?',
+  o: ['Dois trimestres seguidos de crescimento negativo do PIB', 'Um trimestre com a inflação acima de 10% ao ano', 'Um ano inteiro com a taxa de desemprego a subir', 'Dois anos seguidos de crescimento abaixo de 2%'], a: 0,
+  e: 'Recessão = período em que a produção está a **diminuir**; por convenção, **dois trimestres consecutivos** de crescimento negativo do PIB.' },
+{ id: 'cyc-02', t: 'cyc', l: 1, les: 'c-cycle',
+  q: 'Em Economia, o que é um choque?',
+  o: ['Um evento inesperado que faz o PIB oscilar com força', 'Uma subida dos impostos planeada pelo Governo', 'A fase do ciclo em que o PIB atinge o máximo', 'Uma descida lenta e prevista da população ativa'], a: 0,
+  e: 'Um **choque** é um evento **inesperado** (seca, pandemia, guerra, choque petrolífero) que provoca oscilações fortes. As economias também flutuam por si, mas de forma mais suave.' },
+{ id: 'cyc-03', t: 'cyc', l: 2, les: 'c-cycle',
+  q: 'Como se relacionam as variações do crescimento do PIB com a taxa de desemprego?',
+  o: ['Negativamente: quando o PIB abranda, o desemprego sobe', 'Positivamente: quando o PIB cresce, o desemprego sobe', 'Não se relacionam: o desemprego depende dos salários', 'Só se relacionam nas sociedades agrárias, não nas outras'], a: 0,
+  e: 'Relação **negativa**: a produção desce → as empresas precisam de menos trabalhadores → o desemprego sobe → o bem-estar desce.' },
+{ id: 'cyc-04', t: 'cyc', l: 2, les: 'c-smooth',
+  q: 'Uma família perde parte do rendimento e usa as poupanças para manter o mesmo consumo. Que estratégia é esta?',
+  o: ['Auto-seguro', 'Co-seguro', 'Paradoxo da parcimónia', 'Racionamento de crédito'], a: 0,
+  e: '**Auto-seguro** (self-insurance): poupar nos anos bons ou pedir emprestado nos maus. O **co-seguro** é o apoio de outros: família, segurança social, Governo.' },
+{ id: 'cyc-05', t: 'cyc', l: 2, les: 'c-smooth',
+  q: 'Porque é que o co-seguro (segurança social, Governo, família) funciona pior numa pandemia?',
+  o: ['O choque atinge todos ao mesmo tempo', 'As famílias deixam de querer um consumo estável', 'Os bancos deixam de aceitar novos depósitos', 'O Governo deixa de cobrar os impostos'], a: 0,
+  e: 'O co-seguro funciona quando uns ajudam os outros. Num choque **geral**, todos precisam ao mesmo tempo e ninguém pode ajudar, justamente quando o seguro faz mais falta.' },
+{ id: 'cyc-06', t: 'cyc', l: 3, les: 'c-smooth',
+  q: 'O que diz o paradoxo da parcimónia?',
+  o: ['Se todos pouparem ao mesmo tempo, os rendimentos caem', 'Quem poupa mais acaba sempre com mais riqueza no futuro', 'As famílias pobres poupam mais do que as famílias ricas', 'Poupar não muda a procura, só o momento do consumo'], a: 0,
+  e: 'Se **todos** pouparem mais ao mesmo tempo, a procura cai, as empresas vendem menos e os rendimentos descem. Suavizar o consumo nem sempre estabiliza a economia: pode **ampliar** o choque.' },
+{ id: 'cyc-07', t: 'cyc', l: 2, les: 'c-invest',
+  q: 'Porque é que o investimento é mais volátil do que o PIB?',
+  o: ['As empresas investem ao mesmo tempo, guiadas pela confiança', 'As empresas querem um investimento estável, como o consumo', 'O investimento depende só da taxa de juro do banco central', 'O Governo decide quanto investem as empresas privadas'], a: 0,
+  e: 'A **confiança empresarial** leva as empresas a investir (ou a parar) **todas ao mesmo tempo**, e essa coordenação reforça os ciclos. Ao contrário das famílias, as empresas não querem estabilizar o investimento.' },
+{ id: 'cyc-08', t: 'cyc', l: 2, les: 'c-invest',
+  q: 'De que depende sobretudo a decisão de investir de uma empresa?',
+  o: ['Das expectativas sobre a procura futura', 'Do nível atual do PIB do país', 'Do nível de inventários do ano passado', 'Do preço das ações da própria empresa'], a: 0,
+  e: 'Só se investe para **aumentar a capacidade**, e isso só compensa se a procura vai crescer. Por isso o investimento segue a **variação esperada** do PIB, não o seu nível.' },
+{ id: 'cyc-09', t: 'cyc', l: 2, les: 'c-invest',
+  q: 'Que componente do PIB tende a ser menos volátil do que o investimento, por não depender da confiança empresarial?',
+  o: ['Os gastos do Governo (G)', 'As exportações (X)', 'As importações (M)', 'A variação de inventários'], a: 0,
+  e: 'Os **gastos do Governo** não dependem da confiança das empresas. As exportações seguem os ciclos dos outros países, e as importações o ciclo do próprio país.' },
+{ id: 'cyc-10', t: 'cyc', l: 3, les: 'c-invest', a: [0, 1],
+  q: 'Quais destas afirmações sobre as componentes do PIB ao longo do ciclo são verdadeiras?',
+  o: ['As exportações seguem os ciclos dos principais mercados de destino', 'As importações dependem do ciclo da economia que importa', 'O consumo é a componente mais volátil do PIB', 'O investimento segue o nível do PIB, não a sua variação'],
+  e: 'X depende da procura **dos outros países** ✓; M depende do ciclo **de quem importa** ✓. O consumo é o mais **estável** (as famílias suavizam-no) ✗. O investimento segue a **variação esperada** do PIB, não o nível ✗.' },
+]);
+
+/* --- courses/ieco/questions/grow.js --- */
+/* Chapter 3, long run: production, technology, growth and innovation */
+(() => {
+// A student's production function: hours of study → mark (same numbers as lesson y-prod).
+const study = { sd: { r: [6, 20], ax: ['horas', 'nota'], ln: [{ n: 'f(h)', p: [[0, 0], [1, 6], [2, 10], [3, 13], [4, 15], [5, 16], [6, 16.5]], c: 'g' }], g: [[2, 10], [3, 13], [4, 15]] } };
+// Output per worker against capital per worker (thousands), before (f) and after (f′) technological progress.
+// f(k) = a√k through B = (20, 15); f′(k) = b√k through C = (30, 22,5). B and C have the same average product, 0,75.
+const ks = Array.from({ length: 19 }, (_, i) => i * 2.5);
+const fa = 15 / Math.sqrt(20), fb = 22.5 / Math.sqrt(30);
+const tech = { sd: { r: [45, 30], ax: ['K/L', 'Y/L'], ln: [
+  { n: 'f', p: ks.map(k => [k, fa * Math.sqrt(k)]), c: 'g' },
+  { n: 'f′', p: ks.map(k => [k, fb * Math.sqrt(k)]), c: 'm', dash: true }],
+  g: [[20, 15], [30, 22.5]], pt: [{ q: 20, p: 15, l: 'B' }, { q: 30, p: 22.5, l: 'C' }] } };
+STUDY.questions('ieco', [
+/* ---------------- PRODUÇÃO E TECNOLOGIA ---------------- */
+{ id: 'grow-01', t: 'grow', l: 1, les: 'y-prod',
+  q: 'O que é o custo de oportunidade de uma ação?',
+  o: ['O benefício da melhor alternativa de que se abdica', 'O dinheiro que se gasta diretamente nessa ação', 'A soma dos benefícios de todas as alternativas', 'O custo de desistir da ação depois de começada'], a: 0,
+  e: 'Custo de oportunidade = o benefício da **melhor alternativa seguinte**, a que se deixa de ter. Não é a soma de todas, porque só se podia escolher uma.' },
+{ id: 'grow-02', t: 'grow', l: 2, les: 'y-prod', calc: true,
+  q: 'Uma aluna paga 300 € por um curso de verão e, para o fazer, recusa um trabalho que lhe pagaria 900 €. Qual é o custo económico do curso?',
+  o: ['1 200 €: o curso e o salário perdido', '300 €: só o preço que paga pelo curso', '900 €: só o salário a que renuncia no verão', '600 €: a diferença entre o salário e o curso'], a: 0,
+  e: 'Custo económico = custo monetário + custo de oportunidade = 300 + 900 = **1 200 €**. O curso só vale a pena se lhe der um benefício maior do que isso.' },
+{ id: 'grow-03', t: 'grow', l: 2, les: 'y-prod', calc: true, d: study,
+  q: 'O gráfico mostra a nota de um aluno conforme as horas de estudo: 0 h → 0, 1 h → 6, 2 h → 10, 3 h → 13, 4 h → 15. Qual é o produto marginal da 4.ª hora?',
+  o: ['2 valores', '3,75 valores', '15 valores', '5 valores'], a: 0,
+  e: '{f:pmg} = nota com 4 h − nota com 3 h = 15 − 13 = **2 valores**. 3,75 é o produto **médio** com 4 horas (15 / 4).' },
+{ id: 'grow-04', t: 'grow', l: 2, les: 'y-prod', calc: true, d: study,
+  q: 'O gráfico mostra a nota de um aluno conforme as horas de estudo: 0 h → 0, 1 h → 6, 2 h → 10, 3 h → 13, 4 h → 15. Qual é o produto médio com 2 horas de estudo?',
+  o: ['5 valores por hora', '4 valores por hora', '10 valores por hora', '6 valores por hora'], a: 0,
+  e: '{f:pme} = 10 / 2 = **5 valores por hora**. 4 é o produto **marginal** da 2.ª hora (10 − 6), e 10 é a nota total.' },
+{ id: 'grow-05', t: 'grow', l: 2, les: 'y-prod',
+  q: 'Uma função de produção côncava, cada vez mais plana, indica que…',
+  o: ['o produto marginal é decrescente', 'o produto marginal é crescente', 'o produto médio é constante', 'o produto total está a descer'], a: 0,
+  e: 'A inclinação é o produto marginal. Se a curva fica **mais plana**, cada unidade extra de input rende **menos**: produto marginal decrescente. O total continua a subir, só mais devagar.' },
+{ id: 'grow-06', t: 'grow', l: 3, les: 'y-prod',
+  q: 'Numa quinta com a mesma terra, contratam-se cada vez mais trabalhadores. O que acontece à produção por trabalhador?',
+  o: ['Desce: rendimentos médios decrescentes', 'Sobe: há mais mãos para o mesmo trabalho', 'Fica igual: cada um produz o mesmo', 'Desce para zero logo no 2.º trabalhador'], a: 0,
+  e: 'Com um input **fixo** (a terra) e mais do outro (trabalho), cada trabalhador tem menos terra para trabalhar: a produção média por trabalhador **desce**. É a lei dos rendimentos médios decrescentes.' },
+{ id: 'grow-07', t: 'grow', l: 2, les: 'y-tech',
+  q: 'Para produzir 100 m de tecido, a tecnologia B usa 4 trabalhadores e 3 t de carvão, e a D usa 5 trabalhadores e 4 t de carvão. O que se pode dizer de D?',
+  o: ['É dominada por B: usa mais dos dois inputs', 'É melhor do que B quando o salário é alto', 'É melhor do que B quando o carvão é barato', 'É equivalente a B: dá o mesmo tecido'], a: 0,
+  e: 'D usa **mais trabalhadores e mais carvão** para o mesmo output: é **dominada** por B e nunca é escolhida, sejam quais forem os preços dos inputs.' },
+{ id: 'grow-08', t: 'grow', l: 3, les: 'y-tech', calc: true,
+  q: 'Para fazer 100 m de tecido, a tecnologia A usa 1 trabalhador e 8 t de carvão, e a E usa 8 trabalhadores e 1 t de carvão. O salário é 10 € e o carvão custa 5 €/t. Que tecnologia escolhe a empresa?',
+  o: ['A, que custa 50 € (E custa 85 €)', 'E, que custa 45 € (A custa 50 €)', 'Qualquer: usam 9 unidades cada uma', 'E, porque usa menos do input mais caro'], a: 0,
+  e: 'A: 1 × 10 + 8 × 5 = **50 €**. E: 8 × 10 + 1 × 5 = **85 €**. Escolhe-se **A**. Aqui o input mais caro é o trabalho (10 € contra 5 €), por isso compensa a tecnologia intensiva em energia.' },
+{ id: 'grow-09', t: 'grow', l: 2, les: 'y-tech',
+  q: 'De que depende a escolha entre tecnologias que não são dominadas?',
+  o: ['Dos preços relativos dos inputs', 'Da tecnologia mais recente que existe', 'Do número total de inputs usados', 'Da que usa menos trabalhadores'], a: 0,
+  e: 'A empresa escolhe a mais **barata**, e isso depende dos **preços relativos** dos inputs (ligados à sua escassez). Onde o trabalho é barato, ganham as tecnologias intensivas em trabalho.' },
+{ id: 'grow-10', t: 'grow', l: 1, les: 'y-growth',
+  q: 'Na função de produção de uma economia, Y = A × f(K, L), o que representa A?',
+  o: ['A tecnologia, a produtividade da economia', 'A população ativa, que trabalha ou procura', 'O stock de capital por trabalhador empregado', 'A procura agregada de bens e serviços'], a: 0,
+  e: 'Em {f:prodfn}, **A** é a tecnologia (produtividade), **K** o capital e **L** o trabalho.' },
+{ id: 'grow-11', t: 'grow', l: 2, les: 'y-growth',
+  q: 'Na função de produção de uma economia, Y = A × f(K, L), o que representa L?',
+  o: ['O trabalho, a mão de obra empregue', 'A população total do país', 'A terra disponível para produzir', 'Os lucros das empresas do país'], a: 0,
+  e: '**L** é o trabalho: a mão de obra, **não** a população toda (crianças e reformados não entram).' },
+{ id: 'grow-12', t: 'grow', l: 2, les: 'y-growth',
+  q: 'Como enriqueceram, ao longo do tempo, os países que hoje têm rendimento elevado?',
+  o: ['Mais capital por trabalhador e melhor tecnologia', 'Mais população e mais horas de trabalho por pessoa', 'Mais exportações de matérias-primas e de energia', 'Menos investimento e mais consumo das famílias'], a: 0,
+  e: 'A **produtividade do trabalho** subiu à medida que se tornaram mais **intensivos em capital** (mais K por trabalhador) e com melhor **tecnologia** (A).' },
+{ id: 'grow-13', t: 'grow', l: 3, les: 'y-growth',
+  q: 'O progresso tecnológico melhora os padrões de vida a longo prazo. Que efeito negativo pode ter a curto prazo?',
+  o: ['Desemprego, ao substituir trabalho', 'Inflação, ao subir os salários', 'Menos produção, ao gastar capital', 'Menos exportações, ao subir preços'], a: 0,
+  e: 'Quando uma máquina faz o trabalho de pessoas, pode haver **desemprego a curto prazo**. A longo prazo, a produtividade mais alta sobe os padrões de vida.' },
+{ id: 'grow-14', t: 'grow', l: 3, les: 'y-growth', src: 'Caderno 3.7 (adaptado)',
+  q: 'A França tem um PIB per capita mais baixo do que os EUA, em parte porque lá se trabalham menos horas. Pode concluir-se que o bem-estar em França é menor?',
+  o: ['Não: depende do peso dado ao tempo livre e ao consumo', 'Sim: o PIB per capita mede diretamente o bem-estar', 'Sim: trabalhar menos horas reduz sempre a satisfação', 'Não: o PIB per capita francês é na verdade o mais alto'], a: 0,
+  e: 'A produtividade pode servir para **consumir mais** ou para ter **mais tempo livre**. Se os franceses valorizam mais o tempo livre, podem estar tão bem ou melhor. O PIB não conta o lazer.' },
+{ id: 'grow-15', t: 'grow', l: 3, les: 'y-growth', calc: true, d: tech, a: [0, 2], src: 'Caderno 3.8 (adaptado)',
+  q: 'O gráfico mostra a função de produção (output por trabalhador face ao capital por trabalhador, em milhares) antes (f) e depois (f′) de um progresso tecnológico. B = (20; 15) está em f e C = (30; 22,5) está em f′. Quais das afirmações estão corretas?',
+  o: ['O produto médio do capital em B é 15 / 20 = 0,75', 'O produto marginal em C é (22,5 − 15) / (30 − 20) = 0,75', 'A concavidade indica produto marginal do capital decrescente', 'Para o mesmo capital por trabalhador, o produto médio não muda'],
+  e: 'Produto médio em B = Y/K = 15 / 20 = **0,75** ✓. O produto marginal em C é a **inclinação de f′ em C**, não a reta entre B e C, que estão em curvas diferentes ✗. A curva fica mais plana: produto marginal **decrescente** ✓. Para o **mesmo** K/L, f′ está acima de f: o produto médio e o marginal **sobem** ✗.' },
+
+/* ---------------- INOVAÇÃO ---------------- */
+{ id: 'inov-01', t: 'inov', l: 1, les: 'n-innov',
+  q: 'Uma empresa passa a produzir o mesmo telemóvel a um custo mais baixo do que os concorrentes. Que tipo de inovação é?',
+  o: ['Inovação do processo', 'Inovação do produto', 'Uma invenção radical', 'Difusão da inovação'], a: 0,
+  e: 'Produzir um bem que **já existe** a **menor custo** é inovação do **processo**. Inovação do produto seria lançar um bem novo.' },
+{ id: 'inov-02', t: 'inov', l: 1, les: 'n-innov',
+  q: 'Uma empresa lança um bem que não existia, a um preço que atrai compradores. Que tipo de inovação é?',
+  o: ['Inovação do produto', 'Inovação do processo', 'Invenção incremental', 'Difusão'], a: 0,
+  e: 'Um bem **novo** a um preço atrativo é inovação do **produto**. Fazer o mesmo bem mais barato seria inovação do processo.' },
+{ id: 'inov-03', t: 'inov', l: 1, les: 'n-innov',
+  q: 'Uma pequena melhoria num produto que já existe é uma invenção…',
+  o: ['incremental', 'radical', 'de processo', 'de difusão'], a: 0,
+  e: 'As invenções podem ser **incrementais** (melhoram o que existe) ou **radicais** (muito diferentes do que existe).' },
+{ id: 'inov-04', t: 'inov', l: 3, les: 'n-innov', a: [3], src: 'Caderno 3.9 (adaptado)',
+  q: 'Quais destas afirmações sobre a inovação são verdadeiras?',
+  o: ['A difusão das novas ideias não faz parte da inovação', 'Inovação do produto é produzir um bem a menor custo que os concorrentes', 'Inovação do processo é produzir um bem novo que atrai compradores', 'A inovação compreende a invenção e a difusão'],
+  e: 'A **difusão** também é inovação ✗. Produzir **mais barato** é inovação do **processo**, não do produto ✗. Um **bem novo** é inovação do **produto**, não do processo ✗. Inovação = **invenção + difusão** ✓.' },
+{ id: 'inov-05', t: 'inov', l: 2, les: 'n-innov',
+  q: 'O que é a renda da inovação?',
+  o: ['O lucro extra de quem inova, até ser copiado', 'O imposto pago por quem regista uma patente', 'O custo de investigar e testar uma ideia nova', 'O salário pago aos investigadores da empresa'], a: 0,
+  e: 'Quem inova primeiro tem custos mais baixos (ou um produto único) e lucra mais do que os concorrentes: é a **renda da inovação**. Dura até a ideia ser **copiada**.' },
+{ id: 'inov-06', t: 'inov', l: 2, les: 'n-innov',
+  q: 'O que acontece às rendas da inovação quando os concorrentes copiam a nova tecnologia?',
+  o: ['Desaparecem', 'Duplicam', 'Passam para o Estado', 'Ficam iguais'], a: 0,
+  e: 'Quando a inovação é copiada, a vantagem de custo desaparece e as rendas **são eliminadas**. As empresas que não acompanham a inovação acabam por sair do mercado.' },
+{ id: 'inov-07', t: 'inov', l: 2, les: 'n-innov',
+  q: 'Uma empresa adota uma tecnologia que baixa os seus custos em 20 000 € por ano, sem mudar as receitas. Qual é a sua renda da inovação, enquanto ninguém a copiar?',
+  o: ['20 000 € por ano, o custo poupado', 'Zero, porque as receitas não mudaram', '40 000 € por ano, o dobro da poupança', 'Depende só do preço de venda do bem'], a: 0,
+  e: 'Lucro = receitas − custos. Com as receitas iguais, o lucro sobe tanto quanto o custo desce: a renda da inovação é **20 000 € por ano**.' },
+{ id: 'inov-08', t: 'inov', l: 2, les: 'n-patent',
+  q: 'Qual é o trade-off das patentes?',
+  o: ['Incentivam a inventar, mas atrasam a difusão', 'Baixam os preços, mas reduzem a qualidade', 'Aceleram a difusão, mas tiram rendas ao inventor', 'Protegem os consumidores, mas não as empresas'], a: 0,
+  e: 'A patente protege as **rendas** do inventor (mais incentivo a **inventar**), mas impede outros de usar a ideia (menos **difusão** e menos benefícios para a sociedade).' },
+{ id: 'inov-09', t: 'inov', l: 3, les: 'n-patent', src: 'Caderno 3.11 (adaptado)',
+  q: 'Comparando uma patente longa com uma curta, o que favorece a patente curta?',
+  o: ['A difusão: a imitação rápida da ideia', 'A invenção: rendas protegidas mais tempo', 'O monopólio do inventor sobre a ideia', 'As rendas da inovação do inventor'], a: 0,
+  e: 'Uma patente **curta** deixa os outros usar a ideia mais cedo: favorece a **difusão**. Uma patente **longa** favorece a **invenção**, protegendo as rendas por mais tempo.' },
+{ id: 'inov-10', t: 'inov', l: 3, les: 'n-patent',
+  q: 'Porque é que, para lá de uma certa duração, uma patente mais longa pode reduzir a inovação?',
+  o: ['Impede outros de partir da ideia para criar novas', 'Tira ao inventor as rendas que estava a receber', 'Obriga o Governo a pagar uma renda ao inventor', 'Faz baixar demasiado o preço do bem patenteado'], a: 0,
+  e: 'A inovação constrói-se sobre ideias anteriores. Uma patente muito longa **bloqueia** quem quer partir dessa ideia, e a probabilidade de novas inovações **desce**.' },
+{ id: 'inov-11', t: 'inov', l: 2, les: 'n-patent', src: 'Caderno 3.12 (adaptado)',
+  q: 'Quais são os dois objetivos das políticas de inovação?',
+  o: ['Aumentar o ritmo e orientar a direção da inovação', 'Baixar os preços e aumentar as exportações do país', 'Proteger as empresas nacionais e taxar as estrangeiras', 'Travar a difusão e aumentar o número de patentes'], a: 0,
+  e: 'Aumentar o **ritmo** (financiar ciência, infraestruturas, patentes) e influenciar a **direção** para ideias de maior valor social (prémios, investigação inicial). A internet, o GPS e os ecrãs táteis nasceram de investigação pública.' },
+{ id: 'inov-12', t: 'inov', l: 3, les: 'n-patent',
+  q: 'Porque é que o mercado, sozinho, tende a não produzir conhecimento novo no nível socialmente ótimo?',
+  o: ['O conhecimento é não-rival: outros beneficiam sem pagar', 'O conhecimento é rival: quem o usa gasta-o para os outros', 'As empresas que inovam nunca conseguem ter lucro', 'O Governo proíbe as empresas privadas de investigar'], a: 0,
+  e: 'Usar uma ideia não a gasta: é **não-rival**, como um bem público, e quem não pagou a investigação também beneficia (efeito externo positivo). Quem inova não recebe todo o benefício que cria, e por isso inova-se **menos** do que o ótimo.' },
+]);
+})();
+
+/* --- courses/ieco/questions/infl.js --- */
+/* Chapter 5: inflation, how it is measured, what it costs and where it comes from */
+STUDY.questions('ieco', [
+/* ---------------- DEFINIR ---------------- */
+{ id: 'infl-01', t: 'infl', l: 1, les: 'v-def',
+  q: 'O que é a inflação?',
+  o: ['Uma subida generalizada do nível de preços', 'A subida do preço de um bem muito importante', 'Uma descida do valor das ações na bolsa', 'Um aumento da quantidade de notas emitidas'], a: 0,
+  e: 'Inflação = subida **generalizada** do nível de preços. A subida de um só bem é uma mudança de preço relativo, não inflação.' },
+{ id: 'infl-02', t: 'infl', l: 1, les: 'v-def',
+  q: 'Se a taxa de inflação de um país passa de 5% para 2%, isso é…',
+  o: ['desinflação', 'deflação', 'hiperinflação', 'estagflação'], a: 0,
+  e: '**Desinflação**: a taxa desce mas continua **positiva**, por isso os preços continuam a subir, só mais devagar. Deflação seria inflação negativa.' },
+{ id: 'infl-03', t: 'infl', l: 1, les: 'v-def',
+  q: 'O que é a deflação?',
+  o: ['Uma descida generalizada do nível de preços', 'Uma descida da taxa de inflação, ainda positiva', 'Uma descida do PIB durante dois trimestres', 'Uma descida do valor do euro face ao dólar'], a: 0,
+  e: 'Deflação = **descida** generalizada do nível de preços (inflação negativa). A descida de uma inflação positiva é desinflação; dois trimestres de PIB a descer são uma recessão.' },
+{ id: 'infl-04', t: 'infl', l: 1, les: 'v-def',
+  q: 'O que é a estagflação?',
+  o: ['Inflação com estagnação do crescimento', 'Inflação acima de 50% por mês', 'Preços constantes durante vários anos', 'Deflação com crescimento económico forte'], a: 0,
+  e: 'Estagflação = **inflação** e **estagnação** ao mesmo tempo (como com o choque do petróleo dos anos 70). Acima de 50% por mês é hiperinflação.' },
+{ id: 'infl-05', t: 'infl', l: 2, les: 'v-def', src: 'Caderno 5.4 (adaptado)',
+  q: 'A inflação de um país foi de 2% em cada um dos últimos três anos. O que aconteceu aos preços?',
+  o: ['Subiram todos os anos, cerca de 2% por ano', 'Ficaram constantes, porque a inflação não mudou', 'Desceram, porque a inflação é baixa', 'Subiram só no primeiro dos três anos'], a: 0,
+  e: 'A inflação é a **variação** do nível de preços, não o nível. Inflação constante de 2% quer dizer preços a **subir 2% todos os anos**. Preços constantes seriam inflação zero.' },
+{ id: 'infl-06', t: 'infl', l: 3, les: 'v-def', a: [2, 3], src: 'Caderno 5.1 (adaptado)',
+  q: 'Inflação anual (deflator do PIB) de 2016 a 2019:\nJapão: −1,9%; −1,7%; −0,8%; −0,3%\nReino Unido: 1,6%; 2,0%; 1,6%; 1,9%\nChina: 6,9%; 8,2%; 2,4%; 2,2%\nQuais das afirmações são verdadeiras?',
+  o: ['O Japão viveu um período persistente de desinflação', 'No Reino Unido os preços ficaram constantes', 'A China teve desinflação entre 2017 e 2019', 'O Japão teve deflação em todos os anos'],
+  e: 'No Japão a inflação foi **negativa** todos os anos: é **deflação** ✓, não desinflação ✗ (que exige inflação positiva). No Reino Unido os preços **subiram** cerca de 2% por ano ✗. Na China passou de 8,2% para 2,2%, sempre positiva: **desinflação** ✓.' },
+{ id: 'infl-07', t: 'infl', l: 3, les: 'v-def', calc: true, src: 'Caderno 5.1 (adaptado)',
+  q: 'Em Nauru a inflação foi −18,2% em 2016, +18,1% em 2017, +24,1% em 2018 e −21,7% em 2019. No fim de 2019, face ao início de 2016, o nível de preços estava…',
+  o: ['cerca de 6% mais baixo', 'cerca de 2% mais alto', 'exatamente no mesmo nível', 'cerca de 22% mais baixo'], a: 0,
+  e: 'As taxas **multiplicam-se**, não se somam: 0,818 × 1,181 × 1,241 × 0,783 ≈ **0,94**, ou seja, cerca de 6% abaixo. Somar as taxas (−18,2 + 18,1 + 24,1 − 21,7 ≈ +2%) dá o sinal errado.' },
+
+/* ---------------- MEDIR ---------------- */
+{ id: 'infl-08', t: 'infl', l: 1, les: 'v-measure',
+  q: 'O que mede o IPC?',
+  o: ['O preço de um cabaz representativo do consumo', 'O valor de toda a produção nacional do ano', 'O preço médio das ações cotadas na bolsa', 'Os custos de produção médios das empresas'], a: 0,
+  e: 'O IPC mede o preço de um **cabaz representativo** de bens de consumo (o “custo de vida”), com os impostos sobre o consumo: {f:ipc}.' },
+{ id: 'infl-09', t: 'infl', l: 2, les: 'v-measure',
+  q: 'O que é o deflator do PIB?',
+  o: ['O rácio entre o PIB nominal e o PIB real', 'O rácio entre o PIB real e a população', 'A diferença entre o PIB e as importações', 'O valor do PIB aos preços do ano base'], a: 0,
+  e: '{f:defl}. Mede o nível de preços da **produção doméstica**. O PIB a preços do ano base é o PIB real; o rácio com a população é o PIB per capita.' },
+{ id: 'infl-10', t: 'infl', l: 2, les: 'v-measure',
+  q: 'Qual é a diferença entre o PIB nominal e o PIB real?',
+  o: ['O nominal usa os preços de cada ano; o real, os de um ano base', 'O nominal inclui as importações; o real deixa-as de fora', 'O nominal é por habitante; o real é o do país todo', 'O nominal conta só bens; o real conta também os serviços'], a: 0,
+  e: 'Nominal = preços **correntes**; real = preços **constantes** do ano base. Só o real mostra se se produziu mais. No ano base são iguais.' },
+{ id: 'infl-11', t: 'infl', l: 2, les: 'v-measure', src: 'Caderno 5.5 (adaptado)',
+  q: 'Porque é que a inflação subjacente (core) é menos volátil do que a inflação total?',
+  o: ['Exclui componentes voláteis, como a energia', 'Usa um cabaz com menos bens importados de fora', 'É calculada só uma vez por ano, em dezembro', 'Junta os salários aos preços dos bens de consumo'], a: 0,
+  e: 'A inflação subjacente **retira** as componentes mais voláteis (energia, alguns alimentos), que sofrem choques temporários. Fica a **tendência** da inflação.' },
+{ id: 'infl-12', t: 'infl', l: 3, les: 'v-measure', a: [2], fixed: true, src: 'Caderno 5.6',
+  q: 'O Índice de Preços no Consumidor (IPC) mede aproximadamente o mesmo fenómeno económico que…',
+  o: ['o PIB nominal', 'o PIB real', 'o deflator do PIB', 'nenhuma das anteriores'],
+  e: 'O IPC e o **deflator** medem os dois o **nível de preços** (com cabazes diferentes) ✓. O PIB nominal mistura preços e produção ✗, e o PIB real mede só a produção ✗. Como há uma certa, “nenhuma das anteriores” é falsa ✗.' },
+{ id: 'infl-13a', t: 'infl', l: 2, les: 'v-measure', calc: true, src: 'Caderno 5.2', ch: 'infl-13', step: '1/3',
+  q: 'Camboja, ano base 2015: em 2019 o PIB nominal foi 27 089 milhões de dólares e o deflator do PIB foi 114,01. Qual foi o PIB real de 2019?',
+  o: ['≈ 23 760 M$', '≈ 30 884 M$', '≈ 27 089 M$', '≈ 2 376 M$'], a: 0,
+  e: 'Da fórmula {f:defl}: PIB real = PIB nominal / (deflator / 100) = 27 089 / 1,1401 ≈ **23 760 M$**. Multiplicar pelo deflator (30 884) seria somar inflação em vez de a tirar.' },
+{ id: 'infl-13b', t: 'infl', l: 2, les: 'v-measure', calc: true, src: 'Caderno 5.2', ch: 'infl-13', step: '2/3',
+  q: 'Camboja, ano base 2015: em 2020 o PIB nominal foi 25 809 milhões de dólares e o PIB real 23 012 milhões. Qual foi o deflator do PIB em 2020?',
+  o: ['≈ 112,2', '≈ 89,2', '≈ 2 797', '≈ 114,0'], a: 0,
+  e: '{f:defl} = 25 809 / 23 012 × 100 ≈ **112,2**. Real / nominal (≈ 89,2) é o rácio ao contrário; 2 797 é a diferença, não o rácio.' },
+{ id: 'infl-13c', t: 'infl', l: 3, les: 'v-def', calc: true, src: 'Caderno 5.2', ch: 'infl-13', step: '3/3',
+  q: 'Camboja: o deflator do PIB foi 114,01 em 2019 e 112,15 em 2020. Qual foi a inflação em 2020 e como se chama?',
+  o: ['≈ −1,6%: deflação', '≈ −1,6%: desinflação', '≈ +1,7%: inflação', '≈ −1,9%: deflação'], a: 0,
+  e: '{f:infl} = (112,15 − 114,01) / 114,01 × 100 ≈ **−1,6%**. Inflação negativa é **deflação** (desinflação seria uma inflação positiva a descer). −1,9 é a diferença em pontos do índice, não em %.' },
+{ id: 'infl-14a', t: 'infl', l: 3, les: 'v-measure', calc: true, src: 'Caderno 5.3 (adaptado)', ch: 'infl-14', step: '1/2',
+  q: 'Os habitantes de um país só compram livros e melancias. Em 2020 (ano base) compraram 500 livros a 2,50 € e 1 200 melancias a 0,14 €. Em 2021 o livro custa 3 € e a melancia 0,15 €. Qual é o IPC de 2021?',
+  o: ['≈ 118,5', '≈ 74,0', '≈ 84,4', '≈ 107,1'], a: 0,
+  e: 'O cabaz fica **fixo** (o de 2020). Custo em 2020: 500 × 2,50 + 1 200 × 0,14 = 1 250 + 168 = 1 418 €. O mesmo cabaz em 2021: 500 × 3 + 1 200 × 0,15 = 1 500 + 180 = 1 680 €. {f:ipc} = 1 680 / 1 418 × 100 ≈ **118,5**.' },
+{ id: 'infl-14b', t: 'infl', l: 3, les: 'v-def', calc: true, src: 'Caderno 5.3 (adaptado)', ch: 'infl-14', step: '2/2',
+  q: 'O IPC de um país foi 100 em 2020 e 118,5 em 2021. A inflação de 2020 tinha sido 20%. O que se conclui sobre 2021?',
+  o: ['18,5%: desinflação, os preços sobem mais devagar', '18,5%: deflação, porque a taxa de inflação desceu', '1,5%: a diferença entre os 20% e os 18,5%', '18,5%: hiperinflação, por estar acima de 10%'], a: 0,
+  e: 'Inflação de 2021 = (118,5 − 100) / 100 = **18,5%**. Desceu de 20% para 18,5% e continua positiva: **desinflação**. Os preços continuam a subir, só mais devagar. Hiperinflação é acima de 50% **por mês**.' },
+
+/* ---------------- CUSTOS ---------------- */
+{ id: 'infc-01', t: 'infc', l: 1, les: 'v-cost',
+  q: 'Quem perde poder de compra com uma inflação mais alta?',
+  o: ['Os pensionistas com rendimento nominal fixo', 'Quem pediu um empréstimo a taxa de juro fixa', 'Quem tem um salário que sobe com os preços', 'As empresas cujos preços sobem acima da média'], a: 0,
+  e: 'Com um rendimento **nominal fixo**, o mesmo dinheiro compra menos. Quem deve a taxa fixa até **ganha**: a dívida perde valor real.' },
+{ id: 'infc-02', t: 'infc', l: 2, les: 'v-cost',
+  q: 'Como afeta a inflação quem deve dinheiro e quem o emprestou?',
+  o: ['Ajuda quem deve e prejudica quem emprestou', 'Prejudica quem deve e ajuda quem emprestou', 'Prejudica os dois da mesma maneira', 'Não afeta nenhum dos dois'], a: 0,
+  e: 'A inflação reduz o **valor real da dívida**: quem deve paga com euros que valem menos (bom para ele), e quem emprestou recebe esses euros (mau para ele).' },
+{ id: 'infc-03', t: 'infc', l: 2, les: 'v-cost', calc: true,
+  q: 'Os salários nominais subiram 3% num ano em que a inflação foi de 5%. O que aconteceu ao poder de compra?',
+  o: ['Desceu cerca de 2%', 'Subiu cerca de 3%', 'Subiu cerca de 8%', 'Ficou igual'], a: 0,
+  e: '{f:realw}: 1,03 / 1,05 ≈ 0,98, isto é, **cerca de −2%**. O salário em euros subiu, mas os preços subiram mais: compra-se menos.' },
+{ id: 'infc-04', t: 'infc', l: 3, les: 'v-cost', a: [0, 1, 2],
+  q: 'Quais destes são custos de uma inflação alta?',
+  o: ['Mais incerteza, porque tende a ser volátil', 'Custos de menu: mudar os preços mais vezes', 'Confundir mudanças de preços relativos com inflação', 'Aumento do valor real das dívidas'],
+  e: 'Inflação alta costuma ser **volátil** e cria **incerteza** ✓, obriga a mudar preços mais vezes (**custos de menu**) ✓ e dificulta distinguir um aumento de procura do meu produto da inflação geral ✓. O valor real das dívidas **desce**, não sobe ✗.' },
+{ id: 'infc-05', t: 'infc', l: 2, les: 'v-cost',
+  q: 'Porque pode a deflação ser ainda mais grave do que uma inflação alta?',
+  o: ['As famílias adiam as compras à espera de preços mais baixos', 'Os salários reais caem sempre com a descida dos preços', 'As dívidas perdem valor real e os bancos ficam sem lucros', 'As empresas são obrigadas a mudar os preços todos os dias'], a: 0,
+  e: 'Se os preços vão cair, compensa **esperar** (sobretudo nos bens duradouros). A procura cai, como num **choque negativo na procura**. Na deflação as dívidas **ganham** valor real, não perdem.' },
+
+/* ---------------- CAUSAS ---------------- */
+{ id: 'infc-06', t: 'infc', l: 2, les: 'v-cause',
+  q: 'Pelo lado da procura, como pode uma melhoria do ciclo económico gerar inflação?',
+  o: ['Mais emprego, salários mais altos, custos mais altos', 'Menos emprego, salários mais baixos, menos procura', 'Mais importações, menos procura interna, preços altos', 'Mais concorrência entre empresas, margens mais altas'], a: 0,
+  e: 'Procura agregada mais alta → **mais emprego** → **salários** mais altos → **custos** de produção mais altos → **preços** mais altos.' },
+{ id: 'infc-07', t: 'infc', l: 3, les: 'v-cause', a: [0, 1, 2],
+  q: 'Quais destas são causas de inflação pelo lado da oferta?',
+  o: ['Mais poder negocial das empresas, por haver menos concorrência', 'Mais poder negocial dos trabalhadores, perto do pleno emprego', 'Uma subida dos custos de produção, como os da energia', 'Uma subida do desemprego para acima do equilíbrio'],
+  e: 'Mais poder das **empresas** sobre os consumidores ✓, mais poder dos **trabalhadores** sobre as empresas ✓ e **custos** mais altos ✓. Desemprego **acima** do equilíbrio pressiona salários e preços para **baixo** ✗.' },
+{ id: 'infc-08', t: 'infc', l: 2, les: 'v-cause',
+  q: 'Segundo a curva de Phillips, o que acontece se o desemprego ficar abaixo do seu nível de equilíbrio?',
+  o: ['Há pressão para subir salários e preços', 'Há pressão para descer salários e preços', 'Os preços ficam estáveis, com inflação zero', 'A economia entra logo em recessão'], a: 0,
+  e: 'Com pouco desemprego, os trabalhadores negoceiam salários mais altos e as empresas sobem os preços. Os preços só são estáveis com o mercado de trabalho **em equilíbrio**. E o trade-off não é estável: muda com o tempo.' },
+{ id: 'infc-09', t: 'infc', l: 2, les: 'v-cause',
+  q: 'Nos anos 70, a subida inesperada do preço do petróleo fez subir ao mesmo tempo…',
+  o: ['o desemprego e os preços', 'o emprego e os salários reais', 'o PIB e as exportações', 'a poupança e o investimento'], a: 0,
+  e: 'Foi um **choque na oferta**: produzir ficou mais caro (preços ↑) e as empresas produziram menos (desemprego ↑). Inflação com estagnação: estagflação.' },
+{ id: 'infc-10', t: 'infc', l: 2, les: 'v-cause', calc: true,
+  q: 'Num ano, os preços e os salários nominais sobem ambos 4%. O que acontece ao salário real?',
+  o: ['Não muda', 'Sobe 4%', 'Sobe 8%', 'Desce 4%'], a: 0,
+  e: '{f:realw}: 1,04 / 1,04 = 1. Há inflação de preços **e** de salários, mas o poder de compra **não muda**.' },
+{ id: 'infc-11', t: 'infc', l: 3, les: 'v-cause',
+  q: 'Quando é que a inflação passa de temporária a permanente?',
+  o: ['Quando entra nas expectativas, como nos salários', 'Quando chega aos preços das matérias-primas', 'Quando o banco central sobe a taxa de juro', 'Quando dura mais de dois trimestres seguidos'], a: 0,
+  e: 'Começa nas matérias-primas e nos bens intermédios (temporária). Fica **permanente** quando os agentes a incorporam nas **expectativas**, por exemplo ao negociar os salários.' },
+{ id: 'infc-12', t: 'infc', l: 3, les: 'v-cause', src: 'Caderno 5.7 (adaptado)',
+  q: 'Porque é que a hiperinflação é muito rara em países com um banco central independente do Governo?',
+  o: ['O Governo não pode pagar a despesa a imprimir moeda', 'O banco central fixa todos os preços da economia', 'Esses países nunca têm dívida pública', 'O banco central proíbe os aumentos de salários'], a: 0,
+  e: 'A hiperinflação nasce quase sempre de um Governo que paga as despesas **imprimindo moeda**. Um banco central independente pode **recusar** fazê-lo.' },
+{ id: 'infc-13', t: 'infc', l: 2, les: 'v-cause',
+  q: 'Segundo o Banco de Portugal, a subida da inflação em Portugal em 2021–22 esteve ligada sobretudo a…',
+  o: ['componentes importadas, como a energia', 'salários a subir acima da produtividade', 'uma subida forte dos gastos do Governo', 'uma descida dos impostos sobre o consumo'], a: 0,
+  e: 'Veio sobretudo das componentes com **alto conteúdo importado**, incluindo os bens **energéticos**: um choque na oferta vindo de fora.' },
+]);
+
+/* --- courses/ieco/questions/bank.js --- */
+/* Chapter 5: money, interest and borrowing, banks and credit */
+STUDY.questions('ieco', [
+/* ---------------- MOEDA ---------------- */
+{ id: 'mon-01', t: 'money', l: 1, les: 'j-money',
+  q: 'Para que a moeda cumpra a sua função de meio de troca, o que é essencial?',
+  o: ['Que todos confiem que será aceite', 'Que seja feita de um metal precioso', 'Que o seu valor suba todos os anos', 'Que exista só em notas e moedas'], a: 0,
+  e: 'A moeda só funciona se todos **confiarem** que será aceite como meio de pagamento. A nossa nem é de metal precioso, e os depósitos também são moeda.' },
+{ id: 'mon-02', t: 'money', l: 2, les: 'j-money', src: 'Caderno 5.13 (adaptado)',
+  q: 'O euro que usamos no dia a dia é…',
+  o: ['moeda fiduciária: vale porque todos a aceitam', 'moeda-mercadoria: vale pelo metal que contém', 'moeda-mercadoria: está garantida em ouro', 'moeda bancária: só existe nos depósitos'], a: 0,
+  e: 'É **moeda fiduciária**: não tem valor próprio, vale porque o Estado a declara e todos a aceitam. A moeda-mercadoria (o ouro) tem valor em si mesma.' },
+{ id: 'mon-03', t: 'money', l: 2, les: 'j-money',
+  q: 'O que permite às pessoas pedir emprestado e emprestar?',
+  o: ['Reorganizar o consumo ao longo do tempo', 'Consumir mais em todos os períodos', 'Evitar os impostos sobre o rendimento', 'Aumentar a riqueza sem nenhum custo'], a: 0,
+  e: 'Permite **mudar o consumo no tempo** (suavizá-lo): antecipar com um empréstimo, ou adiar com uma poupança. Não dá mais em todos os períodos: o custo de ter mais agora é ter menos depois.' },
+{ id: 'mon-04', t: 'money', l: 2, les: 'j-money',
+  q: 'Uma pessoa prefere consumir já porque sabe que pode não estar cá no futuro. É impaciência por…',
+  o: ['prudência', 'miopia', 'suavização do consumo', 'aversão à perda'], a: 0,
+  e: 'A impaciência tem duas causas: **miopia** (valorizar mais o prazer de agora) e **prudência** (posso não estar cá no futuro). Este é o caso da prudência.' },
+{ id: 'mon-05', t: 'money', l: 3, les: 'j-money', a: [1, 2], src: 'Caderno 5.10 (adaptado)',
+  q: 'Quais destas afirmações são verdadeiras?',
+  o: ['A riqueza depende só da diferença entre o rendimento bruto e a depreciação', 'A depreciação de um bem depende do tempo que passa', 'O rendimento líquido é o máximo que se pode consumir sem reduzir a riqueza', 'Em Economia, investir significa comprar ações e obrigações'],
+  e: 'A riqueza é um **stock** de tudo o que se possui (bens materiais incluídos), não uma diferença de fluxos ✗. A depreciação é a perda de valor com o **tempo** e o uso ✓. Rendimento líquido = bruto − depreciação = o que se pode consumir **sem reduzir a riqueza** ✓. Investimento é comprar **novos bens de capital**, não ativos financeiros ✗.' },
+
+/* ---------------- JURO ---------------- */
+{ id: 'mon-06', t: 'money', l: 1, les: 'j-interest',
+  q: 'O que é a taxa de juro?',
+  o: ['O preço de antecipar poder de compra no tempo', 'A parte do salário que se poupa em cada ano', 'A taxa a que os preços sobem em cada ano', 'A comissão cobrada para abrir uma conta'], a: 0,
+  e: 'A taxa de juro é o **preço** de ter poder de compra **mais cedo**: o que se paga por um empréstimo e o que se recebe por um depósito.' },
+{ id: 'mon-07', t: 'money', l: 2, les: 'j-interest', calc: true,
+  q: 'Uma pessoa pede 2 000 € emprestados por um ano a uma taxa de juro de 5%. Quanto tem de pagar ao fim do ano?',
+  o: ['2 100 €', '2 005 €', '2 500 €', '1 900 €'], a: 0,
+  e: '2 000 × 1,05 = **2 100 €**. Ou seja, ter mais 2 000 € hoje custa 2 100 € de consumo daqui a um ano.' },
+{ id: 'mon-08', t: 'money', l: 2, les: 'j-interest',
+  q: 'Se a taxa de juro sobe, o que acontece ao custo de consumir mais hoje com um empréstimo?',
+  o: ['Sobe: abdica-se de mais consumo futuro', 'Desce: os depósitos passam a render mais', 'Não muda: só depende da impaciência', 'Desce: os preços futuros vão baixar'], a: 0,
+  e: 'Com r mais alto, cada euro antecipado obriga a devolver mais: é preciso abdicar de **mais consumo futuro** para consumir agora.' },
+{ id: 'mon-09', t: 'money', l: 2, les: 'j-interest',
+  q: 'O que mede a taxa de desconto ρ de uma pessoa?',
+  o: ['A impaciência: quanto prefere consumir já', 'O juro que o banco cobra num empréstimo', 'A inflação esperada para o ano seguinte', 'O desconto de preço numa promoção'], a: 0,
+  e: 'ρ mede a **impaciência**: quanto se valoriza mais ter um bem agora do que mais tarde. O juro do banco é r.' },
+{ id: 'mon-10', t: 'money', l: 3, les: 'j-interest',
+  q: 'A taxa de desconto de uma pessoa é ρ = 8% e a taxa de juro é r = 3%. O que deve fazer?',
+  o: ['Pedir mais emprestado, até ρ igualar r', 'Poupar mais, até a taxa de juro igualar ρ', 'Não pedir nada emprestado enquanto r > 0', 'Esperar que a taxa de juro suba até 8%'], a: 0,
+  e: 'Pede-se emprestado até {f:borrow}. Com **ρ > r**, o benefício de antecipar consumo (8%) é maior do que o custo (3%): vale a pena pedir **mais** emprestado.' },
+{ id: 'mon-11', t: 'money', l: 2, les: 'j-interest', src: 'Caderno 5.11 (adaptado)',
+  q: 'A Júlia quer comprar uma casa, mas só terá o dinheiro todo daqui a 5 anos. Como pode comprá-la já?',
+  o: ['Pedindo um empréstimo e pagando juros', 'Depositando o dinheiro a render juros', 'Esperando que os preços das casas desçam', 'Comprando ações para vender mais tarde'], a: 0,
+  e: 'Um **empréstimo** antecipa o poder de compra, ao preço dos juros. Depositar o dinheiro a render juros serve para comprar a casa **mais tarde**.' },
+{ id: 'mon-12', t: 'money', l: 2, les: 'j-interest',
+  q: 'Porque é que emprestar dinheiro com juros (por exemplo, num depósito) é melhor para quem poupa do que guardá-lo em casa?',
+  o: ['Alarga o consumo possível no futuro', 'Elimina o risco de perder o dinheiro', 'Faz baixar os preços no futuro', 'Permite consumir mais já hoje'], a: 0,
+  e: 'Com juros, o que se adia rende: o conjunto de possibilidades de **consumo futuro** fica maior do que se o dinheiro ficasse parado.' },
+
+/* ---------------- BANCOS ---------------- */
+{ id: 'bank-01', t: 'bank', l: 1, les: 'b-bank',
+  q: 'Como faz lucro um banco comercial?',
+  o: ['Cobra mais juros nos empréstimos do que paga nos depósitos', 'Imprime moeda e vende-a depois ao banco central europeu', 'Cobra um imposto sobre os depósitos das famílias clientes', 'Compra bens às empresas e revende-os mais caros ao público'], a: 0,
+  e: 'O banco pede emprestado (depósitos) e empresta. A taxa **ativa** (empréstimos) é maior do que a **passiva** (depósitos): a diferença é o lucro.' },
+{ id: 'bank-02', t: 'bank', l: 1, les: 'b-bank',
+  q: 'A taxa de juro que um banco paga nos depósitos chama-se…',
+  o: ['taxa passiva', 'taxa ativa', 'taxa de desconto', 'taxa de câmbio'], a: 0,
+  e: 'Nos depósitos o banco paga a **taxa passiva**; nos empréstimos cobra a **taxa ativa**, mais alta.' },
+{ id: 'bank-03', t: 'bank', l: 2, les: 'b-bank',
+  q: 'Como criam moeda os bancos comerciais?',
+  o: ['Ao conceder empréstimos, que viram depósitos', 'Ao imprimir notas com autorização do Governo', 'Ao guardar reservas no banco central', 'Ao vender as suas ações aos clientes'], a: 0,
+  e: 'Quando o banco empresta, credita o valor na conta do cliente: aparece um **depósito novo**, que serve para pagar. É a **moeda bancária**. As notas são emitidas pelo banco central.' },
+{ id: 'bank-04', t: 'bank', l: 2, les: 'b-bank', calc: true,
+  q: 'Num país, a moeda em sentido lato é 900 mil milhões € e a moeda criada pelos bancos comerciais é 750 mil milhões €. Qual é a base monetária?',
+  o: ['150 mil milhões €', '1 650 mil milhões €', '750 mil milhões €', '900 mil milhões €'], a: 0,
+  e: '{f:broad}, logo base monetária = 900 − 750 = **150 mil milhões €**. A maior parte da moeda é criada pelos bancos.' },
+{ id: 'bank-05', t: 'bank', l: 2, les: 'b-bank', src: 'Caderno 5.18 (adaptado)',
+  q: 'Porque é que os bancos não guardam em reserva 100% dos depósitos?',
+  o: ['Lucram a emprestar, e poucos clientes levantam ao mesmo tempo', 'A lei proíbe-os de guardar mais de metade dos depósitos', 'O banco central fica com o resto dos depósitos dos clientes', 'As famílias exigem que o dinheiro seja todo emprestado'], a: 0,
+  e: 'O lucro vem de **emprestar**, e normalmente só uma pequena parte dos depositantes quer o dinheiro ao mesmo tempo. O risco disto é a corrida ao banco.' },
+{ id: 'bank-06', t: 'bank', l: 3, les: 'b-bank', a: [1], src: 'Caderno 5.12 (adaptado)',
+  q: 'Quais destas afirmações são verdadeiras?',
+  o: ['A transformação de liquidez é transformar depósitos ilíquidos em empréstimos líquidos', 'A base monetária é a moeda em sentido lato menos a moeda criada pelos bancos', 'A moeda é só o numerário: as notas e as moedas metálicas', 'A moeda bancária é todo o dinheiro dos aforradores nas contas de depósito'],
+  e: 'É ao contrário: depósitos **líquidos** viram empréstimos **ilíquidos** ✗. Base monetária = moeda lata − moeda bancária ✓. Os **depósitos** também são moeda ✗. A moeda bancária é a que os bancos **criam ao emprestar**, não todos os depósitos dos aforradores ✗.' },
+{ id: 'bank-07', t: 'bank', l: 3, les: 'b-bank', a: [1, 3], src: 'Caderno 5.15 (adaptado)',
+  q: 'Quais destas afirmações são verdadeiras?',
+  o: ['A base monetária é definida só pela procura dos bancos comerciais', 'A taxa de juro dos empréstimos bancários é fixada pelos bancos comerciais', 'O risco de incumprimento não entra no retorno esperado dos bancos', 'Quem tem mais risco de incumprimento paga juros mais altos'],
+  e: 'A base monetária é criada pelo **banco central** ✗. Os bancos comerciais fixam a taxa dos seus empréstimos, acima da taxa de referência ✓. O risco de **incumprimento** entra no retorno esperado ✗, e por isso quem tem mais risco paga **mais** ✓.' },
+{ id: 'bank-08', t: 'bank', l: 2, les: 'b-risk',
+  q: 'O que é a liquidez de um ativo?',
+  o: ['A facilidade de o trocar por dinheiro sem perder valor', 'O rendimento que o ativo dá ao fim de um ano inteiro', 'O total de depósitos que um banco tem nos seus cofres', 'O prazo que falta até um empréstimo estar todo pago'], a: 0,
+  e: 'Liquidez = facilidade de converter em **meio de pagamento sem perda de valor**. Um depósito à ordem é muito líquido; um empréstimo a 20 anos é ilíquido para o banco.' },
+{ id: 'bank-09', t: 'bank', l: 2, les: 'b-risk',
+  q: 'Os bancos usam depósitos que podem ser levantados a qualquer momento para fazer empréstimos que só são pagos ao fim de anos. Como se chama este serviço?',
+  o: ['Transformação de maturidades', 'Racionamento de crédito', 'Criação de base monetária', 'Problema principal-agente'], a: 0,
+  e: '**Transformação de maturidades**: prazos curtos (depósitos) financiam prazos longos (empréstimos). Junta-se à transformação de **liquidez**.' },
+{ id: 'bank-10', t: 'bank', l: 2, les: 'b-risk',
+  q: 'Que dois riscos correm os bancos por transformarem depósitos em empréstimos?',
+  o: ['Risco de incumprimento e risco de liquidez', 'Risco de inflação e risco cambial', 'Risco político e risco de mercado', 'Risco de deflação e risco de fraude'], a: 0,
+  e: '**Incumprimento** (default): o empréstimo pode não ser pago. **Liquidez**: os depositantes podem querer o dinheiro antes de os empréstimos serem pagos.' },
+{ id: 'bank-11', t: 'bank', l: 3, les: 'b-risk', a: [1, 3], src: 'Caderno 5.19 (adaptado)',
+  q: 'Uma corrida aos depósitos é uma situação…',
+  o: ['em que toda a gente quer constituir depósitos', 'em que toda a gente quer levantar os seus depósitos', 'que nunca leva ao colapso do sistema financeiro', 'que pode resultar de problemas de informação'],
+  e: 'Não é quando todos querem depositar ✗: é quando **todos querem levantar** o dinheiro ao mesmo tempo ✓, e pode começar num rumor, um problema de **informação** ✓. Os bancos não têm todo o dinheiro em caixa, e a corrida pode derrubar um banco e até o **sistema financeiro** ✗.' },
+{ id: 'bank-12', t: 'bank', l: 3, les: 'b-risk',
+  q: 'Porque é que o Governo intervém para salvar bancos e não, em geral, outras empresas em falência?',
+  o: ['Uma crise bancária pode derrubar todo o sistema financeiro', 'Os bancos pagam mais impostos do que as outras empresas', 'Os bancos comerciais são todos propriedade do Estado', 'A lei obriga o Estado a garantir os lucros dos bancos'], a: 0,
+  e: 'A falência de uma empresa afeta o seu mercado; a de um banco pode **contagiar** os outros bancos e derrubar **todo o sistema financeiro**. O custo: o resgate esperado incentiva os bancos a arriscar mais (“too big to fail”).' },
+
+/* ---------------- CRÉDITO ---------------- */
+{ id: 'bank-13', t: 'bank', l: 1, les: 'b-credit',
+  q: 'Num empréstimo, quem é o principal e quem é o agente?',
+  o: ['Principal: o credor; agente: o mutuário', 'Principal: o mutuário; agente: o credor', 'Principal: o banco central; agente: o banco', 'Principal: o Governo; agente: o credor'], a: 0,
+  e: 'O **principal** é quem empresta (o credor); o **agente** é quem recebe o empréstimo (o mutuário), cujo esforço o credor não consegue observar.' },
+{ id: 'bank-14', t: 'bank', l: 2, les: 'b-credit',
+  q: 'O que é um colateral?',
+  o: ['Bens que passam para o credor se o empréstimo não for pago', 'A parte da riqueza do mutuário que ele põe no projeto', 'O juro extra que se cobra a quem tem mais risco de falhar', 'A parte do lucro do projeto que fica para o banco credor'], a: 0,
+  e: 'O **colateral** é uma garantia: bens que passam para o credor em caso de incumprimento. Pôr parte da riqueza no projeto é o **capital próprio**, a outra solução.' },
+{ id: 'bank-15', t: 'bank', l: 3, les: 'b-credit', a: [0, 1], src: 'Caderno 5.16 (adaptado)',
+  q: 'Sobre o problema principal-agente nos empréstimos, quais destas afirmações são verdadeiras?',
+  o: ['Pode levar ao racionamento do crédito', 'Uma solução é o mutuário pôr capital próprio no projeto', 'Resolve-se com um contrato que obrigue o mutuário a esforçar-se', 'Surge porque o credor observa bem o esforço do mutuário'],
+  e: 'Leva ao **racionamento do crédito** ✓, e o **capital próprio** (ou o colateral) alinha os interesses ✓. O esforço é **oculto**: não há contrato vinculativo que o garanta ✗, e é por o credor **não** o observar que o problema existe ✗.' },
+{ id: 'bank-16', t: 'bank', l: 2, les: 'b-credit',
+  q: 'Uma pessoa sem riqueza nem garantias pede um empréstimo, e todos os bancos o recusam. Ela está…',
+  o: ['excluída do crédito (credit-excluded)', 'limitada no crédito (credit-constrained)', 'em incumprimento (default)', 'numa corrida ao banco'], a: 0,
+  e: 'Se o empréstimo é **recusado**, está **credit-excluded**. Se o recebesse em piores condições do que quem tem mais riqueza, estaria credit-constrained.' },
+{ id: 'bank-17', t: 'bank', l: 3, les: 'b-credit',
+  q: 'Porque é que o racionamento de crédito aumenta a desigualdade?',
+  o: ['Quem tem pouco não aproveita oportunidades de investir', 'Os ricos pagam juros mais altos do que os pobres', 'Os bancos só aceitam depósitos de quem é rico', 'O Governo taxa mais os empréstimos dos pobres'], a: 0,
+  e: 'Sem capital próprio nem garantias, quem tem pouca riqueza fica sem crédito (ou com crédito caro) e **não consegue investir** em oportunidades que estão ao alcance de quem tem mais.' },
+{ id: 'bank-18', t: 'bank', l: 3, les: 'b-credit', src: 'Caderno 5.17 (adaptado)',
+  q: 'Uma lei limita os juros que um credor pode cobrar. Qual é um efeito provável a longo prazo?',
+  o: ['Os credores deixam de emprestar a quem tem mais risco', 'Todas as pessoas passam a ter crédito a juros baixos', 'Os bancos passam a pagar mais juros nos depósitos', 'A inflação desce para zero em pouco tempo'], a: 0,
+  e: 'Quem continua a ter crédito paga menos, mas se o juro máximo não compensa o risco, os credores **deixam de emprestar** aos mais arriscados (muitas vezes os mais pobres): aumenta a **exclusão** do crédito.' },
+]);
+
 /* --- courses/ieco/questions/exam.js --- */
 /* Exam style: the chapter 1 exercises of the Caderno de Exercícios (2026/27 P2), with our own figures */
 (() => {
@@ -21418,7 +22215,8 @@ STUDY.questions('ieco', [
 /* Note: Fénix renumbered the two sample exams. Ids et1-* are from what is now Exame Tipo 2, and et2-* from Exame Tipo 1;
    the src says the current name. Ids never change. */
 /* Exame Tipo 1 and 2 (Fénix): only the questions on chapters 1–2 for now.
-   Questions on chapters 3–7 (GDP, unemployment, inflation, banks, policy, trade) come in when those chapters do. */
+   Questions on chapters 3–7 (GDP, unemployment, inflation, banks, policy, trade) come in when those chapters do.
+   Chapters 3 and 5 are in, with their questions in the second block below. */
 STUDY.questions('ieco', [
 /* ---------------- EXAME TIPO 2 ---------------- */
 { id: 'et1-03', t: 'ext', l: 3, les: 'e-coase', a: [1, 2], src: 'Exame Tipo 2, 3',
@@ -21478,6 +22276,73 @@ STUDY.questions('ieco', [
   q: 'O dilema do prisioneiro é um jogo…',
   o: ['Que se pode aplicar a dilemas ambientais', 'Em que todos os jogadores ganham', 'Em que cada um só vê o seu interesse e todos perdem face à cooperação', 'Nenhuma das anteriores'],
   e: 'Aplica-se ao ambiente (cooperação internacional no clima) ✓, e cada jogador segue o seu interesse e o equilíbrio é **pior para todos** do que cooperar ✓. Não “ganham todos”.' },
+]);
+/* Exame Tipo 1 and 2: the questions on chapters 3 (growth) and 5 (inflation, money, banks).
+   Same numbering as above: et1-* are from Exame Tipo 2, et2-* from Exame Tipo 1. The open questions 21 and 22 have an
+   official resolution; the multiple choice answers are ours, from the slides. */
+STUDY.questions('ieco', [
+/* ---------------- EXAME TIPO 2 ---------------- */
+{ id: 'et1-01', t: 'bank', l: 3, les: 'b-risk', a: [3], src: 'Exame Tipo 2, 1',
+  q: 'As funções de transformação de maturidades e de transformação de liquidez que os bancos proporcionam significam que…',
+  o: ['Os bancos enfrentam risco de default, mas não risco de liquidez, pois transformam os ativos em dinheiro sem perda de valor', 'Os empréstimos concedidos são ilíquidos e os depósitos têm maturidade certa', 'Os empréstimos concedidos são líquidos, mas os depósitos têm maturidade incerta', 'Os depósitos têm maturidade incerta e são líquidos; os empréstimos só são pagos numa data definida e são ilíquidos'],
+  e: 'Os depósitos podem ser levantados **a qualquer momento** (maturidade incerta) e são **líquidos**; os empréstimos só são pagos **no prazo** e são **ilíquidos** ✓. Por isso há risco de default **e** de liquidez ✗, os depósitos não têm maturidade certa ✗ e os empréstimos não são líquidos ✗.' },
+{ id: 'et1-02', t: 'cyc', l: 3, les: 'c-invest', a: [1], src: 'Exame Tipo 2, 2',
+  q: 'O investimento responde sobretudo…',
+  o: ['ao PIB', 'à taxa de crescimento do PIB', 'às importações', 'ao consumo'],
+  e: 'Só se investe para **aumentar a capacidade**, o que só compensa quando a procura está a **crescer**: o investimento segue a **variação** (esperada) do PIB ✓, não o seu nível ✗. Importações e consumo não são o que o move ✗✗.' },
+{ id: 'et1-10', t: 'infl', l: 3, les: 'v-measure', a: [1], src: 'Exame Tipo 2, 10',
+  q: 'Segundo o INE (janeiro de 2023), os preços dos produtos energéticos subiram em média 23,7% em 2022, contra 7,3% em 2021, e a taxa de inflação média foi de 7,8% em 2022, a mais alta desde 1992. Daqui pode inferir-se que…',
+  o: ['A inflação subjacente subiu', 'Os preços dos produtos energéticos aceleraram 16,4 p.p. em 2022', 'Os preços dos produtos energéticos aceleraram 16,4% em 2022', 'Em dezembro de 2022 o cabaz do consumo custava 7,8% mais do que em dezembro de 2021'],
+  e: 'A inflação **subjacente exclui a energia**: estes dados não dizem nada sobre ela ✗. A diferença entre duas taxas mede-se em **pontos percentuais**: 23,7 − 7,3 = 16,4 **p.p.** ✓, não 16,4% ✗. 7,8% é a taxa **média** do ano; dezembro face a dezembro é a taxa **homóloga**, que pode ser outra ✗.' },
+{ id: 'et1-12', t: 'inov', l: 3, les: 'n-patent', a: [3], src: 'Exame Tipo 2, 12',
+  q: 'Quais destas afirmações são verdadeiras?',
+  o: ['O progresso tecnológico acentua o trade-off entre crescimento económico e preservação ambiental', 'As patentes têm mais benefícios do que desvantagens para a sociedade', 'As patentes estimulam a concorrência', 'O progresso tecnológico pode aliviar o trade-off entre crescimento económico e preservação ambiental'],
+  e: 'A tecnologia pode tornar a redução da poluição mais **barata**: **alivia** o trade-off ✓, não o acentua ✗. As patentes são um **trade-off** (incentivo a inventar vs difusão), não um ganho líquido garantido ✗, e dão um monopólio temporário: **reduzem** a concorrência ✗.' },
+{ id: 'et1-14', t: 'bank', l: 3, les: 'b-credit', a: [3], src: 'Exame Tipo 2, 14',
+  q: 'Quais destas afirmações são verdadeiras?',
+  o: ['Quanto menor a riqueza do agente, menor a taxa de juro que o principal exige', 'A única forma de resolver o problema principal-agente no crédito é um colateral dado por quem pede', 'O racionamento de crédito só ocorre quando se recusa crédito a um agente com pouca riqueza', 'O racionamento de crédito pode aumentar a desigualdade'],
+  e: 'Menos riqueza = menos capital próprio e garantias = **mais** risco: o juro exigido **sobe** ✗. O **capital próprio** também resolve, não só o colateral ✗. Também é racionamento receber crédito em **piores condições** (credit-constrained), não só a recusa ✗. Quem tem pouco não aproveita oportunidades: **mais desigualdade** ✓.' },
+{ id: 'et1-17', t: 'infc', l: 3, les: 'v-cause', a: [1, 2], src: 'Exame Tipo 2, 17',
+  q: 'A inflação pode ser originada do lado da oferta. Qual/quais destas situações contribuem para o aumento da inflação pela oferta?',
+  o: ['Diminuição dos custos de produção', 'Aumento do poder de negociação das empresas sobre os seus consumidores', 'Aumento do poder de negociação dos trabalhadores sobre as empresas', 'Diminuição das taxas de imposto'],
+  e: 'Mais poder negocial das **empresas** (menos concorrência) ✓ e dos **trabalhadores** (perto do pleno emprego) ✓ empurram os preços para cima. Custos **mais baixos** ✗ e impostos **mais baixos** ✗ fazem o contrário.' },
+{ id: 'et1-21a', t: 'infl', l: 3, les: 'v-measure', calc: true, src: 'Exame Tipo 2, 21.a', ch: 'et1-21', step: '1/2',
+  q: 'Segundo o Banco Mundial, o PIB real da zona euro em 2021 foi de 12 452 992,65 milhões de dólares, e o deflator do PIB de 2021 foi 116,4 (ano base 2015). Qual foi o PIB nominal da zona euro em 2021?',
+  o: ['≈ 14 495 283 M$', '≈ 10 698 447 M$', '≈ 12 452 993 M$', '≈ 1 449 528 M$'], a: 0,
+  e: 'Da fórmula {f:defl}: PIB nominal = PIB real × deflator / 100 = 12 452 992,65 × 1,164 ≈ **14 495 283 M$**. Dividir pelo deflator (10 698 447) faz a conta ao contrário: o nominal é maior do que o real quando o deflator passa de 100.' },
+{ id: 'et1-21b', t: 'infl', l: 3, les: 'v-def', calc: true, src: 'Exame Tipo 2, 21.b', ch: 'et1-21', step: '2/2',
+  q: 'O deflator do PIB da zona euro foi 110,3 em 2020 e 116,4 em 2021 (ano base 2015). Qual foi a inflação de 2021 face a 2020?',
+  o: ['≈ 5,5%', '≈ 6,1%', '≈ 5,2%', '≈ 16,4%'], a: 0,
+  e: '{f:infl} = (116,4 − 110,3) / 110,3 × 100 ≈ **5,5%**. 6,1 é a diferença em pontos do índice; dividir por 116,4 (o ano novo) dá 5,2%; 16,4% é a subida desde o ano base, não face a 2020.' },
+/* ---------------- EXAME TIPO 1 ---------------- */
+{ id: 'et2-01', t: 'cyc', l: 3, les: 'c-invest', a: [0, 2], src: 'Exame Tipo 1, 1',
+  q: 'Qual/quais destas afirmações sobre o PIB são verdadeiras?',
+  o: ['A componente mais volátil do PIB é o investimento', 'As exportações dependem, principalmente, da procura do mercado nacional', 'Os gastos do Governo são, geralmente, menos voláteis do que o PIB', 'O investimento é menos volátil do que o PIB'],
+  e: 'O investimento é a componente **mais volátil** (as empresas investem todas ao mesmo tempo, guiadas pela confiança) ✓, e por isso **mais** volátil do que o PIB ✗. As exportações dependem da procura **dos outros países** ✗. Os gastos do Governo não dependem da confiança empresarial e são **estáveis** ✓.' },
+{ id: 'et2-02', t: 'grow', l: 3, les: 'y-growth', a: [0, 2], src: 'Exame Tipo 1, 2',
+  q: 'A tecnologia pode ter um impacto significativo no emprego. Quais destas afirmações são verdadeiras?',
+  o: ['O progresso tecnológico pode contribuir para o aumento dos salários e do emprego no longo prazo', 'No curto prazo, o progresso tecnológico contribui sempre para o aumento do emprego', 'O progresso tecnológico pode aumentar ou diminuir o emprego', 'O processo de ajustamento a novas tecnologias é geralmente rápido'],
+  e: 'A longo prazo a produtividade sobe os padrões de vida, os salários e o emprego ✓. A curto prazo pode **substituir trabalho** e criar desemprego, por isso não é “sempre” ✗; o efeito pode ir nos dois sentidos ✓. O ajustamento (requalificar, mudar de setor) costuma ser **lento** ✗.' },
+{ id: 'et2-03', t: 'infl', l: 3, les: 'v-measure', a: [0, 1], src: 'Exame Tipo 1, 3',
+  q: 'A inflação pode ser medida através de diversos indicadores. Quais destas afirmações são verdadeiras?',
+  o: ['A variação do índice de preços no consumidor é uma medida comum de inflação', 'A taxa de inflação média dá uma visão de mais longo prazo da evolução dos preços', 'O deflator do PIB é o rácio entre o PIB nominal (a preços constantes do ano base) e o real (a preços correntes)', 'A inflação subjacente (core) considera a volatilidade dos preços dos bens energéticos'],
+  e: 'A variação do IPC é a medida mais comum ✓. A taxa **média** (12 meses) é mais suave e mostra a tendência ✓. O deflator é nominal / real, mas as definições estão **trocadas**: o nominal é a preços **correntes** e o real a preços **constantes** ✗. A inflação subjacente **exclui** a energia, por ser volátil ✗.' },
+{ id: 'et2-13', t: 'gdp', l: 3, les: 'g-comp', a: [2], src: 'Exame Tipo 1, 13',
+  q: 'Qual/quais destas transações NÃO entram no cálculo do PIB de Portugal?',
+  o: ['Uma cadeia de supermercados abre um supermercado novo em Matosinhos', 'A Câmara de Guimarães paga o salário ao corpo de bombeiros', 'Um engenheiro formado no IST é contratado por uma empresa alemã para trabalhar em Berlim', 'Uma empresa portuguesa produz e vende azeite e vinagre para o mercado chinês'],
+  e: 'O supermercado novo é **investimento** ✗ e os bombeiros são serviços públicos, avaliados pelo custo (os salários), em **G** ✗. O azeite vendido para a China é **exportação** ✗. O engenheiro produz **na Alemanha**: entra no PIB alemão, não no português ✓.' },
+{ id: 'et2-14', t: 'bank', l: 3, les: 'b-credit', a: [3], src: 'Exame Tipo 1, 14',
+  q: 'Quais destas afirmações são verdadeiras?',
+  o: ['Numa relação bancária, o principal é quem pede o empréstimo e o agente é o banco', 'O colateral ajuda a resolver o problema principal-agente no crédito, mas o capital próprio é irrelevante', 'O capital próprio ajuda a resolver o problema principal-agente no crédito, mas o colateral é irrelevante', 'O capital próprio e o colateral ajudam os dois a resolver o problema principal-agente no crédito'],
+  e: 'O **principal** é quem **empresta** (o banco) e o agente é quem pede ✗. O capital próprio e o colateral ajudam **os dois** ✓, por isso nenhum deles é irrelevante ✗✗.' },
+{ id: 'et2-21', t: 'infl', l: 3, les: 'v-def', calc: true, a: [1, 2], src: 'Exame Tipo 1, 21',
+  q: 'Taxa de variação anual (%), observada em 2021 e prevista para 2022:\nPIB: Portugal 5,5 e 6,7; área do euro 5,2 e 3,1\nIHPC: Portugal 0,9 e 7,8; área do euro 2,6 e 8,1\nConsumo privado: Portugal 4,7 e 5,5; área do euro 3,7 e 3,6\nQuais das afirmações são verdadeiras?',
+  o: ['Espera-se que a produção em Portugal aumente em 2022, mas menos do que em 2021', 'Prevê-se que em 2022 os preços acelerem mais em Portugal do que na área do euro', 'Em 2022 os preços em Portugal são consistentes com o comportamento do consumo privado', 'Em 2022 o PIB da área do euro cresce mais do que o de Portugal'],
+  e: 'O PIB português cresce **mais** em 2022 (6,7%) do que em 2021 (5,5%) ✗. A inflação acelera 7,8 − 0,9 = **6,9 p.p.** em Portugal e 8,1 − 2,6 = 5,5 p.p. na área do euro ✓. O consumo privado acelera (4,7% → 5,5%), o que pressiona os preços para cima ✓. A área do euro cresce 3,1%, menos do que Portugal ✗.' },
+{ id: 'et2-22', t: 'infc', l: 3, les: 'v-cost', src: 'Exame Tipo 1, 22',
+  q: '“Controlar a inflação faz subir o poder de compra.” Esta afirmação é…',
+  o: ['Falsa: com os salários iguais, só faz perder menos poder de compra', 'Verdadeira: com preços estáveis, o salário real sobe sempre', 'Verdadeira: menos inflação significa que os preços descem', 'Falsa: o poder de compra só depende do PIB per capita'], a: 0,
+  e: 'É **falsa**, ceteris paribus. Se o crescimento dos salários não mudar, controlar a inflação só faz com que a **perda** de poder de compra seja menor: continua a perder-se tanto quanto a inflação. O poder de compra só sobe se os salários crescerem **mais** do que os preços. Menos inflação não quer dizer preços a descer (isso é deflação).' },
 ]);
 
 })();
@@ -23806,7 +24671,135 @@ STUDY.ids("ieco", ["mkt-01",
 "et2-12",
 "et2-16",
 "et2-18",
-"et2-19"]);
+"et2-19",
+"gdp-01",
+"gdp-02",
+"gdp-03",
+"gdp-04",
+"gdp-05",
+"gdp-06",
+"gdp-07",
+"gdp-08",
+"gdp-09",
+"gdp-10",
+"gdp-11",
+"gdp-12",
+"gdp-13",
+"gdp-14",
+"gdp-15",
+"gdp-16",
+"cyc-01",
+"cyc-02",
+"cyc-03",
+"cyc-04",
+"cyc-05",
+"cyc-06",
+"cyc-07",
+"cyc-08",
+"cyc-09",
+"cyc-10",
+"grow-01",
+"grow-02",
+"grow-03",
+"grow-04",
+"grow-05",
+"grow-06",
+"grow-07",
+"grow-08",
+"grow-09",
+"grow-10",
+"grow-11",
+"grow-12",
+"grow-13",
+"grow-14",
+"grow-15",
+"inov-01",
+"inov-02",
+"inov-03",
+"inov-04",
+"inov-05",
+"inov-06",
+"inov-07",
+"inov-08",
+"inov-09",
+"inov-10",
+"inov-11",
+"inov-12",
+"infl-01",
+"infl-02",
+"infl-03",
+"infl-04",
+"infl-05",
+"infl-06",
+"infl-07",
+"infl-08",
+"infl-09",
+"infl-10",
+"infl-11",
+"infl-12",
+"infl-13a",
+"infl-13b",
+"infl-13c",
+"infl-14a",
+"infl-14b",
+"infc-01",
+"infc-02",
+"infc-03",
+"infc-04",
+"infc-05",
+"infc-06",
+"infc-07",
+"infc-08",
+"infc-09",
+"infc-10",
+"infc-11",
+"infc-12",
+"infc-13",
+"mon-01",
+"mon-02",
+"mon-03",
+"mon-04",
+"mon-05",
+"mon-06",
+"mon-07",
+"mon-08",
+"mon-09",
+"mon-10",
+"mon-11",
+"mon-12",
+"bank-01",
+"bank-02",
+"bank-03",
+"bank-04",
+"bank-05",
+"bank-06",
+"bank-07",
+"bank-08",
+"bank-09",
+"bank-10",
+"bank-11",
+"bank-12",
+"bank-13",
+"bank-14",
+"bank-15",
+"bank-16",
+"bank-17",
+"bank-18",
+"et1-01",
+"et1-02",
+"et1-10",
+"et1-12",
+"et1-14",
+"et1-17",
+"et1-21a",
+"et1-21b",
+"et2-01",
+"et2-02",
+"et2-03",
+"et2-13",
+"et2-14",
+"et2-21",
+"et2-22"]);
 </script>
 <script>
 /* ===== Progress key =====

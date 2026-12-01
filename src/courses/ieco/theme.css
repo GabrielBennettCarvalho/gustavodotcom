@@ -1,7 +1,7 @@
 /* IEco: topic colours (global, used by chips) */
-:root{ --t-mkt:#2F6FDB; --t-sd:#0F7A5A; --t-surp:#B4235A; --t-tax:#8A5A12; --t-pub:#5B5FD6; --t-info:#0E7C8C; --t-pow:#A0522D; --t-ext:#C2410C; --t-env:#2E8B57; --t-iex:#C2392F; }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){ --t-mkt:#7EA8FF; --t-sd:#4FD1A0; --t-surp:#FF7AAE; --t-tax:#E3B25F; --t-pub:#A3A6FF; --t-info:#5CD4E3; --t-pow:#E0A07A; --t-ext:#FF8F5C; --t-env:#6FE0A0; --t-iex:#FF7468; }}
-:root[data-theme="dark"]{ --t-mkt:#7EA8FF; --t-sd:#4FD1A0; --t-surp:#FF7AAE; --t-tax:#E3B25F; --t-pub:#A3A6FF; --t-info:#5CD4E3; --t-pow:#E0A07A; --t-ext:#FF8F5C; --t-env:#6FE0A0; --t-iex:#FF7468; }
+:root{ --t-mkt:#2F6FDB; --t-sd:#0F7A5A; --t-surp:#B4235A; --t-tax:#8A5A12; --t-pub:#5B5FD6; --t-info:#0E7C8C; --t-pow:#A0522D; --t-ext:#C2410C; --t-env:#2E8B57; --t-iex:#C2392F; --t-gdp:#1E40AF; --t-cyc:#475569; --t-grow:#4D7C0F; --t-inov:#B45309; --t-infl:#A21CAF; --t-infc:#9F1239; --t-money:#0369A1; --t-bank:#6B21A8; }
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){ --t-mkt:#7EA8FF; --t-sd:#4FD1A0; --t-surp:#FF7AAE; --t-tax:#E3B25F; --t-pub:#A3A6FF; --t-info:#5CD4E3; --t-pow:#E0A07A; --t-ext:#FF8F5C; --t-env:#6FE0A0; --t-iex:#FF7468; --t-gdp:#93B4FF; --t-cyc:#A9B6C9; --t-grow:#A7D96B; --t-inov:#F7B955; --t-infl:#EE8BFA; --t-infc:#FF8FA3; --t-money:#7CC8F8; --t-bank:#C99BFF; }}
+:root[data-theme="dark"]{ --t-mkt:#7EA8FF; --t-sd:#4FD1A0; --t-surp:#FF7AAE; --t-tax:#E3B25F; --t-pub:#A3A6FF; --t-info:#5CD4E3; --t-pow:#E0A07A; --t-ext:#FF8F5C; --t-env:#6FE0A0; --t-iex:#FF7468; --t-gdp:#93B4FF; --t-cyc:#A9B6C9; --t-grow:#A7D96B; --t-inov:#F7B955; --t-infl:#EE8BFA; --t-infc:#FF8FA3; --t-money:#7CC8F8; --t-bank:#C99BFF; }
 
 /* IEco look: green token (a euro coin finding its equilibrium) */
 :root[data-course="ieco"]{ --token:#0F8A5F; }

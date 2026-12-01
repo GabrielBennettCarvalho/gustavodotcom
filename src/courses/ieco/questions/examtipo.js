@@ -1,7 +1,8 @@
 /* Note: Fénix renumbered the two sample exams. Ids et1-* are from what is now Exame Tipo 2, and et2-* from Exame Tipo 1;
    the src says the current name. Ids never change. */
 /* Exame Tipo 1 and 2 (Fénix): only the questions on chapters 1–2 for now.
-   Questions on chapters 3–7 (GDP, unemployment, inflation, banks, policy, trade) come in when those chapters do. */
+   Questions on chapters 3–7 (GDP, unemployment, inflation, banks, policy, trade) come in when those chapters do.
+   Chapters 3 and 5 are in, with their questions in the second block below. */
 STUDY.questions('ieco', [
 /* ---------------- EXAME TIPO 2 ---------------- */
 { id: 'et1-03', t: 'ext', l: 3, les: 'e-coase', a: [1, 2], src: 'Exame Tipo 2, 3',
@@ -61,4 +62,71 @@ STUDY.questions('ieco', [
   q: 'O dilema do prisioneiro é um jogo…',
   o: ['Que se pode aplicar a dilemas ambientais', 'Em que todos os jogadores ganham', 'Em que cada um só vê o seu interesse e todos perdem face à cooperação', 'Nenhuma das anteriores'],
   e: 'Aplica-se ao ambiente (cooperação internacional no clima) ✓, e cada jogador segue o seu interesse e o equilíbrio é **pior para todos** do que cooperar ✓. Não “ganham todos”.' },
+]);
+/* Exame Tipo 1 and 2: the questions on chapters 3 (growth) and 5 (inflation, money, banks).
+   Same numbering as above: et1-* are from Exame Tipo 2, et2-* from Exame Tipo 1. The open questions 21 and 22 have an
+   official resolution; the multiple choice answers are ours, from the slides. */
+STUDY.questions('ieco', [
+/* ---------------- EXAME TIPO 2 ---------------- */
+{ id: 'et1-01', t: 'bank', l: 3, les: 'b-risk', a: [3], src: 'Exame Tipo 2, 1',
+  q: 'As funções de transformação de maturidades e de transformação de liquidez que os bancos proporcionam significam que…',
+  o: ['Os bancos enfrentam risco de default, mas não risco de liquidez, pois transformam os ativos em dinheiro sem perda de valor', 'Os empréstimos concedidos são ilíquidos e os depósitos têm maturidade certa', 'Os empréstimos concedidos são líquidos, mas os depósitos têm maturidade incerta', 'Os depósitos têm maturidade incerta e são líquidos; os empréstimos só são pagos numa data definida e são ilíquidos'],
+  e: 'Os depósitos podem ser levantados **a qualquer momento** (maturidade incerta) e são **líquidos**; os empréstimos só são pagos **no prazo** e são **ilíquidos** ✓. Por isso há risco de default **e** de liquidez ✗, os depósitos não têm maturidade certa ✗ e os empréstimos não são líquidos ✗.' },
+{ id: 'et1-02', t: 'cyc', l: 3, les: 'c-invest', a: [1], src: 'Exame Tipo 2, 2',
+  q: 'O investimento responde sobretudo…',
+  o: ['ao PIB', 'à taxa de crescimento do PIB', 'às importações', 'ao consumo'],
+  e: 'Só se investe para **aumentar a capacidade**, o que só compensa quando a procura está a **crescer**: o investimento segue a **variação** (esperada) do PIB ✓, não o seu nível ✗. Importações e consumo não são o que o move ✗✗.' },
+{ id: 'et1-10', t: 'infl', l: 3, les: 'v-measure', a: [1], src: 'Exame Tipo 2, 10',
+  q: 'Segundo o INE (janeiro de 2023), os preços dos produtos energéticos subiram em média 23,7% em 2022, contra 7,3% em 2021, e a taxa de inflação média foi de 7,8% em 2022, a mais alta desde 1992. Daqui pode inferir-se que…',
+  o: ['A inflação subjacente subiu', 'Os preços dos produtos energéticos aceleraram 16,4 p.p. em 2022', 'Os preços dos produtos energéticos aceleraram 16,4% em 2022', 'Em dezembro de 2022 o cabaz do consumo custava 7,8% mais do que em dezembro de 2021'],
+  e: 'A inflação **subjacente exclui a energia**: estes dados não dizem nada sobre ela ✗. A diferença entre duas taxas mede-se em **pontos percentuais**: 23,7 − 7,3 = 16,4 **p.p.** ✓, não 16,4% ✗. 7,8% é a taxa **média** do ano; dezembro face a dezembro é a taxa **homóloga**, que pode ser outra ✗.' },
+{ id: 'et1-12', t: 'inov', l: 3, les: 'n-patent', a: [3], src: 'Exame Tipo 2, 12',
+  q: 'Quais destas afirmações são verdadeiras?',
+  o: ['O progresso tecnológico acentua o trade-off entre crescimento económico e preservação ambiental', 'As patentes têm mais benefícios do que desvantagens para a sociedade', 'As patentes estimulam a concorrência', 'O progresso tecnológico pode aliviar o trade-off entre crescimento económico e preservação ambiental'],
+  e: 'A tecnologia pode tornar a redução da poluição mais **barata**: **alivia** o trade-off ✓, não o acentua ✗. As patentes são um **trade-off** (incentivo a inventar vs difusão), não um ganho líquido garantido ✗, e dão um monopólio temporário: **reduzem** a concorrência ✗.' },
+{ id: 'et1-14', t: 'bank', l: 3, les: 'b-credit', a: [3], src: 'Exame Tipo 2, 14',
+  q: 'Quais destas afirmações são verdadeiras?',
+  o: ['Quanto menor a riqueza do agente, menor a taxa de juro que o principal exige', 'A única forma de resolver o problema principal-agente no crédito é um colateral dado por quem pede', 'O racionamento de crédito só ocorre quando se recusa crédito a um agente com pouca riqueza', 'O racionamento de crédito pode aumentar a desigualdade'],
+  e: 'Menos riqueza = menos capital próprio e garantias = **mais** risco: o juro exigido **sobe** ✗. O **capital próprio** também resolve, não só o colateral ✗. Também é racionamento receber crédito em **piores condições** (credit-constrained), não só a recusa ✗. Quem tem pouco não aproveita oportunidades: **mais desigualdade** ✓.' },
+{ id: 'et1-17', t: 'infc', l: 3, les: 'v-cause', a: [1, 2], src: 'Exame Tipo 2, 17',
+  q: 'A inflação pode ser originada do lado da oferta. Qual/quais destas situações contribuem para o aumento da inflação pela oferta?',
+  o: ['Diminuição dos custos de produção', 'Aumento do poder de negociação das empresas sobre os seus consumidores', 'Aumento do poder de negociação dos trabalhadores sobre as empresas', 'Diminuição das taxas de imposto'],
+  e: 'Mais poder negocial das **empresas** (menos concorrência) ✓ e dos **trabalhadores** (perto do pleno emprego) ✓ empurram os preços para cima. Custos **mais baixos** ✗ e impostos **mais baixos** ✗ fazem o contrário.' },
+{ id: 'et1-21a', t: 'infl', l: 3, les: 'v-measure', calc: true, src: 'Exame Tipo 2, 21.a', ch: 'et1-21', step: '1/2',
+  q: 'Segundo o Banco Mundial, o PIB real da zona euro em 2021 foi de 12 452 992,65 milhões de dólares, e o deflator do PIB de 2021 foi 116,4 (ano base 2015). Qual foi o PIB nominal da zona euro em 2021?',
+  o: ['≈ 14 495 283 M$', '≈ 10 698 447 M$', '≈ 12 452 993 M$', '≈ 1 449 528 M$'], a: 0,
+  e: 'Da fórmula {f:defl}: PIB nominal = PIB real × deflator / 100 = 12 452 992,65 × 1,164 ≈ **14 495 283 M$**. Dividir pelo deflator (10 698 447) faz a conta ao contrário: o nominal é maior do que o real quando o deflator passa de 100.' },
+{ id: 'et1-21b', t: 'infl', l: 3, les: 'v-def', calc: true, src: 'Exame Tipo 2, 21.b', ch: 'et1-21', step: '2/2',
+  q: 'O deflator do PIB da zona euro foi 110,3 em 2020 e 116,4 em 2021 (ano base 2015). Qual foi a inflação de 2021 face a 2020?',
+  o: ['≈ 5,5%', '≈ 6,1%', '≈ 5,2%', '≈ 16,4%'], a: 0,
+  e: '{f:infl} = (116,4 − 110,3) / 110,3 × 100 ≈ **5,5%**. 6,1 é a diferença em pontos do índice; dividir por 116,4 (o ano novo) dá 5,2%; 16,4% é a subida desde o ano base, não face a 2020.' },
+/* ---------------- EXAME TIPO 1 ---------------- */
+{ id: 'et2-01', t: 'cyc', l: 3, les: 'c-invest', a: [0, 2], src: 'Exame Tipo 1, 1',
+  q: 'Qual/quais destas afirmações sobre o PIB são verdadeiras?',
+  o: ['A componente mais volátil do PIB é o investimento', 'As exportações dependem, principalmente, da procura do mercado nacional', 'Os gastos do Governo são, geralmente, menos voláteis do que o PIB', 'O investimento é menos volátil do que o PIB'],
+  e: 'O investimento é a componente **mais volátil** (as empresas investem todas ao mesmo tempo, guiadas pela confiança) ✓, e por isso **mais** volátil do que o PIB ✗. As exportações dependem da procura **dos outros países** ✗. Os gastos do Governo não dependem da confiança empresarial e são **estáveis** ✓.' },
+{ id: 'et2-02', t: 'grow', l: 3, les: 'y-growth', a: [0, 2], src: 'Exame Tipo 1, 2',
+  q: 'A tecnologia pode ter um impacto significativo no emprego. Quais destas afirmações são verdadeiras?',
+  o: ['O progresso tecnológico pode contribuir para o aumento dos salários e do emprego no longo prazo', 'No curto prazo, o progresso tecnológico contribui sempre para o aumento do emprego', 'O progresso tecnológico pode aumentar ou diminuir o emprego', 'O processo de ajustamento a novas tecnologias é geralmente rápido'],
+  e: 'A longo prazo a produtividade sobe os padrões de vida, os salários e o emprego ✓. A curto prazo pode **substituir trabalho** e criar desemprego, por isso não é “sempre” ✗; o efeito pode ir nos dois sentidos ✓. O ajustamento (requalificar, mudar de setor) costuma ser **lento** ✗.' },
+{ id: 'et2-03', t: 'infl', l: 3, les: 'v-measure', a: [0, 1], src: 'Exame Tipo 1, 3',
+  q: 'A inflação pode ser medida através de diversos indicadores. Quais destas afirmações são verdadeiras?',
+  o: ['A variação do índice de preços no consumidor é uma medida comum de inflação', 'A taxa de inflação média dá uma visão de mais longo prazo da evolução dos preços', 'O deflator do PIB é o rácio entre o PIB nominal (a preços constantes do ano base) e o real (a preços correntes)', 'A inflação subjacente (core) considera a volatilidade dos preços dos bens energéticos'],
+  e: 'A variação do IPC é a medida mais comum ✓. A taxa **média** (12 meses) é mais suave e mostra a tendência ✓. O deflator é nominal / real, mas as definições estão **trocadas**: o nominal é a preços **correntes** e o real a preços **constantes** ✗. A inflação subjacente **exclui** a energia, por ser volátil ✗.' },
+{ id: 'et2-13', t: 'gdp', l: 3, les: 'g-comp', a: [2], src: 'Exame Tipo 1, 13',
+  q: 'Qual/quais destas transações NÃO entram no cálculo do PIB de Portugal?',
+  o: ['Uma cadeia de supermercados abre um supermercado novo em Matosinhos', 'A Câmara de Guimarães paga o salário ao corpo de bombeiros', 'Um engenheiro formado no IST é contratado por uma empresa alemã para trabalhar em Berlim', 'Uma empresa portuguesa produz e vende azeite e vinagre para o mercado chinês'],
+  e: 'O supermercado novo é **investimento** ✗ e os bombeiros são serviços públicos, avaliados pelo custo (os salários), em **G** ✗. O azeite vendido para a China é **exportação** ✗. O engenheiro produz **na Alemanha**: entra no PIB alemão, não no português ✓.' },
+{ id: 'et2-14', t: 'bank', l: 3, les: 'b-credit', a: [3], src: 'Exame Tipo 1, 14',
+  q: 'Quais destas afirmações são verdadeiras?',
+  o: ['Numa relação bancária, o principal é quem pede o empréstimo e o agente é o banco', 'O colateral ajuda a resolver o problema principal-agente no crédito, mas o capital próprio é irrelevante', 'O capital próprio ajuda a resolver o problema principal-agente no crédito, mas o colateral é irrelevante', 'O capital próprio e o colateral ajudam os dois a resolver o problema principal-agente no crédito'],
+  e: 'O **principal** é quem **empresta** (o banco) e o agente é quem pede ✗. O capital próprio e o colateral ajudam **os dois** ✓, por isso nenhum deles é irrelevante ✗✗.' },
+{ id: 'et2-21', t: 'infl', l: 3, les: 'v-def', calc: true, a: [1, 2], src: 'Exame Tipo 1, 21',
+  q: 'Taxa de variação anual (%), observada em 2021 e prevista para 2022:\nPIB: Portugal 5,5 e 6,7; área do euro 5,2 e 3,1\nIHPC: Portugal 0,9 e 7,8; área do euro 2,6 e 8,1\nConsumo privado: Portugal 4,7 e 5,5; área do euro 3,7 e 3,6\nQuais das afirmações são verdadeiras?',
+  o: ['Espera-se que a produção em Portugal aumente em 2022, mas menos do que em 2021', 'Prevê-se que em 2022 os preços acelerem mais em Portugal do que na área do euro', 'Em 2022 os preços em Portugal são consistentes com o comportamento do consumo privado', 'Em 2022 o PIB da área do euro cresce mais do que o de Portugal'],
+  e: 'O PIB português cresce **mais** em 2022 (6,7%) do que em 2021 (5,5%) ✗. A inflação acelera 7,8 − 0,9 = **6,9 p.p.** em Portugal e 8,1 − 2,6 = 5,5 p.p. na área do euro ✓. O consumo privado acelera (4,7% → 5,5%), o que pressiona os preços para cima ✓. A área do euro cresce 3,1%, menos do que Portugal ✗.' },
+{ id: 'et2-22', t: 'infc', l: 3, les: 'v-cost', src: 'Exame Tipo 1, 22',
+  q: '“Controlar a inflação faz subir o poder de compra.” Esta afirmação é…',
+  o: ['Falsa: com os salários iguais, só faz perder menos poder de compra', 'Verdadeira: com preços estáveis, o salário real sobe sempre', 'Verdadeira: menos inflação significa que os preços descem', 'Falsa: o poder de compra só depende do PIB per capita'], a: 0,
+  e: 'É **falsa**, ceteris paribus. Se o crescimento dos salários não mudar, controlar a inflação só faz com que a **perda** de poder de compra seja menor: continua a perder-se tanto quanto a inflação. O poder de compra só sobe se os salários crescerem **mais** do que os preços. Menos inflação não quer dizer preços a descer (isso é deflação).' },
 ]);

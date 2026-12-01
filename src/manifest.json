@@ -161,12 +161,18 @@
         "course.js",
         "lessons/markets.js",
         "lessons/failures.js",
+        "lessons/growth.js",
+        "lessons/money.js",
         "questions/mkt.js",
         "questions/sd.js",
         "questions/surp.js",
         "questions/tax.js",
         "questions/fail.js",
         "questions/ext.js",
+        "questions/gdp.js",
+        "questions/grow.js",
+        "questions/infl.js",
+        "questions/bank.js",
         "questions/exam.js",
         "questions/examtipo.js"
       ]

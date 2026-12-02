@@ -1,7 +1,8 @@
 /* ===== EXAMES RECENTES (2023/24, 2024/25, 2025/26) =====
    reserved: 'exam' → só aparecem no Exame simulado (e na revisão dos erros de exame).
    Parte I tal como saiu (4 opções); Partes II e III convertidas em escolha múltipla.
-   Ficam para a fase seguinte as de ligação de dados e Wi-Fi (STP, CSMA/CA, CSMA/CD, ARP em detalhe). */
+   Ainda faltam as de ligação de dados e Wi-Fi (STP, CSMA/CA, CSMA/CD, ARP em detalhe): os tópicos lan e wifi têm
+   perguntas próprias, mas as dos exames precisam dos enunciados, para virem com o seu "src". */
 const SMTP_2526 = `220 tecnico.ulisboa.pt
 EHLO rc.pt
 250 Hello rc.pt

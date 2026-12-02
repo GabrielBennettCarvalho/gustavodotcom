@@ -11631,7 +11631,7 @@ STUDY.course({
   name: 'Redes de Computadores',
   semester: 1,
   tagline: 'Do socket ao encaminhador.',
-  // Topics follow the classes, top-down (Kurose & Ross). Link layer and Wi-Fi come next.
+  // Topics follow the classes, top-down (Kurose & Ross), from the application down to the link layer and Wi-Fi.
   topics: {
     net:   { label: 'Internet, comutação e atrasos', short: 'Internet e atrasos', c: 'var(--t-net)' },
     sock:  { label: 'Aplicações, sockets e P2P', short: 'Sockets e P2P', c: 'var(--t-sock)' },
@@ -11641,6 +11641,8 @@ STUDY.course({
     cong:  { label: 'Controlo de fluxo e de congestão', short: 'Congestão', c: 'var(--t-cong)' },
     ip:    { label: 'IP: endereços, sub-redes, NAT, DHCP, IPv6', short: 'IP e sub-redes', c: 'var(--t-ip)' },
     route: { label: 'Encaminhamento: LS, DV, OSPF/RIP/BGP, SDN', short: 'Encaminhamento', c: 'var(--t-route)' },
+    lan:   { label: 'Ligação de dados: acesso ao meio, ARP, Ethernet, comutadores', short: 'Ligação e LANs', c: 'var(--t-lan)' },
+    wifi:  { label: 'Redes sem fios e Wi-Fi (802.11)', short: 'Wi-Fi', c: 'var(--t-wifi)' },
     exam:  { label: 'Exames recentes (2023/24 a 2025/26)', short: 'Exame', c: 'var(--t-rcx)' },
   },
   // Past exams the questions come from (newest first), as written at the start of "src".
@@ -11710,7 +11712,41 @@ STUDY.course({
     { id: 'rc-hier', t: 'route', les: ['r-hier', 'r-sdn', 'r-mcast'], label: 'RIP, OSPF, BGP e SDN',
       seen: ['Exame 2022/23', 'Exame 2021/22', 'Exame 2021/22, 2.ª época'],
       sheet: '<p>Dentro de um AS: RIP (vetor-distância, saltos, máximo 15) e OSPF (estado da ligação, áreas). Entre AS: BGP (vetor de caminho e políticas), eBGP entre AS e iBGP dentro.</p><p>Hot potato: sair pelo router de fronteira mais próximo.</p><p>SDN: um controlador central calcula as regras; os switches só fazem match-action (OpenFlow).</p>' },
+    // Link layer and Wi-Fi (T05, T06). ARP and "which MAC past a switch" came up in the exams listed (those questions
+    // live in ip/exam); for the others the app has no past-exam question yet, so they are core as this year's matter.
+    { id: 'rc-mac', t: 'lan', core: true, les: ['l-serv', 'l-mac', 'l-aloha', 'l-backoff'], label: 'Acesso ao meio: TDMA, ALOHA, CSMA/CD e recuo',
+      sheet: '<p>Particionamento (TDMA, FDMA): sem colisões, mas cada nó só tem R/N e os slots de quem está calado perdem-se. Aleatório: R inteiro, colisões com muito tráfego. À vez (polling, token): overhead, latência, ponto único de falha.</p><p>CSMA: escuta antes. CSMA/CD: escuta enquanto transmite, aborta e envia jam.</p><p>Recuo exponencial: depois da m-ésima colisão, K ao acaso em {0, …, 2^m − 1}; espera K × 512 tempos de bit (tempo de bit = 1/R).</p>' },
+    { id: 'rc-lan', t: 'lan', les: ['l-arp', 'l-eth', 'l-switch', 'l-stp', 'l-vlan', 'l-dc'], label: 'ARP, Ethernet, comutadores, STP e VLANs',
+      seen: ['Exame 2025/26', 'Exame 2023/24', 'Exame 2021/22', 'Exame 2021/22, 2.ª época', 'Exame 2020/21', 'Exame 2020/21, 2.ª época'],
+      sheet: '<p>ARP: pedido em broadcast (FF-FF-FF-FF-FF-FF), resposta em unicast; tabela com TTL. Outra sub-rede: ARP pelo gateway; o MAC muda em cada salto, o IP não.</p><p>Comutador: aprende o MAC de origem; destino conhecido → só essa porta (descarta se é a de chegada); desconhecido → inunda todas menos a de chegada.</p><p>STP: raiz = menor ID; porta raiz = menor custo até à raiz; uma porta designada por ligação; o resto bloqueia.</p><p>VLAN: um domínio de broadcast por VLAN; entre VLANs, só por encaminhamento.</p>' },
+    { id: 'rc-wless', t: 'wifi', core: true, les: ['w-intro', 'w-link', 'w-80211'], label: 'Redes sem fios: modos, terminal escondido e 802.11',
+      sheet: '<p>Infraestrutura (estação base, handoff) vs ad hoc (sem estação base). Atenuação (distância), interferência (outros emissores), multi-percurso (reflexões).</p><p>Terminal escondido: A e C não se ouvem (obstáculo ou distância) e colidem em B.</p><p>Associação: beacon (SSID e MAC) → escolher o AP → autenticação → DHCP.</p>' },
+    { id: 'rc-csmaca', t: 'wifi', core: true, les: ['w-csmaca', 'w-rts'], label: 'CSMA/CA e RTS/CTS',
+      sheet: '<p>Sem CD. Livre durante DIFS → envia a trama toda. Ocupado → recuo aleatório (só desconta com o canal livre). Recetor: ACK após SIFS (SIFS &lt; DIFS). Sem ACK → recuo maior.</p><p>RTS/CTS: RTS curto ao AP; CTS em broadcast, ouvido por todos (também os escondidos); os outros adiam. Só compensa com tramas longas.</p>' },
   ],
+  // Abbreviations explained on tap (link layer and Wi-Fi).
+  glossary: {
+    MAC: 'Medium Access Control. O endereço MAC (48 bits) identifica uma placa de rede dentro da LAN. Um protocolo MAC decide quem transmite num meio partilhado.',
+    ARP: 'Address Resolution Protocol: descobre o endereço MAC que corresponde a um IP da mesma LAN.',
+    CSMA: 'Carrier Sense Multiple Access: acesso múltiplo em que se escuta o canal antes de transmitir.',
+    'CSMA/CD': 'CSMA com Collision Detection: escuta também enquanto transmite e aborta se houver colisão. É o da Ethernet.',
+    'CSMA/CA': 'CSMA com Collision Avoidance: sem deteção de colisões; recuo aleatório e ACK de cada trama. É o do Wi-Fi.',
+    TDMA: 'Time Division Multiple Access: cada nó tem o seu slot de tempo em cada ronda.',
+    FDMA: 'Frequency Division Multiple Access: cada nó tem a sua banda de frequências.',
+    NIC: 'Network Interface Card: a placa de rede, onde vive a camada de ligação.',
+    CRC: 'Cyclic Redundancy Check: o código no fim da trama que deteta erros de bits.',
+    LAN: 'Local Area Network: uma rede local, como a de um edifício.',
+    VLAN: 'Virtual LAN: uma LAN definida por configuração nos comutadores, com o seu próprio domínio de broadcast.',
+    VPN: 'Virtual Private Network: uma rede privada montada sobre uma rede partilhada, com endereços e tabelas próprios.',
+    STP: 'Spanning Tree Protocol: bloqueia portas dos comutadores até sobrar uma árvore sem ciclos.',
+    TOR: 'Top of Rack: o comutador no topo de cada bastidor de servidores de um centro de dados.',
+    AP: 'Access Point (ponto de acesso): a estação base de uma rede Wi-Fi.',
+    SSID: 'Service Set Identifier: o nome de uma rede Wi-Fi, anunciado pelo AP nas tramas beacon.',
+    DIFS: 'Distributed Inter-Frame Space: quanto tempo o canal tem de estar livre antes de um nó 802.11 transmitir.',
+    SIFS: 'Short Inter-Frame Space: o intervalo, mais curto do que DIFS, antes de o recetor enviar o ACK.',
+    RTS: 'Request To Send: a trama curta com que um emissor 802.11 pede para reservar o canal.',
+    CTS: 'Clear To Send: a resposta do AP ao RTS, em broadcast; quem a ouve adia.',
+  },
 
   // The level map is a traceroute: each level is one more hop towards the exam server.
   levels: [
@@ -12245,6 +12281,173 @@ STUDY.lessons('rc', [
   <p>Os encaminhadores só mantêm estado das árvores que passam por eles. Onde há encaminhadores que não falam multicast, usa-se um <b>túnel</b> (multicast dentro de unicast).</p>
   <p>IPTV (ex.: MEO): <b>PIM</b>, com modo denso (muitos membros, inundação e poda) e esparso (poucos membros, árvore centrada num ponto de encontro).</p>`,
   key: 'Multicast = endereço de grupo + IGMP + árvore de distribuição. Sem suporte no caminho: túnel.' },
+]);
+
+/* --- courses/rc/lessons/link.js --- */
+/* ===== RC lessons: link layer (T05) — services, multiple access, MAC/ARP, Ethernet, switches, STP, VLANs, data centers ===== */
+STUDY.lessons('rc', [
+{ id: 'l-serv', t: 'lan', title: 'Serviços da camada de ligação',
+  html: `<p>Uma viagem Lisboa–Londres: limusine até ao aeroporto, avião até Heathrow, comboio até ao centro. O turista é o <b>datagrama</b>; cada troço é uma <b>ligação</b>, com o seu meio de transporte (o <b>protocolo de ligação</b>); o agente de viagens que planeou o percurso é o <b>algoritmo de encaminhamento</b>.</p>
+  <p>A camada de ligação leva um datagrama de um nó até ao nó <b>adjacente</b>. O pacote desta camada é a <b>trama</b> (frame), que encapsula o datagrama. Cada ligação do caminho pode usar um protocolo diferente (Ethernet, Wi-Fi…), e cada um oferece serviços diferentes:</p>
+  <ul><li><b>Enquadramento</b> (framing): junta um cabeçalho ao datagrama, com <b>endereços MAC</b> de origem e destino (diferentes dos endereços IP).</li>
+  <li><b>Acesso ao meio</b>: se o canal é partilhado, um protocolo de acesso múltiplo decide quem transmite.</li>
+  <li><b>Entrega fiável entre vizinhos</b>, como no TCP, mas só onde compensa: não se usa em ligações com poucos erros (fibra, cobre) e usa-se onde há muitos (sem fios).</li>
+  <li><b>Controlo de fluxo</b> entre nós adjacentes e <b>deteção (ou correção) de erros</b>.</li></ul>
+  <p>Nem todos os protocolos oferecem todos estes serviços. A camada existe em <b>todos</b> os nós (hosts, comutadores, encaminhadores) e é implementada sobretudo na <b>placa de rede</b> (NIC), em hardware, firmware e software.</p>
+  <p>Ligações fiáveis não dispensam o TCP: um datagrama pode perder-se <b>dentro</b> de um encaminhador (fila cheia), e nenhuma ligação vê isso. A fiabilidade <b>fim a fim</b> continua a ser do transporte.</p>`,
+  key: 'Trama = datagrama + cabeçalho de ligação, de um nó ao adjacente. Os serviços variam por protocolo; a fiabilidade na ligação só se usa onde há muitos erros (sem fios).' },
+{ id: 'l-mac', t: 'lan', title: 'Acesso múltiplo: partilhar um canal',
+  html: `<p>Numa festa, todos partilham o mesmo ar: se duas pessoas falam ao mesmo tempo, não se percebe nenhuma. Um canal partilhado é igual.</p>
+  <ul><li><b>Ponto-a-ponto</b>: um emissor e um recetor (ex.: o PC e o comutador Ethernet).</li>
+  <li><b>Difusão</b> (meio partilhado): a Ethernet antiga em barramento, as redes de cabo (HFC), o Wi-Fi, o satélite.</li></ul>
+  <p>Num meio partilhado, duas transmissões ao mesmo tempo dão uma <b>colisão</b>: um nó recebe dois sinais em simultâneo e perde ambos. Um <b>protocolo de acesso múltiplo</b> (protocolo MAC) decide quando cada nó transmite, e essa coordenação tem de passar pelo próprio canal.</p>
+  <p>O ideal, num canal de R bit/s: um nó sozinho transmite a <b>R</b>; M nós ativos, a <b>R/M</b> cada um em média; sem nó mestre nem relógios sincronizados; simples.</p>
+  <p>Três famílias:</p>
+  <ul><li><b>Particionamento do canal</b>: cada nó tem o seu pedaço. <b>TDMA</b>: rondas de N slots de tempo, um por nó. <b>FDMA</b>: uma banda de frequência por nó. Justo e sem colisões com muito tráfego; mas cada nó só tem R/N, e o pedaço de quem está calado é <b>desperdiçado</b>, mesmo que só haja um nó ativo.</li>
+  <li><b>Acesso aleatório</b>: quem tem dados transmite à taxa toda, R. Há colisões, e depois recupera-se delas (ALOHA, CSMA…). Ótimo com pouco tráfego (tráfego em rajadas); com muito, as colisões desperdiçam o canal.</li>
+  <li><b>À vez</b> (taking turns): tenta ter o melhor dos dois. <b>Polling</b>: um nó mestre convida cada um a transmitir. <b>Passagem de testemunho</b> (token): uma mensagem especial passa de nó em nó, e só transmite quem a tem. Problemas de ambos: o overhead, a latência e um <b>ponto único de falha</b> (o mestre, ou o token).</li></ul>`,
+  key: 'Particionamento: sem colisões, mas R/N e slots desperdiçados. Aleatório: R inteiro, mas colisões com muito tráfego. À vez (polling, token): overhead, latência, ponto único de falha.' },
+{ id: 'l-aloha', t: 'lan', title: 'ALOHA, CSMA e CSMA/CD',
+  html: `<p>Acesso aleatório: quem tem uma trama envia-a à taxa toda do canal, sem combinar nada com os outros. O protocolo diz <b>como detetar</b> colisões e <b>como recuperar</b> delas (retransmitir mais tarde).</p>
+  <ul><li><b>ALOHA</b>: transmite logo. Simples, sem sincronização, mas uma trama enviada em t₀ colide com qualquer outra que comece entre t₀ − 1 e t₀ + 1 (em tempos de trama): muitas colisões.</li>
+  <li><b>Slotted ALOHA</b>: tramas do mesmo tamanho e tempo dividido em slots de uma trama; só se começa no início de um slot, por isso os nós têm de estar <b>sincronizados</b>. Se houver colisão, todos a detetam, e cada nó retransmite em cada slot seguinte com probabilidade <b>p</b>, até conseguir. Um nó sozinho usa o canal todo; mas há slots perdidos em colisões e slots vazios (por azar, ninguém tenta).</li>
+  <li><b>CSMA</b> (carrier sense): <b>escuta antes de falar</b>. Canal livre → transmite; ocupado → adia. Ainda há colisões, por causa do <b>atraso de propagação</b>: B pode começar antes de o sinal de A lhe chegar. E quando há colisão, o tempo da trama toda é desperdiçado.</li>
+  <li><b>CSMA/CD</b> (collision detection): continua a escutar <b>enquanto</b> transmite e aborta assim que deteta uma colisão, por isso desperdiça menos. Detetar é fácil com fios (compara o sinal enviado com o que está no fio) e difícil sem fios, onde o próprio sinal abafa os que chegam.</li></ul>`,
+  key: 'ALOHA: transmite logo. Slotted: só no início de um slot, retransmite com probabilidade p. CSMA: escuta antes. CSMA/CD: também escuta enquanto transmite e aborta.' },
+{ id: 'l-backoff', t: 'lan', title: 'O algoritmo da Ethernet: CSMA/CD e recuo exponencial',
+  html: `<ol><li>A placa de rede recebe o datagrama da camada de rede e cria a trama.</li>
+  <li>Escuta: canal livre → começa a transmitir; ocupado → espera que fique livre.</li>
+  <li>Se enviou a trama toda sem detetar colisão: terminou.</li>
+  <li>Se detetou uma colisão: aborta e envia um sinal de <b>jam</b>, para todos darem pela colisão mais depressa.</li>
+  <li><b>Recuo exponencial binário</b> (binary exponential backoff): depois da <b>m-ésima</b> colisão desta trama, escolhe K ao acaso em <b>{0, 1, …, 2<sup>m</sup> − 1}</b>, espera <b>K × 512 tempos de bit</b> e volta ao passo 2.</li></ol>
+  <p>As contas que aparecem:</p>
+  <ul><li>1.ª colisão: K ∈ {0, 1}. 2.ª: {0, …, 3}. 3.ª: {0, …, 7}. Depois de m colisões há 2<sup>m</sup> valores possíveis.</li>
+  <li>Um tempo de bit é 1/R. A 10 Mbit/s, 512 tempos de bit são <b>51,2 µs</b>; a 100 Mbit/s, 5,12 µs.</li>
+  <li>Cada nó escolhe o seu K sozinho. Dois nós que colidiram pela 1.ª vez escolhem o mesmo K com probabilidade 1/2 e voltam a colidir; depois da 2.ª colisão, com 1/4.</li></ul>
+  <p>Porquê exponencial? Muitas colisões seguidas indicam muitos nós ativos, e o intervalo cresce para os espalhar; com poucas colisões, a espera é curta. (A partir da 10.ª colisão, m deixa de crescer: K nunca passa de 1023.)</p>`,
+  key: 'Depois da m-ésima colisão: K ao acaso em {0, …, 2^m − 1}; espera K × 512 tempos de bit (um tempo de bit = 1/R).' },
+{ id: 'l-arp', t: 'lan', title: 'Endereços MAC e ARP',
+  html: `<p>Cada interface tem dois endereços. O <b>IP</b> (32 bits) é da camada de rede e serve para encaminhar até à sub-rede certa. O <b>MAC</b> (48 bits, ex.: 1A-2F-BB-76-09-AD) é da camada de ligação e só serve <b>localmente</b>: levar a trama de uma interface a outra na mesma sub-rede. Ter dois endereços mantém as camadas independentes.</p>
+  <ul><li>O MAC vem gravado na placa e é <b>único</b>: o IEEE gere o espaço e dá a cada fabricante um prefixo de 24 bits.</li>
+  <li>Analogia: o MAC é como o número de identificação civil, que fica contigo para onde fores (é <b>plano</b> e portátil); o IP é a morada, que muda quando mudas de casa (é <b>hierárquico</b> e depende da sub-rede).</li></ul>
+  <p><b>ARP</b> (Address Resolution Protocol): dado o IP de um nó da <b>mesma</b> LAN, qual é o seu MAC? Cada nó guarda uma <b>tabela ARP</b> com entradas &lt;IP, MAC, TTL&gt;; passado o TTL, a entrada é esquecida.</p>
+  <ol><li>A quer enviar a B, mas o MAC de B não está na sua tabela.</li>
+  <li>A envia um <b>pedido ARP em broadcast</b> (MAC de destino <b>FF-FF-FF-FF-FF-FF</b>) com o IP de B. Todos na LAN o recebem.</li>
+  <li>Só B responde, em <b>unicast</b> para o MAC de A, que vinha no pedido.</li>
+  <li>A guarda o par &lt;IP de B, MAC de B&gt; até o TTL expirar.</li></ol>
+  <p>É <b>soft state</b> (desaparece se não for renovado) e <b>plug-and-play</b>: as tabelas enchem-se sem administrador.</p>
+  <p>Para outra sub-rede, A não pergunta pelo destino: pergunta pelo <b>encaminhador</b> (default gateway). A trama A → R leva o MAC de R. R retira o datagrama, consulta a sua tabela e cria uma <b>trama nova</b>, com o MAC da sua interface do outro lado como origem e o MAC de B como destino (com outro ARP, se for preciso). Os IPs de origem e destino nunca mudam.</p>
+  <p>Um portátil que chega a uma rede e abre uma página usa, por esta ordem: <b>DHCP</b> (o seu IP, o gateway e o servidor DNS; vai em broadcast, sem ARP), <b>ARP</b> (o MAC do gateway) e <b>DNS</b> (o IP do servidor web).</p>`,
+  key: 'MAC: 48 bits, plano, só local. ARP: pedido em broadcast (FF-FF-FF-FF-FF-FF), resposta em unicast, tabela com TTL. Para outra sub-rede: ARP pelo gateway.' },
+{ id: 'l-eth', t: 'lan', title: 'Ethernet: trama e serviço',
+  html: `<p>A tecnologia de LAN com fios dominante: placas baratas, a primeira a ter grande aceitação, mais simples do que as alternativas (como as LANs com token), e foi acompanhando o aumento das velocidades.</p>
+  <p>Topologia: <b>barramento</b> até meados dos anos 90, com todos os nós no mesmo <b>domínio de colisão</b>; hoje <b>estrela</b>, com um <b>comutador</b> ativo ao centro, e cada ligação corre a sua própria Ethernet, sem colisões entre nós.</p>
+  <div class="tbl-wrap"><table><tr><th>Campo</th><th>Bytes</th><th>Para quê</th></tr>
+  <tr><td>Preâmbulo</td><td>8</td><td>7 bytes 10101010 e 1 byte 10101011: sincroniza os relógios do emissor e do recetor</td></tr>
+  <tr><td>MAC de destino</td><td>6</td><td>se é o da placa (ou broadcast), o datagrama sobe à camada de rede; senão, a trama é descartada</td></tr>
+  <tr><td>MAC de origem</td><td>6</td><td>quem enviou (é o que os comutadores aprendem)</td></tr>
+  <tr><td>Tipo</td><td>2</td><td>o protocolo da camada de cima (quase sempre IP; também ARP)</td></tr>
+  <tr><td>Dados</td><td>46–1500</td><td>o datagrama (se tiver menos de 46 bytes, junta-se enchimento)</td></tr>
+  <tr><td>CRC</td><td>4</td><td>deteção de erros no recetor: se falhar, a trama é descartada</td></tr></table></div>
+  <p>Serviço: <b>sem ligação</b> (não há handshake) e <b>não fiável</b> (o recetor não envia ACK nem NAK). Uma trama descartada só é recuperada se a camada de cima (o TCP) retransmitir; com UDP, perde-se.</p>
+  <p>Há muitas normas Ethernet (<b>802.3</b>): 100 Mbit/s, 1, 10, 40, 100, 400 Gbit/s…, em cobre ou fibra. Todas partilham o <b>protocolo MAC</b> (CSMA/CD) e o <b>formato da trama</b>.</p>`,
+  key: 'Trama: preâmbulo, MAC destino, MAC origem, tipo, dados (46–1500 B), CRC. Sem ligação e sem ACKs: só o TCP recupera perdas.' },
+{ id: 'l-switch', t: 'lan', title: 'Comutadores que aprendem sozinhos',
+  html: `<p>Um comutador (switch) Ethernet é um dispositivo da camada de <b>ligação</b>:</p>
+  <ul><li><b>Armazena e reencaminha</b> (store-and-forward) tramas: olha para o MAC de destino e envia-as só pela porta certa.</li>
+  <li>É <b>transparente</b>: os hosts não sabem que ele existe, e ele não muda os MACs das tramas.</li>
+  <li>É <b>plug-and-play</b> e <b>auto-aprendiz</b> (self-learning): não precisa de ser configurado.</li></ul>
+  <p>Cada host tem uma ligação só sua ao comutador, em <b>full duplex</b>: não há colisões, e A → A' e B → B' podem acontecer <b>ao mesmo tempo</b>. A → A' e C → A' ao mesmo tempo já não: é a mesma porta de saída, e uma trama espera na fila.</p>
+  <p>A tabela do comutador tem entradas &lt;MAC, interface, TTL&gt;. Quando chega uma trama:</p>
+  <ol><li><b>Aprende</b>: guarda &lt;MAC de origem, interface de chegada&gt;.</li>
+  <li>Procura o MAC de <b>destino</b> na tabela.</li>
+  <li>Encontrou: se é a interface por onde a trama chegou, <b>descarta</b>; senão, envia só por essa interface.</li>
+  <li>Não encontrou: <b>inunda</b> (flood), isto é, envia por todas as interfaces menos a de chegada.</li></ol>
+  <p>Tramas para FF-FF-FF-FF-FF-FF (ARP, DHCP) são sempre inundadas. Comutadores ligados entre si aprendem da mesma forma: cada um associa à porta que dá para o vizinho todos os MACs que estão para lá dele.</p>
+  <p><b>Comutadores vs encaminhadores</b>: ambos são store-and-forward e ambos têm tabelas de expedição. O encaminhador lê cabeçalhos da camada de <b>rede</b> e calcula a tabela com algoritmos de encaminhamento, sobre endereços <b>IP</b>. O comutador só lê a camada de <b>ligação</b> e enche a tabela por <b>inundação e auto-aprendizagem</b>, com endereços <b>MAC</b>.</p>`,
+  key: 'Aprende a origem. Destino conhecido: envia por essa porta (ou descarta, se é a de chegada). Desconhecido: inunda todas menos a de chegada.' },
+{ id: 'l-stp', t: 'lan', title: 'Ciclos e a árvore de cobertura (STP)',
+  html: `<p>Inundar e aprender só funciona sem <b>ciclos</b>. Com um ciclo entre comutadores (muitas vezes posto de propósito, para redundância), uma trama inundada ou um broadcast dá voltas para sempre e multiplica-se, porque a trama Ethernet não tem TTL. E as tabelas baralham-se, porque o mesmo MAC chega por portas diferentes.</p>
+  <p>O <b>Spanning Tree Protocol</b> (STP, IEEE 802.1D) bloqueia algumas portas até sobrar uma <b>árvore</b> que liga todos os comutadores sem ciclos:</p>
+  <ol><li><b>Raiz</b>: o comutador com o <b>menor identificador</b>.</li>
+  <li>Cada outro comutador escolhe a sua <b>porta raiz</b>: a de menor custo total até à raiz (em empate, a que dá para o vizinho de menor identificador).</li>
+  <li>Em cada ligação há uma <b>porta designada</b>: a do comutador que está mais perto da raiz (em empate, o de menor identificador). Todas as portas da raiz são designadas.</li>
+  <li>As portas que não são raiz nem designadas ficam <b>bloqueadas</b>: não reencaminham tramas, mas continuam a ouvir as mensagens do STP.</li></ol>
+  <p>Se uma ligação da árvore falhar, o protocolo volta a correr e desbloqueia uma porta: a ligação redundante passa a ser usada.</p>`,
+  key: 'Raiz = menor ID. Porta raiz = menor custo até à raiz. Porta designada (uma por ligação) = lado mais perto da raiz. As restantes ficam bloqueadas.' },
+{ id: 'l-vlan', t: 'lan', title: 'VLANs e virtualização de redes',
+  html: `<p>Um docente do DEI muda de gabinete, para outro edifício, mas quer continuar na rede da Informática. Se tudo for uma só LAN, há um único <b>domínio de broadcast</b>: todo o tráfego em broadcast da camada de ligação (ARP, DHCP…) atravessa a LAN inteira, o que é mau para a <b>eficiência</b> e para a <b>segurança e privacidade</b>.</p>
+  <p>Uma <b>VLAN</b> (Virtual LAN): comutadores configurados para definir várias LANs virtuais sobre a mesma infraestrutura física. Numa VLAN por portas, as portas de um comutador são agrupadas, e um comutador físico porta-se como vários comutadores virtuais.</p>
+  <ul><li><b>Isolamento de tráfego</b>: tramas que entram por portas da VLAN da Química (ex.: portas 1–8) só saem por portas dessa VLAN. Também se pode definir a VLAN pelos <b>endereços MAC</b>, em vez das portas.</li>
+  <li><b>Associação dinâmica</b>: uma porta pode ser posta noutra VLAN por configuração, sem mexer em cabos. É assim que o docente continua na rede da Informática no gabinete novo.</li>
+  <li>Entre VLANs, o tráfego passa por <b>encaminhamento</b> (IP), tal como entre comutadores separados. Na prática, muitos comutadores também fazem algum encaminhamento.</li></ul>
+  <p>VLANs e VPNs são exemplos de <b>virtualização de redes</b>. Uma VPN virtualiza só parte da rede (os endereços e as tabelas de expedição de cada cliente); uma rede totalmente virtualizada oferece todas as abstrações de uma rede física.</p>`,
+  key: 'VLAN: vários domínios de broadcast no mesmo hardware, por portas (ou por MAC). Isola o tráfego; entre VLANs só com encaminhamento.' },
+{ id: 'l-dc', t: 'lan', title: 'Redes de centros de dados',
+  html: `<p>Centros de dados com centenas de milhares de servidores no mesmo edifício: comércio eletrónico (Amazon), conteúdos (YouTube, Akamai, Apple, Microsoft), pesquisa (Google). O desafio: muitas aplicações, cada uma a servir milhões de clientes, sem <b>gargalos</b> no processamento, no armazenamento ou na rede.</p>
+  <p>De fora para dentro: encaminhador de fronteira (Internet) → encaminhador de acesso → <b>balanceador de carga</b> → comutadores de nível 2 → comutadores de nível 1 → comutadores <b>TOR</b> (top of rack, um por bastidor) → servidores.</p>
+  <ul><li>O <b>balanceador de carga</b> faz encaminhamento ao nível da camada de <b>aplicação</b>: recebe os pedidos dos clientes, escolhe o servidor que os trata e devolve-lhes o resultado, escondendo os detalhes internos do centro de dados.</li>
+  <li><b>Muitas ligações</b> entre níveis (rede tipo <b>Clos</b>): cada comutador liga-se a vários do nível de cima, por isso há <b>vários caminhos</b> entre dois bastidores. Ganha-se <b>débito</b> entre bastidores (caminhos usados em paralelo) e <b>fiabilidade</b> (se um comutador falha, há outro caminho).</li></ul>`,
+  key: 'Balanceador de carga = encaminhamento na camada de aplicação. Rede tipo Clos: muitos caminhos entre bastidores → mais débito e mais fiabilidade.' },
+]);
+
+/* --- courses/rc/lessons/wireless.js --- */
+/* ===== RC lessons: wireless networks and Wi-Fi (T06) — elements and modes, link problems, 802.11, CSMA/CA, RTS/CTS ===== */
+STUDY.lessons('rc', [
+{ id: 'w-intro', t: 'wifi', title: 'Redes sem fios: elementos e modos',
+  html: `<p>Há seis vezes mais telemóveis do que telefones fixos, e já se acede mais à Internet por dispositivos móveis do que por fixos. São dois desafios diferentes: a <b>comunicação sem fios</b> (interferência, atenuação forte, reflexões) e a <b>mobilidade</b> (utilizadores que vão mudando de ponto de acesso).</p>
+  <ul><li><b>Terminais sem fios</b>: portátil, telemóvel. Sem fios não quer dizer móvel: podem estar parados.</li>
+  <li><b>Estação base</b>: normalmente ligada à rede com fios; é o intermediário que envia pacotes entre a rede com fios e os terminais da sua área. Ex.: torres das redes celulares, pontos de acesso Wi-Fi (AP).</li>
+  <li><b>Ligação sem fios</b>: liga os terminais à estação base (e também se usa no núcleo da rede). Um protocolo de acesso múltiplo coordena o acesso. Taxas e alcances muito variados: o Wi-Fi cobre dezenas de metros dentro de edifícios; as redes celulares, quilómetros.</li></ul>
+  <p>Dois modos de operação:</p>
+  <ul><li><b>Infraestrutura</b>: a estação base liga os terminais à rede com fios. <b>Handoff</b>: o mecanismo que entra em ação quando um terminal muda de estação base.</li>
+  <li><b>Ad hoc</b>: não há estação base. Cada nó só transmite para os nós ao seu alcance, e os nós organizam-se em rede e encaminham pacotes uns pelos outros.</li></ul>`,
+  key: 'Dois desafios: a ligação sem fios e a mobilidade. Infraestrutura: tudo passa pela estação base (handoff ao mudar). Ad hoc: sem estação base, os nós encaminham entre si.' },
+{ id: 'w-link', t: 'wifi', title: 'O que torna a ligação sem fios difícil',
+  html: `<ul><li><b>Atenuação</b>: a força do sinal rádio cai muito ao propagar-se (e ao atravessar obstáculos). Pesa sobretudo a <b>longas distâncias</b>.</li>
+  <li><b>Interferência</b> de outros emissores: as frequências usadas (ex.: 2,4 GHz) são partilhadas com outros dispositivos (outras redes Wi-Fi, micro-ondas, Bluetooth…).</li>
+  <li><b>Propagação multi-percurso</b>: o sinal reflete-se nos objetos à volta e chega ao destino por vários caminhos, em momentos diferentes. Pesa sobretudo onde há muitos obstáculos, como no meio de uma cidade.</li></ul>
+  <p>Por isso há muito mais erros de bit do que num cabo, e o Wi-Fi confirma cada trama com um <b>ACK na própria ligação</b>.</p>
+  <p>Além do acesso múltiplo, há um problema que os fios não têm: o <b>terminal escondido</b>. A e C transmitem ambos para B. A e B ouvem-se, B e C ouvem-se, mas A <b>não ouve</b> C, por causa de:</p>
+  <ul><li>um <b>obstáculo</b> entre A e C (uma parede, um monte); ou</li>
+  <li><b>atenuação</b>: A e C estão em lados opostos de B, longe demais um do outro.</li></ul>
+  <p>A escuta o canal, acha-o livre e transmite; C faz o mesmo. Os sinais colidem <b>em B</b>, e nenhum dos dois emissores dá por isso.</p>`,
+  key: 'Atenuação (longe), interferência (outros emissores), multi-percurso (reflexões). Terminal escondido: A e C não se ouvem e colidem em B sem saber.' },
+{ id: 'w-80211', t: 'wifi', title: 'Wi-Fi (IEEE 802.11): normas e associação',
+  html: `<ul><li><b>802.11b</b>: 2,4 GHz (espetro não licenciado), até 11 Mbit/s.</li>
+  <li><b>802.11a</b>: 5 GHz, até 54 Mbit/s.</li>
+  <li><b>802.11g</b>: 2,4 GHz, até 54 Mbit/s.</li>
+  <li><b>802.11n</b>: várias antenas, 2,4 e 5 GHz, até 200 Mbit/s nos acetatos (o máximo da norma chega a 600).</li></ul>
+  <p>Todas usam <b>CSMA/CA</b> como protocolo de acesso múltiplo e todas permitem os dois modos, infraestrutura e ad hoc.</p>
+  <p><b>Canais</b>: no 802.11b, a banda de 2,4–2,485 GHz é dividida em canais de frequências diferentes. O administrador escolhe o canal do seu AP, com cuidado: um AP vizinho no mesmo canal (ou num canal sobreposto) interfere.</p>
+  <p><b>Associação</b>: antes de enviar dados, um terminal tem de se associar a um AP.</p>
+  <ol><li>Faz um <b>scan</b> dos canais, à escuta de <b>tramas beacon</b>, que cada AP envia periodicamente com o seu nome (<b>SSID</b>) e o seu endereço MAC.</li>
+  <li>Escolhe o AP a que se quer associar.</li>
+  <li>Pode haver uma fase de <b>autenticação</b>.</li>
+  <li>Corre tipicamente <b>DHCP</b> para obter um endereço IP na sub-rede do AP.</li></ol>`,
+  key: 'Todas as 802.11 usam CSMA/CA e têm os dois modos. Associar: beacon (SSID e MAC) → escolher o AP → autenticação → DHCP.' },
+{ id: 'w-csmaca', t: 'wifi', title: 'CSMA/CA: evitar colisões',
+  html: `<p>No 802.11 também se <b>escuta antes de transmitir</b> (CSMA), mas não há deteção de colisões:</p>
+  <ul><li>é difícil ouvir uma colisão enquanto se transmite, porque o próprio sinal é muito mais forte do que os que chegam, já fracos;</li>
+  <li>em alguns casos é mesmo impossível: no <b>terminal escondido</b>, a colisão dá-se no recetor e o emissor nunca a ouve.</li></ul>
+  <p>O objetivo passa a ser <b>evitar</b> colisões: <b>CSMA/CA</b> (collision avoidance).</p>
+  <p><b>Emissor</b>:</p>
+  <ol><li>Se o canal está livre durante <b>DIFS</b>, transmite a trama inteira (sem CD: nunca pára a meio).</li>
+  <li>Se está ocupado, escolhe um <b>tempo de recuo aleatório</b>. O temporizador só desconta enquanto o canal está livre, e quando chega a zero transmite.</li>
+  <li>Se não chegar o <b>ACK</b>, aumenta o intervalo do recuo aleatório e repete o passo 2.</li></ol>
+  <p><b>Recetor</b>: se a trama chegou bem, envia um <b>ACK</b> depois de <b>SIFS</b>. SIFS é mais curto do que DIFS, por isso o ACK passa à frente de quem está à espera para transmitir.</p>
+  <p>O ACK é preciso por causa do terminal escondido: o emissor não consegue ouvir se houve colisão, e sem ACK presume que a trama se perdeu.</p>
+  <p>Diferença para a Ethernet: com o canal ocupado, no CSMA/CD o nó transmite assim que o canal fica livre; no CSMA/CA espera um tempo aleatório. Se vários nós esperassem pelo fim da mesma trama, começariam todos ao mesmo tempo, e sem CD cada colisão desperdiça tramas inteiras.</p>`,
+  key: 'Livre durante DIFS → transmite a trama toda. Ocupado → recuo aleatório (só desconta com o canal livre). Recetor: ACK após SIFS. Sem ACK → recuo maior e repete.' },
+{ id: 'w-rts', t: 'wifi', title: 'RTS/CTS: reservar o canal',
+  html: `<p>Para tramas de dados <b>longas</b>, o emissor pode reservar o canal antes de as enviar:</p>
+  <ol><li>Envia um <b>RTS</b> (request-to-send) curto à estação base, com CSMA. Os RTS podem colidir, mas são curtos: perde-se pouco.</li>
+  <li>A estação base responde com um <b>CTS</b> (clear-to-send) em <b>broadcast</b>.</li>
+  <li>O CTS é ouvido por <b>todos</b> os nós, incluindo os que estão escondidos do emissor. O emissor transmite a trama, e os outros <b>adiam</b> as suas transmissões.</li>
+  <li>A trama de dados é confirmada com um ACK, como sempre.</li></ol>
+  <p>Isto resolve o terminal escondido: A e C não se ouvem, mas ambos ouvem o AP, logo ambos ouvem o CTS. As colisões só acontecem entre RTS, que são curtos; as tramas longas quase nunca colidem.</p>
+  <p>O custo: o RTS e o CTS são overhead e atraso. Por isso só compensa para tramas longas; com tramas curtas, mais vale arriscar a colisão.</p>`,
+  key: 'RTS curto (pode colidir) → CTS em broadcast (todos ouvem, mesmo os escondidos) → dados → ACK. Só compensa com tramas longas.' },
 ]);
 
 /* --- courses/rc/questions/net.js --- */
@@ -13669,11 +13872,439 @@ STUDY.questions('rc', [
   w: { 2: 'X anuncia a sua distância mínima, não a estimativa através de cada vizinho.' } },
 ]);
 
+/* --- courses/rc/questions/lan.js --- */
+// one switch S with hosts A–D on interfaces 1–4
+const SW_ONE = { topo: { n: { S: [200, 100], A: [40, 20], B: [40, 180], C: [360, 20], D: [360, 180] },
+  e: [['S', 'A', '1', 0.3], ['S', 'B', '2', 0.3], ['S', 'C', '3', 0.3], ['S', 'D', '4', 0.3]] } };
+// two switches: S1 has A (1) and B (2); S2 has C (1) and D (2); S1 and S2 are joined by interface 3 of each
+const SW_TWO = { topo: { n: { A: [10, 30], B: [10, 170], S1: [140, 100], S2: [260, 100], C: [390, 30], D: [390, 170] },
+  e: [['S1', 'A', '1', 0.35], ['S1', 'B', '2', 0.35], ['S1', 'S2', '3 – 3'], ['S2', 'C', '1', 0.35], ['S2', 'D', '2', 0.35]] } };
+// STP ring: the ID of each switch is its number; root S1, S2's port towards S1 ends up blocked
+const STP_RING = { topo: { n: { S1: [40, 30], S2: [360, 30], S3: [40, 170], S4: [360, 170] },
+  e: [['S1', 'S2', '4'], ['S1', 'S3', '1'], ['S3', 'S4', '1'], ['S2', 'S4', '1']] } };
+const STP_TREE = { topo: Object.assign({}, STP_RING.topo, { hl: ['S1-S3', 'S3-S4', 'S2-S4'], x: ['S1-S2'] }) };
+const STP_DATA = 'Comutadores S1 a S4 (o identificador de cada um é o seu número) com as ligações e custos: S1–S2 = 4, S1–S3 = 1, S3–S4 = 1, S2–S4 = 1.';
+
+STUDY.questions('rc', [
+/* ===== CAMADA DE LIGAÇÃO DE DADOS ===== */
+/* --- nível 1: conceitos --- */
+{ id: 'ln-01', t: 'lan', l: 1, les: 'l-serv',
+  q: 'O que transporta a camada de ligação de dados, e entre quem?',
+  o: ['Uma trama, de um nó para o nó adjacente', 'Um segmento, de um processo para outro', 'Um datagrama, da origem ao destino final', 'Uma mensagem, do cliente para o servidor'], a: 0,
+  e: 'A camada de ligação leva o datagrama, encapsulado numa **trama**, através de **uma ligação**: de um nó ao vizinho. O caminho fim a fim é da camada de rede.',
+  w: { 2: 'Isso é a camada de rede: o datagrama atravessa várias ligações, e em cada uma vai numa trama diferente.' } },
+{ id: 'ln-02', t: 'lan', l: 1, les: 'l-serv',
+  q: 'Em que tipo de ligação é mais comum a camada de ligação oferecer entrega fiável, com ACKs?',
+  o: ['Nas sem fios, onde a taxa de erros é alta', 'Na fibra ótica, onde há poucos erros de bit', 'Em todas, porque o TCP depende disso', 'Em nenhuma: a fiabilidade é só do TCP'], a: 0,
+  e: 'A fiabilidade na ligação só compensa onde há **muitos erros**, como no Wi-Fi (que confirma cada trama). Em fibra ou cobre, os erros são raros e não se usa.',
+  w: { 2: 'O TCP garante a fiabilidade fim a fim sozinho; não precisa de ligações fiáveis.' } },
+{ id: 'ln-03', t: 'lan', l: 1, les: 'l-serv',
+  q: 'Se todas as ligações da Internet entregassem as tramas sem perdas nem erros, o TCP deixaria de precisar de garantir a entrega fiável?',
+  o: ['Não: um datagrama pode perder-se na fila de um encaminhador', 'Sim: sem perdas nas ligações, não há perdas fim a fim', 'Sim: o TCP só retransmite tramas corrompidas no fio', 'Não: o TCP também tem de corrigir os endereços MAC'], a: 0,
+  e: 'As ligações não veem o que acontece **dentro** dos encaminhadores: uma fila cheia descarta datagramas. Só o transporte vê o caminho **fim a fim**.',
+  w: { 2: 'O TCP não vê tramas: trabalha com segmentos, fim a fim.' } },
+{ id: 'ln-04', t: 'lan', l: 1, les: 'l-serv',
+  q: 'Onde está implementada a camada de ligação de dados?',
+  o: ['Na placa de rede dos hosts, comutadores e encaminhadores', 'Só nos comutadores e encaminhadores do caminho', 'No sistema operativo dos hosts, ao lado do TCP', 'Só nos hosts, porque os encaminhadores vão até à rede'], a: 0,
+  e: 'Todos os nós têm camada de ligação, e ela vive sobretudo na **placa de rede** (NIC): hardware, firmware e software.',
+  w: { 3: 'Os encaminhadores vão **até** à camada de rede, o que inclui a de ligação e a física por baixo.' } },
+{ id: 'ln-05', t: 'lan', l: 1, les: 'l-mac',
+  q: 'Numa LAN com TDMA, cada ronda tem 6 slots, um por computador. Só os computadores 1, 3 e 4 têm tramas para enviar. O que acontece aos slots 2, 5 e 6?',
+  o: ['Ficam vazios: são desperdiçados', 'São repartidos pelos nós 1, 3 e 4', 'Vão para o nó com mais tramas em fila', 'Os nós 1, 3 e 4 sorteiam quem os usa'], a: 0,
+  e: 'No particionamento do canal, cada slot pertence a um nó. Se esse nó está calado, o slot fica **vazio**: é o defeito do TDMA com pouco tráfego.' },
+{ id: 'ln-06', t: 'lan', l: 1, les: 'l-mac',
+  q: 'Num canal partilhado de R bit/s, só um nó tem dados para enviar. Que família de protocolos MAC lhe deixa usar a taxa toda, R?',
+  o: ['Acesso aleatório', 'Particionamento por TDMA', 'Particionamento por FDMA', 'Nenhuma: o máximo é R/N'], a: 0,
+  e: 'No **acesso aleatório**, quem tem dados transmite à taxa do canal. No TDMA e no FDMA, cada nó só tem o seu pedaço (R/N), mesmo que os outros estejam calados.',
+  w: { 1: 'Com TDMA, o nó só usa o seu slot em cada ronda: R/N.', 2: 'Com FDMA, o nó só usa a sua banda: R/N.' } },
+{ id: 'ln-07', t: 'lan', l: 1, les: 'l-mac',
+  q: 'Que problema têm em comum os protocolos de polling e de passagem de testemunho (token)?',
+  o: ['Um ponto único de falha: o mestre ou o token', 'Muitas colisões quando há muito tráfego', 'Cada nó só usa 1/N da largura de banda', 'Precisam de relógios sincronizados'], a: 0,
+  e: 'Se o **mestre** falha (polling) ou o **token** se perde, ninguém transmite. Têm também overhead e latência.',
+  w: { 1: 'Nos protocolos à vez, só transmite um nó de cada vez: não há colisões.' } },
+{ id: 'ln-08', t: 'lan', l: 1, les: 'l-mac',
+  q: 'Num canal de difusão (meio partilhado), quando é que há uma colisão?',
+  o: ['Quando um nó recebe dois ou mais sinais ao mesmo tempo', 'Quando duas tramas têm o mesmo MAC de origem', 'Quando uma trama segue para um MAC inexistente', 'Quando um comutador recebe tramas em duas portas'], a: 0,
+  e: 'Dois sinais sobrepostos no mesmo meio misturam-se, e o recetor não percebe nenhum dos dois.',
+  w: { 3: 'Num comutador, cada porta é uma ligação à parte: tramas em portas diferentes não colidem.' } },
+{ id: 'ln-09', t: 'lan', l: 1, les: 'l-aloha',
+  q: 'No CSMA, todos os nós escutam o canal antes de transmitir. Porque é que continua a haver colisões?',
+  o: ['O sinal demora a propagar-se: B pode ainda não ouvir A', 'Os nós só escutam o canal no início de cada slot', 'Os nós transmitem a metade da taxa do canal', 'Duas placas podem ter o mesmo endereço MAC'], a: 0,
+  e: 'Por causa do **atraso de propagação**: A começa, e durante uns instantes B ainda vê o canal livre e começa também.' },
+{ id: 'ln-10', t: 'lan', l: 1, les: 'l-aloha',
+  q: 'O que acrescenta o CSMA/CD ao CSMA?',
+  o: ['Escuta enquanto transmite e aborta se houver colisão', 'Escuta antes de transmitir e adia se estiver ocupado', 'Divide o tempo em slots e só começa no início de um', 'Espera pelo ACK do recetor antes da trama seguinte'], a: 0,
+  e: 'CD = **collision detection**: o nó continua a escutar **durante** a transmissão e aborta logo, desperdiçando menos tempo do canal.',
+  w: { 1: 'Isso é o CSMA simples (carrier sense).', 2: 'Isso é o slotted ALOHA.' } },
+{ id: 'ln-11', t: 'lan', l: 1, les: 'l-aloha',
+  q: 'Porque não se usa CSMA/CD nas redes sem fios?',
+  o: ['O sinal do próprio nó abafa os que chegam, e mal se ouvem', 'As redes sem fios nunca têm colisões entre tramas', 'Os nós sem fios não escutam o canal antes de transmitir', 'O sinal de jam não se consegue propagar pelo ar'], a: 0,
+  e: 'Detetar colisões exige comparar o que se envia com o que está no meio. Sem fios, o sinal recebido é muito mais fraco do que o transmitido: é difícil (e às vezes impossível) detetar. Daí o CSMA/CA.' },
+{ id: 'ln-12', t: 'lan', l: 1, les: 'l-aloha',
+  q: 'O que exige o slotted ALOHA que o ALOHA simples não exige?',
+  o: ['Relógios sincronizados entre os nós', 'Um nó mestre a distribuir os slots', 'Uma banda de frequência para cada nó', 'Deteção de colisões durante a transmissão'], a: 0,
+  e: 'Só se começa a transmitir **no início de um slot**, por isso os nós têm de concordar sobre quando começa cada slot: precisam de estar **sincronizados**.' },
+{ id: 'ln-13', t: 'lan', l: 1, les: 'l-arp',
+  q: 'Quantos bits tem um endereço MAC?',
+  o: ['48', '32', '128', '64'], a: 0,
+  e: 'MAC: **48 bits**, escritos em 6 bytes hexadecimais (ex.: 1A-2F-BB-76-09-AD). 32 é o IPv4 e 128 o IPv6.' },
+{ id: 'ln-14', t: 'lan', l: 1, les: 'l-arp',
+  q: 'Um portátil passa da rede de casa para a do Técnico. O endereço MAC fica igual, mas o IP muda. Porquê?',
+  o: ['O MAC é plano e é da placa; o IP depende da sub-rede', 'O MAC é dado pelo DHCP, que é o mesmo nas duas redes', 'O IP é gravado na placa, mas o MAC muda ao reiniciar', 'O MAC muda também, mas só quando há colisões'], a: 0,
+  e: 'O MAC é como o número de identificação civil: vai contigo (endereço **plano**). O IP é como a morada: tem de pertencer à **sub-rede** onde estás (endereço **hierárquico**).' },
+{ id: 'ln-15', t: 'lan', l: 1, les: 'l-arp',
+  q: 'Um host envia um pedido ARP a perguntar o MAC de 10.0.0.7. Para que endereço MAC de destino vai a trama?',
+  o: ['FF-FF-FF-FF-FF-FF (broadcast)', 'O MAC do default gateway', '00-00-00-00-00-00 (desconhecido)', 'O MAC do servidor DNS local'], a: 0,
+  e: 'O host ainda não sabe o MAC, por isso pergunta a **todos** na LAN: o pedido vai em **broadcast**.' },
+{ id: 'ln-16', t: 'lan', l: 1, les: 'l-arp',
+  q: 'Como é enviada a resposta ARP?',
+  o: ['Em unicast, para o MAC de quem perguntou', 'Em broadcast, para todos atualizarem a tabela', 'Para o servidor DHCP, que guarda as tabelas', 'Não há resposta: o pedido só anuncia o IP'], a: 0,
+  e: 'O pedido trazia o MAC de quem perguntou, por isso a resposta vai **só** para ele (unicast).' },
+{ id: 'ln-17', t: 'lan', l: 1, les: 'l-eth',
+  q: 'Um recetor Ethernet verifica o CRC de uma trama e deteta um erro. O que faz?',
+  o: ['Descarta-a, sem avisar o emissor', 'Envia um NAK para o emissor repetir', 'Corrige os bits errados e entrega-a', 'Entrega-a ao IP, marcada como errada'], a: 0,
+  e: 'A Ethernet é **não fiável**: não há ACKs nem NAKs. A trama errada é descartada, e só o TCP (se houver) dá pela falta.' },
+{ id: 'ln-18', t: 'lan', l: 1, les: 'l-eth',
+  q: 'Para que serve o campo Tipo da trama Ethernet?',
+  o: ['Diz a que protocolo de cima entregar os dados (ex.: IP)', 'Indica a velocidade da norma 802.3 que está a ser usada', 'Distingue as tramas unicast das tramas em broadcast', 'Diz a prioridade da trama na fila de cada comutador'], a: 0,
+  e: 'É a **desmultiplexagem** da camada de ligação: o recetor sabe se entrega os dados ao IP, ao ARP, etc.',
+  w: { 2: 'Isso vê-se pelo MAC de destino (FF-FF-FF-FF-FF-FF é broadcast).' } },
+{ id: 'ln-19', t: 'lan', l: 1, les: 'l-eth',
+  q: 'Para que serve o preâmbulo da trama Ethernet?',
+  o: ['Acertar o relógio do recetor', 'Detetar erros nos bits do cabeçalho', 'Indicar o tamanho total da trama', 'Reservar o canal antes da transmissão'], a: 0,
+  e: '7 bytes 10101010 e um 10101011: o recetor acerta o relógio pelo padrão e sabe onde começa a trama.',
+  w: { 1: 'Isso é o CRC, no fim da trama.' } },
+{ id: 'ln-20', t: 'lan', l: 1, les: 'l-switch',
+  q: 'Diz-se que um comutador Ethernet é transparente. O que quer isto dizer?',
+  o: ['Os hosts enviam tramas sem saberem que ele existe', 'Deixa passar todas as tramas, sem filtrar nenhuma', 'Mostra a sua tabela a qualquer host que a peça', 'Não guarda tabela e decide cada trama do zero'], a: 0,
+  e: 'Os hosts endereçam as tramas ao destino (ou ao gateway), nunca ao comutador. Ele não muda os MACs; só escolhe por que porta as envia.' },
+{ id: 'ln-21', t: 'lan', l: 1, les: 'l-switch',
+  q: 'Como enchem as suas tabelas um comutador e um encaminhador?',
+  o: ['Comutador: aprende com MACs. Encaminhador: calcula com IPs', 'Comutador: calcula com IPs. Encaminhador: aprende com MACs', 'Ambos aprendem endereços MAC por inundação', 'Ambos correm algoritmos de encaminhamento com IPs'], a: 0,
+  e: 'O comutador é da camada de **ligação**: aprende por inundação e auto-aprendizagem, com **MACs**. O encaminhador é da camada de **rede**: calcula as tabelas com algoritmos de encaminhamento, com **IPs**.' },
+{ id: 'ln-22', t: 'lan', l: 1, les: 'l-vlan',
+  q: 'Que problema resolvem as VLANs numa instituição com uma só LAN?',
+  o: ['Todo o broadcast (ARP, DHCP) atravessar a LAN inteira', 'Colisões entre tramas no mesmo cabo partilhado', 'Falta de endereços IPv4 públicos na instituição', 'Ciclos entre comutadores ligados em redundância'], a: 0,
+  e: 'Uma só LAN é um só **domínio de broadcast**: mau para a eficiência e para a privacidade. Cada VLAN é um domínio de broadcast à parte.',
+  w: { 3: 'Isso resolve-o o STP.' } },
+{ id: 'ln-23', t: 'lan', l: 1, les: 'l-vlan',
+  q: 'Duas VLANs estão configuradas no mesmo comutador físico. Como passa tráfego de uma para a outra?',
+  o: ['Por encaminhamento, como entre comutadores separados', 'Diretamente, porque partilham o mesmo comutador', 'Por inundação, para todas as portas do comutador', 'Não passa: VLANs diferentes nunca comunicam'], a: 0,
+  e: 'Cada VLAN porta-se como uma LAN à parte. Para ir de uma à outra é preciso um **encaminhador** (muitos comutadores já fazem algum encaminhamento).' },
+{ id: 'ln-24', t: 'lan', l: 1, les: 'l-dc',
+  q: 'Num centro de dados, o balanceador de carga faz encaminhamento em que camada?',
+  o: ['Aplicação: recebe os pedidos e escolhe o servidor', 'Ligação: comuta as tramas entre os bastidores', 'Rede: calcula as rotas internas com Dijkstra', 'Física: reparte o débito dos cabos de fibra'], a: 0,
+  e: 'O balanceador recebe os **pedidos dos clientes**, escolhe que servidor os trata e devolve o resultado, escondendo o interior do centro de dados: é encaminhamento na camada de **aplicação**.' },
+{ id: 'ln-25', t: 'lan', l: 1, les: 'l-dc',
+  q: 'Porque é que a rede de um centro de dados (tipo Clos) tem tantas ligações entre comutadores?',
+  o: ['Vários caminhos: mais débito e fiabilidade', 'Menos comutadores em cada nível', 'Cada servidor ter um IP público seu', 'Evitar ter de usar balanceadores de carga'], a: 0,
+  e: 'Com vários caminhos entre dois bastidores, o tráfego divide-se por eles (**débito**) e uma falha não corta a ligação (**fiabilidade**).' },
+
+/* --- nível 2: mecanismos --- */
+{ id: 'ln-30', t: 'lan', l: 2, les: 'l-switch', d: SW_ONE,
+  q: 'Comutador S com A, B, C e D nas interfaces 1, 2, 3 e 4, e tabela vazia. A envia uma trama para D. O que faz S?',
+  o: ['Guarda A → 1 e envia pelas interfaces 2, 3 e 4', 'Guarda D → 4 e envia só pela interface 4', 'Guarda A → 1 e descarta a trama', 'Não guarda nada e envia pelas 1, 2, 3 e 4'], a: 0,
+  e: 'Aprende a **origem** (A está na 1). O destino D não está na tabela, por isso **inunda**: todas as interfaces menos a de chegada.',
+  w: { 1: 'S ainda não sabe onde está D: só aprende com o MAC de **origem** das tramas que recebe.' } },
+{ id: 'ln-31', t: 'lan', l: 2, les: 'l-switch', d: SW_ONE,
+  q: 'Comutador S com A, B, C e D nas interfaces 1, 2, 3 e 4. A tabela de S só tem A → 1. D envia uma trama para A. O que faz S?',
+  o: ['Guarda D → 4 e envia só pela interface 1', 'Guarda D → 4 e envia pelas 1, 2 e 3', 'Não guarda nada e envia só pela interface 1', 'Guarda A → 4 e envia só pela interface 1'], a: 0,
+  e: 'Aprende a origem (D na 4). O destino A está na tabela (interface 1), por isso envia **só** por aí.' },
+{ id: 'ln-32', t: 'lan', l: 2, les: 'l-switch', d: SW_TWO,
+  q: 'S1 tem A (interface 1) e B (2); S2 tem C (1) e D (2); S1 e S2 ligam-se pela interface 3 de cada um. A tabela de S1 já tem D → 3; a de S2 não tem D. C envia uma trama para D. S2 inunda, e a trama chega a S1 pela interface 3. O que faz S1?',
+  o: ['Guarda C → 3 e descarta a trama', 'Guarda C → 3 e inunda pelas interfaces 1 e 2', 'Guarda D → 3 e devolve-a pela interface 3', 'Não guarda nada e inunda pelas 1 e 2'], a: 0,
+  e: 'S1 aprende que C está pela 3. O destino D também está pela **3**, a interface de chegada: D já está desse lado, por isso S1 **descarta**.' },
+{ id: 'ln-33', t: 'lan', l: 2, les: 'l-switch', d: SW_TWO,
+  q: 'S1 tem A (interface 1) e B (2); S2 tem C (1) e D (2); S1 e S2 ligam-se pela interface 3 de cada um. As tabelas estão vazias. A envia uma trama para C. Que hosts recebem a trama?',
+  o: ['B, C e D', 'Só C, o destino', 'B e C, mas não D', 'C e D, mas não B'], a: 0,
+  e: 'S1 não conhece C: inunda para B e para S2. S2 também não: inunda para C e D. A trama chega a **B, C e D** (B e D descartam-na, porque não é para o seu MAC).' },
+{ id: 'ln-34', t: 'lan', l: 2, les: 'l-switch', d: SW_TWO,
+  q: 'S1 tem A (interface 1) e B (2); S2 tem C (1) e D (2); S1 e S2 ligam-se pela interface 3 de cada um. Com as tabelas vazias, A envia uma trama a C, e depois C responde a A. Que entradas tem a tabela de S2 no fim?',
+  o: ['A → 3 e C → 1', 'A → 1 e C → 1', 'Só C → 1', 'A → 3, B → 3 e C → 1'], a: 0,
+  e: 'A trama de A chega a S2 pela 3: **A → 3**. A resposta de C chega pela 1: **C → 1**. B nunca enviou nada, por isso ninguém o aprendeu.',
+  w: { 1: 'A interface guardada é a de S2 por onde a trama chegou, não a de S1.' } },
+{ id: 'ln-35', t: 'lan', l: 2, les: 'l-switch',
+  q: 'Um comutador tem seis hosts (A, A′, B, B′, C, C′), cada um na sua interface, com ligações full duplex. Que par de transmissões pode acontecer ao mesmo tempo, sem que nenhuma trama espere?',
+  o: ['A → A′ e B → B′', 'A → C e B → C', 'A → B′ e C → B′', 'B → A e C → A'], a: 0,
+  e: 'Cada ligação é só de um host, por isso não há colisões. Só esperam as tramas que vão para a **mesma** porta de saída, como as dos outros pares.' },
+{ id: 'ln-36', t: 'lan', l: 2, les: 'l-backoff',
+  q: 'Uma placa Ethernet com CSMA/CD deteta uma colisão a meio de uma trama. O que faz?',
+  o: ['Aborta, envia um jam e recua um tempo aleatório', 'Acaba a trama e espera pelo NAK do recetor', 'Aborta e retransmite mal o canal fique livre', 'Acaba a trama e repete-a no slot seguinte'], a: 0,
+  e: 'Aborta (não vale a pena acabar), envia o **jam** para todos darem pela colisão, e entra no **recuo exponencial binário** antes de tentar outra vez.',
+  w: { 2: 'Se os dois nós que colidiram fizessem isso, voltariam a colidir logo a seguir.' } },
+{ id: 'ln-37', t: 'lan', l: 2, les: 'l-backoff',
+  q: 'No CSMA/CD, porque é que o intervalo de recuo cresce exponencialmente com o número de colisões?',
+  o: ['Muitas colisões indicam muitos nós ativos: espalha-os', 'Dá prioridade ao nó que colidiu mais vezes', 'Garante que o mesmo nó nunca colide duas vezes', 'Mantém os relógios dos nós sincronizados'], a: 0,
+  e: 'Com poucos nós, poucas colisões e esperas curtas. Com muitos, as colisões repetem-se e o intervalo alarga para os **espalhar** no tempo.',
+  w: { 1: 'É o contrário: quem colidiu mais tende a esperar mais.' } },
+{ id: 'ln-38', t: 'lan', l: 2, les: 'l-aloha',
+  q: 'No slotted ALOHA, um nó envolveu-se numa colisão. Como retransmite?',
+  o: ['Em cada slot seguinte, com probabilidade p', 'Logo no slot seguinte, sem sorteio nenhum', 'Depois de esperar K × 512 tempos de bit', 'Quando o nó mestre lhe der autorização'], a: 0,
+  e: 'Tenta em cada slot seguinte com **probabilidade p**, até ter sucesso. Se todos repetissem logo no slot seguinte, voltavam a colidir.',
+  w: { 2: 'Isso é o recuo exponencial da Ethernet (CSMA/CD).' } },
+{ id: 'ln-39', t: 'lan', l: 2, les: 'l-aloha',
+  q: 'Com vários nós ativos, porque é que o slotted ALOHA desperdiça parte do canal?',
+  o: ['Há slots com colisões e slots vazios', 'Cada nó só usa 1 slot em cada N', 'O token perde-se e o canal pára', 'Cada trama espera pelo seu ACK'], a: 0,
+  e: 'Como cada nó decide ao acaso, há slots em que vários tentam (**colisão**) e slots em que ninguém tenta (**vazios**), mesmo havendo tramas à espera.' },
+{ id: 'ln-40', t: 'lan', l: 2, les: 'l-arp',
+  q: 'A (IP 111.111.111.111) envia um datagrama a B (IP 222.222.222.222), noutra sub-rede, através do encaminhador R. Que endereços de origem leva a trama no troço entre R e B?',
+  o: ['MAC: o de R do lado de B. IP: o de A', 'MAC: o de A. IP: o de A', 'MAC: o de R do lado de B. IP: o de R', 'MAC: o de A. IP: o de R'], a: 0,
+  e: 'R cria uma **trama nova** com o MAC da sua interface do lado de B. O datagrama não muda: o IP de origem continua a ser o de **A**.' },
+{ id: 'ln-41', t: 'lan', l: 2, les: 'l-arp',
+  q: 'Um portátil acaba de se ligar a uma rede e o utilizador abre www.tecnico.ulisboa.pt. O servidor DNS está noutra sub-rede. Por que ordem aparecem os primeiros DHCP, ARP e DNS?',
+  o: ['DHCP, ARP, DNS', 'DNS, DHCP, ARP', 'DHCP, DNS, ARP', 'ARP, DHCP, DNS'], a: 0,
+  e: '**DHCP** primeiro (IP, gateway e DNS; em broadcast, sem ARP). Para enviar a consulta DNS pelo gateway, falta o MAC dele: **ARP**. Depois a consulta **DNS**.',
+  w: { 2: 'A consulta DNS vai numa trama para o MAC do gateway, que ainda não se conhece: o ARP tem de vir antes.' } },
+{ id: 'ln-42', t: 'lan', l: 2, les: 'l-arp',
+  q: 'Um servidor troca de placa de rede (MAC novo) mas mantém o IP. Os vizinhos têm o MAC antigo na tabela ARP. O que acontece?',
+  o: ['As tramas falham até a entrada expirar; depois há novo ARP', 'O comutador avisa logo os vizinhos do MAC novo', 'Os vizinhos nunca mais conseguem falar com ele', 'O DNS atualiza a tabela ARP de todos os vizinhos'], a: 0,
+  e: 'A tabela ARP é **soft state**: cada entrada tem um TTL. Quando expira, o vizinho pergunta de novo e aprende o MAC novo, sem ninguém intervir.' },
+{ id: 'ln-43', t: 'lan', l: 2, les: 'l-eth',
+  q: 'Uma trama Ethernet com um datagrama UDP chega com o CRC errado. Quem recupera os dados?',
+  o: ['Ninguém: nem a Ethernet nem o UDP retransmitem', 'A Ethernet, que retransmite após um timeout', 'O comutador, que guarda uma cópia da trama', 'O recetor, que a pede de novo com um NAK'], a: 0,
+  e: 'A Ethernet descarta a trama e não avisa ninguém. O **UDP** também não retransmite: os dados perdem-se. Com TCP, seriam retransmitidos fim a fim.' },
+{ id: 'ln-44', t: 'lan', l: 2, les: 'l-eth',
+  q: 'Um host envia um datagrama de 30 bytes numa trama Ethernet. Quantos bytes tem o campo de dados da trama?',
+  o: ['46: os 30 do datagrama e 16 de enchimento', '30: o campo tem o tamanho do datagrama', '64: os 30 do datagrama e 34 de enchimento', '1500: o campo tem sempre o tamanho máximo'], a: 0,
+  e: 'O campo de dados tem entre **46 e 1500** bytes. Um datagrama menor é completado com enchimento até 46.',
+  w: { 2: '64 B é o tamanho mínimo da trama toda (dados 46 + cabeçalho 14 + CRC 4), não do campo de dados.' } },
+{ id: 'ln-45', t: 'lan', l: 2, les: 'l-vlan',
+  q: 'Um comutador de 16 portas tem a VLAN da Química nas portas 1–8 e a da Informática nas 9–16. O host da porta 2 envia um pedido ARP em broadcast. Por onde sai a trama?',
+  o: ['Pelas portas 1 e 3 a 8', 'Por todas as portas, menos a 2', 'Pelas portas 9 a 16', 'Só pela porta do encaminhador'], a: 0,
+  e: 'O broadcast fica na **sua VLAN**: sai pelas outras portas da Química (1, 3–8) e nunca chega à Informática.' },
+{ id: 'ln-46', t: 'lan', l: 2, les: 'l-vlan',
+  q: 'Um docente da Informática muda-se para um gabinete no edifício da Química, mas quer continuar na rede da Informática. Os comutadores usam VLANs por portas. O que se faz?',
+  o: ['Põe-se a porta do gabinete novo na VLAN da Informática', 'Puxa-se um cabo até ao comutador da Informática', 'Dá-se à placa de rede do docente um MAC novo', 'Cria-se uma sub-rede IP nova só para ele'], a: 0,
+  e: 'É a **associação dinâmica**: basta configurar a porta para a VLAN da Informática, sem mexer em cabos.' },
+{ id: 'ln-47', t: 'lan', l: 2, les: 'l-vlan',
+  q: 'Porque se diz que uma VPN só virtualiza parte da rede?',
+  o: ['Virtualiza endereços e tabelas de expedição, não tudo o resto', 'Exige ligações físicas dedicadas para cada cliente', 'Obriga as aplicações a usar uma interface de rede nova', 'Faz os clientes partilharem a tabela de expedição'], a: 0,
+  e: 'Cada cliente da VPN tem os seus endereços (podem ser privados) e as suas tabelas de expedição. Uma rede **totalmente** virtualizada daria todas as abstrações de uma rede física.' },
+{ id: 'ln-48', t: 'lan', l: 2, les: 'l-stp',
+  q: 'Três comutadores estão ligados em triângulo, sem STP. Um host envia um pedido ARP em broadcast. O que acontece?',
+  o: ['A trama circula para sempre e multiplica-se', 'O ciclo é usado só uma vez, e depois pára', 'Cada comutador descarta a trama ao repeti-la', 'O pedido chega só ao comutador mais próximo'], a: 0,
+  e: 'Cada comutador inunda o broadcast pelas outras portas, e no ciclo as cópias voltam e são inundadas de novo. A trama Ethernet **não tem TTL**, por isso nunca morre.' },
+{ id: 'ln-49', t: 'lan', l: 2, les: 'l-stp',
+  q: 'No STP, o que faz uma porta bloqueada?',
+  o: ['Ouve as mensagens do STP, mas não reencaminha tramas', 'Fica desligada até um administrador a voltar a ligar', 'Reencaminha só as tramas enviadas em broadcast', 'Reencaminha tramas, mas não aprende os MACs'], a: 0,
+  e: 'Continua a ouvir o STP: se uma ligação da árvore falhar, o protocolo pode desbloqueá-la e usar o caminho de reserva.' },
+
+/* --- nível 3: contas guiadas --- */
+{ id: 'ln-60', t: 'lan', l: 3, les: 'l-backoff', calc: true,
+  q: 'Uma placa Ethernet a 100 Mbit/s sofre a 3.ª colisão seguida com a mesma trama. Qual é a maior espera possível antes de voltar a tentar?',
+  o: ['35,84 µs', '40,96 µs', '15,36 µs', '358,4 µs'], a: 0,
+  e: '3.ª colisão: K ∈ {0, …, 7}. Máximo 7 × 512 = 3584 tempos de bit. A 100 Mbit/s, um tempo de bit é 10 ns: 3584 × 10 ns = **35,84 µs**.',
+  w: { 1: 'K vai até 2³ − 1 = 7, não até 8.', 2: '3 × 512 usa o número da colisão como K; K vai até 2^m − 1.', 3: 'Isso seria a 10 Mbit/s.' } },
+{ id: 'ln-61', t: 'lan', l: 3, les: 'l-backoff', calc: true,
+  q: 'Dois nós Ethernet colidem pela 1.ª vez e cada um escolhe o seu K ao acaso. Qual é a probabilidade de voltarem a colidir na tentativa seguinte?',
+  o: ['1/2', '1/4', '1/8', '0'], a: 0,
+  e: 'Depois da 1.ª colisão, K ∈ {0, 1}. Há 4 combinações iguais e em 2 escolhem o mesmo K (0-0 e 1-1): **1/2**.',
+  w: { 1: 'Isso é depois da 2.ª colisão, com K ∈ {0, 1, 2, 3}.' } },
+{ id: 'ln-62', t: 'lan', l: 3, les: 'l-backoff', calc: true,
+  q: 'Dois nós Ethernet acabam de colidir pela 2.ª vez com as mesmas tramas. Qual é a probabilidade de escolherem o mesmo K e voltarem a colidir?',
+  o: ['1/4', '1/2', '1/8', '1/16'], a: 0,
+  e: 'Depois da 2.ª colisão, K ∈ {0, 1, 2, 3}. Seja qual for o K do primeiro, o segundo acerta nele com probabilidade **1/4**.' },
+{ id: 'ln-63', t: 'lan', l: 3, les: 'l-backoff', calc: true,
+  q: 'Uma trama Ethernet já colidiu 5 vezes. Entre quantos valores de K escolhe a placa?',
+  o: ['32: K de 0 a 31', '5: K de 0 a 4', '16: K de 0 a 15', '31: K de 1 a 31'], a: 0,
+  e: 'Depois da m-ésima colisão, K ∈ {0, …, 2^m − 1}. Com m = 5: **2⁵ = 32** valores, de 0 a 31.' },
+{ id: 'ln-64', t: 'lan', l: 3, les: 'l-backoff', calc: true,
+  q: 'Uma placa Ethernet a 10 Mbit/s escolheu K = 4 no recuo exponencial. Quanto tempo espera?',
+  o: ['204,8 µs', '51,2 µs', '20,48 µs', '2048 µs'], a: 0,
+  e: 'Espera K × 512 = 2048 tempos de bit. A 10 Mbit/s, cada bit dura 0,1 µs: 2048 × 0,1 µs = **204,8 µs**.',
+  w: { 1: '51,2 µs é um só intervalo de 512 tempos de bit (K = 1).' } },
+{ id: 'ln-65', t: 'lan', l: 3, les: 'l-backoff', calc: true,
+  q: 'Uma placa Ethernet a 1 Gbit/s escolheu K = 1 depois de uma colisão. Quanto tempo espera?',
+  o: ['512 ns', '51,2 ns', '5,12 µs', '0 ns'], a: 0,
+  e: '1 × 512 tempos de bit; a 1 Gbit/s, cada bit dura 1 ns: **512 ns**.' },
+{ id: 'ln-66', t: 'lan', l: 3, les: 'l-mac', calc: true,
+  q: 'Um canal de 6 Mbit/s usa TDMA com rondas de 6 slots, um por nó. Só um nó tem dados. A que taxa média consegue ele transmitir?',
+  o: ['1 Mbit/s', '6 Mbit/s', '3 Mbit/s', '0,5 Mbit/s'], a: 0,
+  e: 'Só pode usar o **seu** slot: 1 em cada 6. 6/6 = **1 Mbit/s**, mesmo com os outros 5 slots vazios.',
+  w: { 1: 'Seria assim num protocolo de acesso aleatório, não com TDMA.' } },
+{ id: 'ln-67', t: 'lan', l: 3, les: 'l-mac', calc: true,
+  q: 'Um canal de 20 Mbit/s é repartido por FDMA entre 10 nós. Só 2 têm dados. Que parte do canal fica por usar?',
+  o: ['16 Mbit/s (80%)', '0: os 2 nós usam tudo', '10 Mbit/s (50%)', '18 Mbit/s (90%)'], a: 0,
+  e: 'Cada nó tem uma banda de 20/10 = 2 Mbit/s. Os 2 ativos usam 4 Mbit/s; as 8 bandas dos calados (**16 Mbit/s**) ficam vazias.' },
+{ id: 'ln-68', t: 'lan', l: 3, les: 'l-arp', calc: true,
+  q: 'A envia um datagrama a C, que está noutra LAN Ethernet, através do encaminhador R. A tabela ARP de A está vazia; a de R já tem o MAC de C. Quantas tramas circulam, no total, nas duas LANs?',
+  o: ['4', '3', '6', '2'], a: 0,
+  e: 'LAN de A: pedido ARP (MAC de R), resposta ARP, trama com o datagrama = 3. LAN de C: R já sabe o MAC de C, envia só a trama = 1. Total **4**.',
+  w: { 2: 'Seriam 6 se R também tivesse de fazer ARP por C.' } },
+{ id: 'ln-70', t: 'lan', l: 3, les: 'l-stp', calc: true, ch: 'stp-ring', step: '1/4', d: STP_RING,
+  q: STP_DATA + ' Corre o STP. Qual é o comutador raiz?',
+  o: ['S1, o de menor identificador', 'S4, o de maior identificador', 'S3, o mais perto de todos', 'S2, o da ligação mais cara'], a: 0,
+  e: 'A raiz é sempre o comutador com o **menor identificador**: S1. Os custos só contam depois, para escolher as portas.' },
+{ id: 'ln-71', t: 'lan', l: 3, les: 'l-stp', calc: true, ch: 'stp-ring', step: '2/4', d: STP_RING,
+  q: STP_DATA + ' A raiz é S1. Qual é a porta raiz de S2, e com que custo até à raiz?',
+  o: ['A da ligação a S4, com custo 3', 'A da ligação a S1, com custo 4', 'A da ligação a S4, com custo 1', 'A da ligação a S1, com custo 1'], a: 0,
+  e: 'Direto: 4. Por S4: 1 (S2–S4) + 1 (S4–S3) + 1 (S3–S1) = **3**. Ganha o menor: a porta para **S4**.',
+  w: { 1: 'A ligação direta não é a mais barata: o caminho S2 → S4 → S3 → S1 custa 3.', 2: '1 é só o custo da ligação S2–S4; conta-se o caminho todo até à raiz.' } },
+{ id: 'ln-72', t: 'lan', l: 3, les: 'l-stp', calc: true, ch: 'stp-ring', step: '3/4', d: STP_RING,
+  q: STP_DATA + ' A raiz é S1; as distâncias à raiz são S3 = 1, S4 = 2 e S2 = 3 (por S4). Que porta fica bloqueada?',
+  o: ['A de S2 na ligação S1–S2', 'A de S1 na ligação S1–S2', 'A de S4 na ligação S3–S4', 'A de S2 na ligação S2–S4'], a: 0,
+  e: 'Na ligação S1–S2, a porta de S1 é designada (é a raiz). A de S2 não é a sua porta raiz (essa vai para S4) nem designada: fica **bloqueada**. Assim se quebra o único ciclo.',
+  w: { 1: 'Todas as portas da raiz são designadas: nunca ficam bloqueadas.', 3: 'Essa é a porta raiz de S2.' } },
+{ id: 'ln-73', t: 'lan', l: 3, les: 'l-stp', calc: true, ch: 'stp-ring', step: '4/4', d: STP_TREE,
+  q: STP_DATA + ' Depois do STP (a árvore está a traço grosso; a ✕ marca a ligação que deixou de levar tramas), a porta de S2 na ligação S1–S2 está bloqueada. Que caminho segue uma trama de um host ligado a S2 para um host ligado a S1?',
+  o: ['S2 → S4 → S3 → S1', 'S2 → S1, pela ligação direta', 'S2 → S4 → S3, e pára aí', 'S2 → S1 → S3 → S4'], a: 0,
+  e: 'A ligação S1–S2 não leva tramas. O único caminho na árvore é **S2 → S4 → S3 → S1**.' },
+]);
+
+/* --- courses/rc/questions/wifi.js --- */
+// CSMA/CA: DIFS, the data frame, SIFS, ACK
+const CA_DIAGRAM = { st: { c: ['emissor', 'recetor'], T: 4.4, H: 300, m: [
+  { f: 0, t: 1, a: 1, b: 1.25, w: 1.8, l: 'dados' },
+  { f: 1, t: 0, a: 3.45, b: 3.7, l: 'ACK' }],
+  k: [{ c: 0, a: 0, b: 1, l: 'DIFS' }, { c: 1, a: 3.05, b: 3.45, l: 'SIFS' }] } };
+// RTS/CTS with a hidden terminal: A and B do not hear each other, both hear the AP
+const RTS_DIAGRAM = { st: { c: ['A', 'AP', 'B'], T: 5.6, H: 340, m: [
+  { f: 0, t: 1, a: 0.2, b: 0.6, l: 'RTS(A)', x: true }, { f: 2, t: 1, a: 0.25, b: 0.65, l: 'RTS(B)', x: true },
+  { f: 0, t: 1, a: 1.4, b: 1.8, l: 'RTS(A)' },
+  { f: 1, t: 0, a: 2.0, b: 2.4, l: 'CTS(A)' }, { f: 1, t: 2, a: 2.0, b: 2.4, l: 'CTS(A)' },
+  { f: 0, t: 1, a: 2.6, b: 2.9, w: 1.6, l: 'DADOS (A)' },
+  { f: 1, t: 0, a: 4.8, b: 5.2, l: 'ACK(A)' }],
+  k: [{ c: 2, a: 2.4, b: 5.2, l: 'adia' }] } };
+
+STUDY.questions('rc', [
+/* ===== REDES SEM FIOS E WI-FI ===== */
+/* --- nível 1: conceitos --- */
+{ id: 'wf-01', t: 'wifi', l: 1, les: 'w-intro',
+  q: 'Quais são os dois grandes desafios das redes sem fios, que são problemas distintos?',
+  o: ['A comunicação sem fios e a mobilidade', 'O endereçamento IP e a resolução DNS', 'A congestão e o controlo de fluxo', 'A cifra dos dados e a autenticação'], a: 0,
+  e: 'A **ligação sem fios** (atenuação, interferência, reflexões) e a **mobilidade** (utilizadores que mudam de ponto de acesso). Um terminal pode ter um sem o outro.' },
+{ id: 'wf-02', t: 'wifi', l: 1, les: 'w-intro',
+  q: 'O que caracteriza o modo ad hoc de uma rede sem fios?',
+  o: ['Não há estação base: os nós encaminham entre si', 'Uma estação base liga os nós à rede com fios', 'Cada nó liga-se por cabo a um comutador', 'Os nós só falam com a torre celular mais perto'], a: 0,
+  e: 'Em ad hoc não há estação base: cada nó só alcança os que estão perto, e os nós organizam-se em rede e encaminham pacotes uns pelos outros.',
+  w: { 1: 'Isso é o modo infraestrutura.' } },
+{ id: 'wf-03', t: 'wifi', l: 1, les: 'w-intro',
+  q: 'Numa rede sem fios em modo infraestrutura, o que é o handoff?',
+  o: ['Um terminal mudar de uma estação base para outra', 'O AP passar uma trama ao encaminhador da rede', 'Dois terminais trocarem de canal de frequência', 'O terminal obter um endereço IP por DHCP'], a: 0,
+  e: '**Handoff**: o terminal sai da área de uma estação base e passa a outra. É o lado da mobilidade.' },
+{ id: 'wf-04', t: 'wifi', l: 1, les: 'w-intro',
+  q: 'Um computador de secretária ligado por Wi-Fi nunca sai do lugar. É um terminal móvel?',
+  o: ['Não: sem fios não quer dizer móvel', 'Sim: todo o terminal sem fios é móvel', 'Sim: só não é móvel se tiver cabo', 'Não: móvel só existe nas redes celulares'], a: 0,
+  e: 'Sem fios (o tipo de ligação) e móvel (mudar de ponto de acesso) são coisas diferentes. Um terminal sem fios pode estar sempre parado.' },
+{ id: 'wf-05', t: 'wifi', l: 1, les: 'w-intro',
+  q: 'Num Wi-Fi em modo infraestrutura, que papel tem o ponto de acesso (AP)?',
+  o: ['É a estação base: liga os terminais à rede com fios', 'É um nó ad hoc que encaminha para os vizinhos', 'É um terminal sem fios que nunca se mexe', 'É um encaminhador que calcula rotas por Dijkstra'], a: 0,
+  e: 'O AP é a **estação base** do Wi-Fi: o intermediário entre os terminais da sua área e a rede com fios.' },
+{ id: 'wf-06', t: 'wifi', l: 1, les: 'w-link',
+  q: 'O que é a propagação multi-percurso numa ligação sem fios?',
+  o: ['O sinal reflete-se e chega por vários caminhos', 'O sinal perde força ao propagar-se no meio', 'Outros emissores usam as mesmas frequências', 'Dois terminais não se conseguem ouvir'], a: 0,
+  e: 'As ondas refletem-se nos objetos à volta e chegam ao destino por caminhos diferentes, em momentos diferentes, baralhando o sinal.',
+  w: { 1: 'Isso é a atenuação.', 2: 'Isso é a interferência.', 3: 'Isso é o terminal escondido.' } },
+{ id: 'wf-07', t: 'wifi', l: 1, les: 'w-link',
+  q: 'Um Wi-Fi de 2,4 GHz piora sempre que o micro-ondas, ao lado do AP, está ligado. Que problema é este?',
+  o: ['Interferência: o micro-ondas emite na mesma banda', 'Multi-percurso: o micro-ondas reflete o sinal', 'Terminal escondido: o micro-ondas não ouve o AP', 'Atenuação: o sinal perde força com a distância'], a: 0,
+  e: 'A banda de 2,4 GHz é partilhada com outros aparelhos: é **interferência** de outro emissor.' },
+{ id: 'wf-08', t: 'wifi', l: 1, les: 'w-link',
+  q: 'Uma estação base emite a longas distâncias num deserto; outra emite a curtas distâncias no meio de Nova Iorque. Que problema pesa mais em cada uma?',
+  o: ['Atenuação no deserto, multi-percurso na cidade', 'Multi-percurso no deserto, atenuação na cidade', 'Interferência no deserto, multi-percurso na cidade', 'Atenuação em ambos os cenários'], a: 0,
+  e: 'No deserto, quase sem obstáculos, o problema é a distância: **atenuação**. Na cidade, as distâncias são curtas, mas os prédios refletem o sinal: **multi-percurso**.' },
+{ id: 'wf-09', t: 'wifi', l: 1, les: 'w-link',
+  q: 'Em que consiste o problema do terminal escondido?',
+  o: ['A e C não se ouvem e colidem em B sem saberem', 'B não ouve A nem C, mas eles ouvem-se um ao outro', 'A esconde o seu MAC para que C não o encontre', 'C está fora do alcance de B e não recebe nada'], a: 0,
+  e: 'A e C transmitem ambos para B. Cada um escuta o canal, não ouve o outro e acha-o livre: os sinais colidem **em B**, e nenhum emissor dá por isso.' },
+{ id: 'wf-10', t: 'wifi', l: 1, les: 'w-link',
+  q: 'A e C transmitem para B. A e B ouvem-se, B e C ouvem-se, mas A e C não se ouvem. O que pode causar isto?',
+  o: ['Um obstáculo ou a distância entre A e C', 'Um obstáculo entre A e B, ou entre B e C', 'A e C estarem em canais diferentes do de B', 'A e C terem, por engano, o mesmo MAC'], a: 0,
+  e: 'As duas causas do terminal escondido: um **obstáculo** entre A e C, ou a **atenuação** (A e C em lados opostos de B, longe demais um do outro).',
+  w: { 1: 'Se fosse assim, B não ouviria A ou C.', 2: 'Noutro canal, A e C nem conseguiriam falar com B.' } },
+{ id: 'wf-11', t: 'wifi', l: 1, les: 'w-80211',
+  q: 'O que têm em comum as normas 802.11a, b, g e n?',
+  o: ['Usam CSMA/CA e têm os modos infraestrutura e ad hoc', 'Usam a mesma banda de 5 GHz e a mesma taxa máxima', 'Usam CSMA/CD e só têm o modo infraestrutura', 'Usam uma só antena e têm o mesmo alcance'], a: 0,
+  e: 'Mudam a banda e a taxa, mas todas usam **CSMA/CA** no acesso ao meio e todas permitem os **dois modos**.' },
+{ id: 'wf-12', t: 'wifi', l: 1, les: 'w-80211',
+  q: 'O que anuncia um AP nas tramas beacon?',
+  o: ['O seu nome (SSID) e o seu MAC', 'O IP que o terminal vai usar', 'A chave para cifrar o tráfego', 'A sua tabela ARP completa'], a: 0,
+  e: 'Cada AP envia beacons periodicamente com o seu **SSID** e o seu **MAC**. O terminal escuta-os para escolher a que AP se associa.',
+  w: { 1: 'O IP vem depois, por DHCP.' } },
+{ id: 'wf-13', t: 'wifi', l: 1, les: 'w-80211',
+  q: 'Um portátil acabou de se associar a um AP. Como obtém um endereço IP?',
+  o: ['Por DHCP, na sub-rede do AP', 'A partir do beacon do AP', 'Fica com o IP da rede anterior', 'Por ARP, a partir do seu MAC'], a: 0,
+  e: 'Depois da associação (e da autenticação, se houver), corre tipicamente **DHCP** para ter um IP na sub-rede do AP.' },
+{ id: 'wf-14', t: 'wifi', l: 1, les: 'w-80211',
+  q: 'Dois APs vizinhos foram configurados no mesmo canal 802.11b. O que acontece?',
+  o: ['Interferem: usam as mesmas frequências', 'Nada: cada AP tem o seu próprio SSID', 'Juntam-se e o débito duplica', 'Os terminais deixam de ver beacons'], a: 0,
+  e: 'O canal é uma faixa de frequências. Dois APs perto um do outro no mesmo canal (ou em canais sobrepostos) **interferem**: o administrador deve escolher canais diferentes.',
+  w: { 1: 'O SSID é só um nome: não separa as frequências.' } },
+{ id: 'wf-15', t: 'wifi', l: 1, les: 'w-csmaca',
+  q: 'Porque é que o 802.11 não usa deteção de colisões (CD)?',
+  o: ['O próprio sinal abafa os que chegam', 'Com um só AP, as colisões são impossíveis', 'O CRC das tramas já corrige as colisões', 'O RTS/CTS deteta as colisões em vez dele'], a: 0,
+  e: 'Os sinais que chegam são muito fracos ao pé do próprio sinal, e no terminal escondido a colisão nem chega ao emissor. Por isso tenta-se **evitar** as colisões (CA).' },
+{ id: 'wf-16', t: 'wifi', l: 1, les: 'w-csmaca',
+  q: 'No 802.11, porque é que o recetor confirma cada trama com um ACK?',
+  o: ['O emissor não sabe se houve colisão no recetor', 'O TCP só funciona com ACKs da camada de ligação', 'O AP precisa do ACK para atualizar a tabela ARP', 'O ACK serve para reservar o canal à seguinte'], a: 0,
+  e: 'Sem CD, e com terminais escondidos, o emissor não ouve as colisões. O ACK é a única forma de saber que a trama chegou; sem ele, retransmite.' },
+{ id: 'wf-17', t: 'wifi', l: 1, les: 'w-csmaca',
+  q: 'No CSMA/CA, porque é que SIFS é mais curto do que DIFS?',
+  o: ['O ACK passa à frente de quem espera para transmitir', 'O recetor ganha tempo para verificar o CRC da trama', 'O emissor reserva o canal para a trama seguinte', 'Os terminais escondidos ouvem primeiro a trama'], a: 0,
+  e: 'Quem quer transmitir tem de ver o canal livre durante DIFS. O recetor só espera SIFS, mais curto, por isso o **ACK sai primeiro** e não colide com eles.' },
+{ id: 'wf-18', t: 'wifi', l: 1, les: 'w-rts',
+  q: 'No 802.11 com RTS/CTS, quem envia o CTS, e para quem?',
+  o: ['A estação base, em broadcast', 'O emissor, em unicast para o AP', 'O AP, só para quem enviou o RTS', 'Cada terminal que ouviu o RTS'], a: 0,
+  e: 'O **AP** responde ao RTS com um CTS em **broadcast**: todos os terminais da sua área o ouvem e sabem que o canal está reservado.' },
+{ id: 'wf-19', t: 'wifi', l: 1, les: 'w-rts',
+  q: 'Porque é que o RTS/CTS resolve o problema do terminal escondido?',
+  o: ['Todos ouvem o AP, por isso todos ouvem o CTS', 'O RTS é forte o bastante para chegar a todos', 'O AP repete a trama de dados para todos', 'Os terminais escondidos mudam de canal'], a: 0,
+  e: 'A e C não se ouvem, mas ambos ouvem o AP. O CTS do AP chega a **todos**, incluindo os escondidos do emissor, e esses adiam.',
+  w: { 1: 'O RTS vem do emissor: os terminais escondidos dele não o ouvem.' } },
+
+/* --- nível 2: mecanismos --- */
+{ id: 'wf-30', t: 'wifi', l: 2, les: 'w-csmaca',
+  q: 'Um terminal 802.11 quer transmitir e encontra o canal ocupado. O que faz?',
+  o: ['Espera um tempo de recuo aleatório', 'Transmite logo que o canal fica livre', 'Desiste e avisa a camada de rede de cima', 'Transmite já e pára se houver colisão'], a: 0,
+  e: 'Escolhe um tempo de **recuo aleatório**; o temporizador só desconta enquanto o canal está livre, e quando chega a zero, transmite.',
+  w: { 1: 'Isso é a Ethernet. No Wi-Fi, todos os que esperavam começariam juntos e colidiriam, sem o poderem detetar.', 3: 'O 802.11 não deteta colisões.' } },
+{ id: 'wf-31', t: 'wifi', l: 2, les: 'w-csmaca',
+  q: 'Um terminal 802.11 enviou uma trama e não recebeu o ACK. O que faz?',
+  o: ['Aumenta o intervalo do recuo aleatório e tenta de novo', 'Retransmite logo, sem esperar nenhum tempo', 'Envia um sinal de jam para avisar os outros', 'Desiste: a recuperação fica a cargo do TCP'], a: 0,
+  e: 'Sem ACK, presume que a trama se perdeu: **aumenta o recuo aleatório** e volta a tentar (passo 2 do CSMA/CA).',
+  w: { 2: 'O jam é da Ethernet (CSMA/CD).' } },
+{ id: 'wf-32', t: 'wifi', l: 2, les: 'w-csmaca',
+  q: 'Um terminal 802.11 sente o canal livre durante DIFS. O que faz a seguir?',
+  o: ['Transmite a trama toda, sem escutar colisões', 'Transmite e aborta se detetar uma colisão', 'Espera sempre um recuo aleatório antes', 'Envia a trama só depois de um ACK do AP'], a: 0,
+  e: 'Canal livre durante DIFS → transmite a **trama inteira**. Sem CD, não pára a meio, mesmo que haja colisão.',
+  w: { 1: 'Isso é o CSMA/CD da Ethernet.' } },
+{ id: 'wf-33', t: 'wifi', l: 2, les: 'w-csmaca', d: CA_DIAGRAM,
+  q: 'O diagrama mostra uma trama 802.11 e o seu ACK. O que é o intervalo entre o fim da chegada dos dados ao recetor e o envio do ACK?',
+  o: ['SIFS: o recetor espera um pouco e confirma', 'DIFS: o canal tem de estar livre antes', 'Um recuo aleatório escolhido pelo recetor', 'O tempo de propagação da trama de dados'], a: 0,
+  e: 'O recetor espera **SIFS** e envia o ACK. DIFS é o que o **emissor** espera, antes dos dados.' },
+{ id: 'wf-34', t: 'wifi', l: 2, les: 'w-csmaca',
+  q: 'O canal acaba de ficar livre e há um nó à espera para transmitir. Como reage um nó com CSMA/CD (Ethernet) e um com CSMA/CA (802.11)?',
+  o: ['CD transmite logo; CA espera um recuo aleatório', 'CD espera um recuo aleatório; CA transmite logo', 'Os dois transmitem assim que fica livre', 'Os dois esperam um recuo aleatório'], a: 0,
+  e: 'Na Ethernet, se houver colisão, deteta-se e aborta-se depressa. No Wi-Fi não: uma colisão gasta a trama toda, por isso cada nó espera um tempo **aleatório** para não começarem todos juntos.' },
+{ id: 'wf-35', t: 'wifi', l: 2, les: 'w-80211',
+  q: 'Por que ordem acontece a associação de um terminal a um AP 802.11?',
+  o: ['Beacon, escolher o AP, autenticação, DHCP', 'DHCP, beacon, autenticação, escolher o AP', 'Escolher o AP, DHCP, beacon, autenticação', 'Autenticação, DHCP, beacon, escolher o AP'], a: 0,
+  e: 'Primeiro escuta os **beacons** (SSID e MAC de cada AP), **escolhe** um, pode haver **autenticação**, e por fim **DHCP** para ter um IP.' },
+{ id: 'wf-36', t: 'wifi', l: 2, les: 'w-rts', d: RTS_DIAGRAM,
+  q: 'No diagrama, A e B não se ouvem, mas ambos ouvem o AP. B recebeu o CTS(A). O que faz B a seguir?',
+  o: ['Adia: não transmite enquanto A envia os dados', 'Envia o seu RTS, porque o canal já foi reservado', 'Responde ao AP com um ACK do CTS recebido', 'Envia os seus dados, porque o CTS é para todos'], a: 0,
+  e: 'O CTS(A) diz a todos que o canal está reservado para **A**. B **adia** até ao fim da trama de A (e do ACK).' },
+{ id: 'wf-37', t: 'wifi', l: 2, les: 'w-rts', d: RTS_DIAGRAM,
+  q: 'No diagrama, A e B não se ouvem e os seus primeiros RTS colidem no AP. Porque é que isto não é grave?',
+  o: ['Os RTS são curtos: perde-se pouco, e tenta-se de novo', 'O AP escolhe um dos RTS e responde-lhe na mesma', 'A e B detetam a colisão e abortam com um jam', 'O AP guarda os dois RTS e responde a ambos'], a: 0,
+  e: 'É a ideia da reserva: as colisões passam a dar-se entre **RTS curtos**, em vez de entre tramas de dados longas.' },
+{ id: 'wf-38', t: 'wifi', l: 2, les: 'w-rts',
+  q: 'Porque é que o RTS/CTS só compensa para tramas de dados longas?',
+  o: ['RTS e CTS custam tempo: com tramas curtas, não vale a pena', 'Com tramas curtas, o AP não consegue enviar o CTS', 'As tramas curtas não são afetadas pelo terminal escondido', 'O CTS só pode reservar o canal para tramas longas'], a: 0,
+  e: 'O RTS e o CTS são overhead e atraso. Se a trama é curta, perder-se numa colisão custa quase o mesmo que reservar o canal, e mais vale arriscar.' },
+{ id: 'wf-39', t: 'wifi', l: 2, les: 'w-rts',
+  q: 'Numa sala, A e C estão em lados opostos do AP e não se ouvem. Ambos enviam muitas tramas longas para o AP, e colidem com frequência. O que mais ajuda?',
+  o: ['Ativar o RTS/CTS: ambos ouvem o CTS do AP', 'Usar CSMA/CD: A passa a detetar a colisão', 'Aumentar o DIFS: A espera mais tempo antes', 'Passar A e C para o modo ad hoc'], a: 0,
+  e: 'É o terminal escondido com tramas longas, o caso para que o **RTS/CTS** existe: o CTS do AP chega a A e a C.',
+  w: { 1: 'A colisão dá-se no AP: A e C nunca a ouviriam, por isso a deteção não funciona.', 2: 'Esperar mais não ajuda: A continua sem ouvir C.' } },
+]);
+
 /* --- courses/rc/questions/exam.js --- */
 /* ===== EXAMES RECENTES (2023/24, 2024/25, 2025/26) =====
    reserved: 'exam' → só aparecem no Exame simulado (e na revisão dos erros de exame).
    Parte I tal como saiu (4 opções); Partes II e III convertidas em escolha múltipla.
-   Ficam para a fase seguinte as de ligação de dados e Wi-Fi (STP, CSMA/CA, CSMA/CD, ARP em detalhe). */
+   Ainda faltam as de ligação de dados e Wi-Fi (STP, CSMA/CA, CSMA/CD, ARP em detalhe): os tópicos lan e wifi têm
+   perguntas próprias, mas as dos exames precisam dos enunciados, para virem com o seu "src". */
 const SMTP_2526 = `220 tecnico.ulisboa.pt
 EHLO rc.pt
 250 Hello rc.pt
@@ -23765,7 +24396,94 @@ STUDY.ids("rc", ["net-01",
 "rcx-46",
 "rcx-47",
 "rcx-48",
-"rcx-49"]);
+"rcx-49",
+"ln-01",
+"ln-02",
+"ln-03",
+"ln-04",
+"ln-05",
+"ln-06",
+"ln-07",
+"ln-08",
+"ln-09",
+"ln-10",
+"ln-11",
+"ln-12",
+"ln-13",
+"ln-14",
+"ln-15",
+"ln-16",
+"ln-17",
+"ln-18",
+"ln-19",
+"ln-20",
+"ln-21",
+"ln-22",
+"ln-23",
+"ln-24",
+"ln-25",
+"ln-30",
+"ln-31",
+"ln-32",
+"ln-33",
+"ln-34",
+"ln-35",
+"ln-36",
+"ln-37",
+"ln-38",
+"ln-39",
+"ln-40",
+"ln-41",
+"ln-42",
+"ln-43",
+"ln-44",
+"ln-45",
+"ln-46",
+"ln-47",
+"ln-48",
+"ln-49",
+"ln-60",
+"ln-61",
+"ln-62",
+"ln-63",
+"ln-64",
+"ln-65",
+"ln-66",
+"ln-67",
+"ln-68",
+"ln-70",
+"ln-71",
+"ln-72",
+"ln-73",
+"wf-01",
+"wf-02",
+"wf-03",
+"wf-04",
+"wf-05",
+"wf-06",
+"wf-07",
+"wf-08",
+"wf-09",
+"wf-10",
+"wf-11",
+"wf-12",
+"wf-13",
+"wf-14",
+"wf-15",
+"wf-16",
+"wf-17",
+"wf-18",
+"wf-19",
+"wf-30",
+"wf-31",
+"wf-32",
+"wf-33",
+"wf-34",
+"wf-35",
+"wf-36",
+"wf-37",
+"wf-38",
+"wf-39"]);
 STUDY.ids("ml", ["data-01",
 "data-02",
 "data-03",

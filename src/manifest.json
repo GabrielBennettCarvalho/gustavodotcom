@@ -85,6 +85,8 @@
         "lessons/net-app.js",
         "lessons/transport.js",
         "lessons/network.js",
+        "lessons/link.js",
+        "lessons/wireless.js",
         "questions/net.js",
         "questions/sock.js",
         "questions/http.js",
@@ -93,6 +95,8 @@
         "questions/cong.js",
         "questions/ip.js",
         "questions/route.js",
+        "questions/lan.js",
+        "questions/wifi.js",
         "questions/exam.js",
         "lab.js"
       ]

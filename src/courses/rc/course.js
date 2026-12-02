@@ -5,7 +5,7 @@ STUDY.course({
   name: 'Redes de Computadores',
   semester: 1,
   tagline: 'Do socket ao encaminhador.',
-  // Topics follow the classes, top-down (Kurose & Ross). Link layer and Wi-Fi come next.
+  // Topics follow the classes, top-down (Kurose & Ross), from the application down to the link layer and Wi-Fi.
   topics: {
     net:   { label: 'Internet, comutação e atrasos', short: 'Internet e atrasos', c: 'var(--t-net)' },
     sock:  { label: 'Aplicações, sockets e P2P', short: 'Sockets e P2P', c: 'var(--t-sock)' },
@@ -15,6 +15,8 @@ STUDY.course({
     cong:  { label: 'Controlo de fluxo e de congestão', short: 'Congestão', c: 'var(--t-cong)' },
     ip:    { label: 'IP: endereços, sub-redes, NAT, DHCP, IPv6', short: 'IP e sub-redes', c: 'var(--t-ip)' },
     route: { label: 'Encaminhamento: LS, DV, OSPF/RIP/BGP, SDN', short: 'Encaminhamento', c: 'var(--t-route)' },
+    lan:   { label: 'Ligação de dados: acesso ao meio, ARP, Ethernet, comutadores', short: 'Ligação e LANs', c: 'var(--t-lan)' },
+    wifi:  { label: 'Redes sem fios e Wi-Fi (802.11)', short: 'Wi-Fi', c: 'var(--t-wifi)' },
     exam:  { label: 'Exames recentes (2023/24 a 2025/26)', short: 'Exame', c: 'var(--t-rcx)' },
   },
   // Past exams the questions come from (newest first), as written at the start of "src".
@@ -84,7 +86,41 @@ STUDY.course({
     { id: 'rc-hier', t: 'route', les: ['r-hier', 'r-sdn', 'r-mcast'], label: 'RIP, OSPF, BGP e SDN',
       seen: ['Exame 2022/23', 'Exame 2021/22', 'Exame 2021/22, 2.ª época'],
       sheet: '<p>Dentro de um AS: RIP (vetor-distância, saltos, máximo 15) e OSPF (estado da ligação, áreas). Entre AS: BGP (vetor de caminho e políticas), eBGP entre AS e iBGP dentro.</p><p>Hot potato: sair pelo router de fronteira mais próximo.</p><p>SDN: um controlador central calcula as regras; os switches só fazem match-action (OpenFlow).</p>' },
+    // Link layer and Wi-Fi (T05, T06). ARP and "which MAC past a switch" came up in the exams listed (those questions
+    // live in ip/exam); for the others the app has no past-exam question yet, so they are core as this year's matter.
+    { id: 'rc-mac', t: 'lan', core: true, les: ['l-serv', 'l-mac', 'l-aloha', 'l-backoff'], label: 'Acesso ao meio: TDMA, ALOHA, CSMA/CD e recuo',
+      sheet: '<p>Particionamento (TDMA, FDMA): sem colisões, mas cada nó só tem R/N e os slots de quem está calado perdem-se. Aleatório: R inteiro, colisões com muito tráfego. À vez (polling, token): overhead, latência, ponto único de falha.</p><p>CSMA: escuta antes. CSMA/CD: escuta enquanto transmite, aborta e envia jam.</p><p>Recuo exponencial: depois da m-ésima colisão, K ao acaso em {0, …, 2^m − 1}; espera K × 512 tempos de bit (tempo de bit = 1/R).</p>' },
+    { id: 'rc-lan', t: 'lan', les: ['l-arp', 'l-eth', 'l-switch', 'l-stp', 'l-vlan', 'l-dc'], label: 'ARP, Ethernet, comutadores, STP e VLANs',
+      seen: ['Exame 2025/26', 'Exame 2023/24', 'Exame 2021/22', 'Exame 2021/22, 2.ª época', 'Exame 2020/21', 'Exame 2020/21, 2.ª época'],
+      sheet: '<p>ARP: pedido em broadcast (FF-FF-FF-FF-FF-FF), resposta em unicast; tabela com TTL. Outra sub-rede: ARP pelo gateway; o MAC muda em cada salto, o IP não.</p><p>Comutador: aprende o MAC de origem; destino conhecido → só essa porta (descarta se é a de chegada); desconhecido → inunda todas menos a de chegada.</p><p>STP: raiz = menor ID; porta raiz = menor custo até à raiz; uma porta designada por ligação; o resto bloqueia.</p><p>VLAN: um domínio de broadcast por VLAN; entre VLANs, só por encaminhamento.</p>' },
+    { id: 'rc-wless', t: 'wifi', core: true, les: ['w-intro', 'w-link', 'w-80211'], label: 'Redes sem fios: modos, terminal escondido e 802.11',
+      sheet: '<p>Infraestrutura (estação base, handoff) vs ad hoc (sem estação base). Atenuação (distância), interferência (outros emissores), multi-percurso (reflexões).</p><p>Terminal escondido: A e C não se ouvem (obstáculo ou distância) e colidem em B.</p><p>Associação: beacon (SSID e MAC) → escolher o AP → autenticação → DHCP.</p>' },
+    { id: 'rc-csmaca', t: 'wifi', core: true, les: ['w-csmaca', 'w-rts'], label: 'CSMA/CA e RTS/CTS',
+      sheet: '<p>Sem CD. Livre durante DIFS → envia a trama toda. Ocupado → recuo aleatório (só desconta com o canal livre). Recetor: ACK após SIFS (SIFS &lt; DIFS). Sem ACK → recuo maior.</p><p>RTS/CTS: RTS curto ao AP; CTS em broadcast, ouvido por todos (também os escondidos); os outros adiam. Só compensa com tramas longas.</p>' },
   ],
+  // Abbreviations explained on tap (link layer and Wi-Fi).
+  glossary: {
+    MAC: 'Medium Access Control. O endereço MAC (48 bits) identifica uma placa de rede dentro da LAN. Um protocolo MAC decide quem transmite num meio partilhado.',
+    ARP: 'Address Resolution Protocol: descobre o endereço MAC que corresponde a um IP da mesma LAN.',
+    CSMA: 'Carrier Sense Multiple Access: acesso múltiplo em que se escuta o canal antes de transmitir.',
+    'CSMA/CD': 'CSMA com Collision Detection: escuta também enquanto transmite e aborta se houver colisão. É o da Ethernet.',
+    'CSMA/CA': 'CSMA com Collision Avoidance: sem deteção de colisões; recuo aleatório e ACK de cada trama. É o do Wi-Fi.',
+    TDMA: 'Time Division Multiple Access: cada nó tem o seu slot de tempo em cada ronda.',
+    FDMA: 'Frequency Division Multiple Access: cada nó tem a sua banda de frequências.',
+    NIC: 'Network Interface Card: a placa de rede, onde vive a camada de ligação.',
+    CRC: 'Cyclic Redundancy Check: o código no fim da trama que deteta erros de bits.',
+    LAN: 'Local Area Network: uma rede local, como a de um edifício.',
+    VLAN: 'Virtual LAN: uma LAN definida por configuração nos comutadores, com o seu próprio domínio de broadcast.',
+    VPN: 'Virtual Private Network: uma rede privada montada sobre uma rede partilhada, com endereços e tabelas próprios.',
+    STP: 'Spanning Tree Protocol: bloqueia portas dos comutadores até sobrar uma árvore sem ciclos.',
+    TOR: 'Top of Rack: o comutador no topo de cada bastidor de servidores de um centro de dados.',
+    AP: 'Access Point (ponto de acesso): a estação base de uma rede Wi-Fi.',
+    SSID: 'Service Set Identifier: o nome de uma rede Wi-Fi, anunciado pelo AP nas tramas beacon.',
+    DIFS: 'Distributed Inter-Frame Space: quanto tempo o canal tem de estar livre antes de um nó 802.11 transmitir.',
+    SIFS: 'Short Inter-Frame Space: o intervalo, mais curto do que DIFS, antes de o recetor enviar o ACK.',
+    RTS: 'Request To Send: a trama curta com que um emissor 802.11 pede para reservar o canal.',
+    CTS: 'Clear To Send: a resposta do AP ao RTS, em broadcast; quem a ouve adia.',
+  },
 
   // The level map is a traceroute: each level is one more hop towards the exam server.
   levels: [

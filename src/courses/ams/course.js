@@ -17,20 +17,22 @@ STUDY.course({
     cls:  { label: 'Modelo de domínio (classes)', short: 'Classes', c: 'var(--t-cls)' },
     stm:  { label: 'Máquinas de estados', short: 'Estados', c: 'var(--t-stm)' },
     seq:  { label: 'Diagramas de sequência', short: 'Sequência', c: 'var(--t-seq)' },
-    exam2: { label: 'Estilo do 2.º teste (MAP 2)', short: 'Teste 2', c: 'var(--t-exam2)' },
+    exam2: { label: 'Estilo do 2.º teste (falhas A–F em UML)', short: 'Teste 2', c: 'var(--t-exam2)' },
   },
   // Parts of the course: each test has its own topics, past tests, date (set in the app) and grading (exam).
-  // The 2nd test's model test (teste modelo) goes in its past list when it arrives, newest first.
+  // Past lists are newest first. Each part's model test (teste modelo) is the closest to the real test.
   parts: [
     { id: 't1', label: '1.º teste', topics: ['sys', 'req', 'arch', 'bpm', 'bpmn', 'exam'], past: ['Teste modelo AMS 2026', 'Exame 1 2022/23'],
       exam: { n: 20, min: 30, penalty: 1 / 4, desc: 'Como o Q1 do 1.º teste: escolha múltipla com 4 opções, resposta errada desconta 0,25 e em branco não desconta. 20 perguntas em 30 minutos. Usa primeiro o caso Piscina, que não aparece nos outros modos.' } },
-    { id: 't2', label: '2.º teste', topics: ['uml', 'uc', 'cls', 'stm', 'seq', 'exam2'], past: ['MAP 2 2022/23', 'Exame 1 2022/23'],
-      exam: { n: 16, min: 25, penalty: null, desc: 'Como o Grupo I do MAP 2: completar frases com o termo UML certo. Certa vale 1, errada ou em branco vale 0 (não desconta). 16 perguntas em 25 minutos. Os diagramas do Grupo II treinam-se na Oficina de diagramas.' } },
+    { id: 't2', label: '2.º teste', topics: ['uml', 'uc', 'cls', 'stm', 'seq', 'exam2'], past: ['Teste modelo 2 AMS 2026', 'MAP 2 2022/23', 'Exame 1 2022/23'],
+      exam: { n: 16, min: 25, penalty: null, desc: 'Como a Parte 1 do teste modelo: 16 frases a completar com a opção certa. Errada ou em branco vale 0 (não desconta). 16 perguntas em 25 minutos. As falhas A–F das Partes 2–5 treinam-se no tema Teste 2, e os diagramas na Oficina.' } },
   ],
   // Past tests the questions come from (newest first), as written at the start of "src".
-  past: ['Teste modelo AMS 2026', 'MAP 2 2022/23', 'Exame 1 2022/23'],
+  past: ['Teste modelo 2 AMS 2026', 'Teste modelo AMS 2026', 'MAP 2 2022/23', 'Exame 1 2022/23'],
   // Exam problem types. 1.º teste: the theory is base matter (core) and the A–F faults came up in the model test.
-  // 2.º teste: one type per diagram the MAP 2 and the exam ask to produce, plus the UML terms of Grupo I. A type with
+  // 2.º teste: one type per diagram (its terms in Parte 1 and what the MAP 2 and the exam ask to draw), the A–F faults
+  // of the model test's Partes 2–5 and the UML terms. The model tests' solutions (exam-oficial, exam2-oficial2) are in no
+  // type on purpose, so the plan brings them after the training, not before. A type with
   // diagram exercises (builds.js) is ready only after they are done on paper.
   skills: [
     { id: 's-sys', t: 'sys', label: 'Sistemas, modelos e viewpoints', core: true, les: ['sys-system', 'sys-thinking', 'sys-uod', 'sys-boundary', 'sys-cynefin', 'sys-models', 'sys-42010', 'sys-views', 'sys-lifecycle', 'sys-cases'],
@@ -42,18 +44,20 @@ STUDY.course({
     { id: 's-bpm', t: 'bpm', label: 'Processos de negócio (BPM)', core: true, les: ['bpm-process', 'bpm-types', 'bpm-arch'] },
     { id: 's-bpmn', t: 'bpmn', label: 'BPMN: tokens, eventos e gateways', core: true, seen: ['Teste modelo AMS 2026'], les: ['bpmn-core', 'bpmn-events', 'bpmn-boundary', 'bpmn-gw', 'bpmn-act', 'bpmn-collab', 'bpmn-errors', 'bpmn-notation'],
       sheet: '<p>XOR: um caminho. AND: todos (o join espera por todos). Event-based: o primeiro evento ganha. Message flow só entre pools.</p>' },
-    { id: 's-fail', t: 'exam', label: 'Falhas A–F nos diagramas do teste', seen: ['Teste modelo AMS 2026'], les: ['exam-format', 'exam-uod', 'exam-oficial', 'case-adc', 'exam-viewpoints'],
+    { id: 's-fail', t: 'exam', label: 'Falhas A–F nos diagramas do teste', seen: ['Teste modelo AMS 2026'], les: ['exam-format', 'exam-uod', 'case-adc', 'exam-viewpoints'],
       sheet: '<p>Âmbito → tipo → falta. A/B excesso (relação/conceito), C/D tipo errado, E/F omissão.</p>' },
     { id: 's-uml', t: 'uml', label: 'Termos UML (Grupo I)', seen: ['MAP 2 2022/23', 'Exame 1 2022/23'], les: ['uml-domain', 'uml-lang', 'uml-obj', 'uml-ocl', 'uml-comp', 'uml-beh', 'uml-notation'],
       sheet: '<p><b>Estrutura</b>: class, object, component, composite structure, deployment, package. <b>Comportamento</b>: use case, activity, state machine, interação (sequence, communication, overview, timing). Objeto = instância de classe; link = de associação; cenário = de caso de uso. SysML: block (bdd), ibd com parts e ports.</p>' },
-    { id: 's-uc', t: 'uc', label: 'Diagrama de casos de utilização', seen: ['MAP 2 2022/23', 'Exame 1 2022/23'], les: ['uc-basics', 'uc-rel', 'uc-scen', 'uc-guide', 'uc-anti', 'uc-method'],
+    { id: 's-uc', t: 'uc', label: 'Diagrama de casos de utilização', seen: ['Teste modelo 2 AMS 2026', 'MAP 2 2022/23', 'Exame 1 2022/23'], les: ['uc-basics', 'uc-rel', 'uc-scen', 'uc-guide', 'uc-anti', 'uc-method'],
       sheet: '<p>Atores fora (papéis, sistemas externos), casos dentro, associação ator–caso. <b>include</b> (base → incluído): sempre. <b>extend</b> (extensão → base): opcional ou condicional. Generalização entre atores ou entre casos. Nome: verbo + nome, do ponto de vista do ator.</p>' },
-    { id: 's-cls', t: 'cls', label: 'Modelo de domínio (diagrama de classes)', seen: ['MAP 2 2022/23', 'Exame 1 2022/23'], les: ['cls-class', 'cls-assoc', 'cls-aclass', 'cls-gen', 'cls-aggr', 'cls-method', 'cls-errors'],
+    { id: 's-cls', t: 'cls', label: 'Modelo de domínio (diagrama de classes)', seen: ['Teste modelo 2 AMS 2026', 'MAP 2 2022/23', 'Exame 1 2022/23'], les: ['cls-class', 'cls-assoc', 'cls-aclass', 'cls-gen', 'cls-aggr', 'cls-method', 'cls-errors'],
       sheet: '<p>Nomes → classes; valores → atributos; estados → «enumeration». Multiplicidade escreve-se do lado da classe que se conta. Muitos-para-muitos com dados → classe-associação. Composição: a parte só existe no todo.</p>' },
-    { id: 's-stm', t: 'stm', label: 'Máquina de estados de uma classe', seen: ['MAP 2 2022/23', 'Exame 1 2022/23'], les: ['stm-basics', 'stm-label', 'stm-pseudo', 'stm-comp', 'stm-method'],
+    { id: 's-stm', t: 'stm', label: 'Máquina de estados de uma classe', seen: ['Teste modelo 2 AMS 2026', 'MAP 2 2022/23', 'Exame 1 2022/23'], les: ['stm-basics', 'stm-label', 'stm-pseudo', 'stm-comp', 'stm-method'],
       sheet: '<p>Estado: onde uma condição se mantém. Transição: <i>evento [guarda] / ação</i>. Sem evento: triggerless. Tempo: <i>after(48h)</i>, <i>when(data = fim)</i>. Inicial ●, final ◉, choice ◇, junction ●.</p>' },
-    { id: 's-seq', t: 'seq', label: 'Diagrama de sequência de um caso de uso', seen: ['Exame 1 2022/23'], les: ['seq-basics', 'seq-frag', 'seq-method'],
+    { id: 's-seq', t: 'seq', label: 'Diagrama de sequência de um caso de uso', seen: ['Teste modelo 2 AMS 2026', 'Exame 1 2022/23'], les: ['seq-basics', 'seq-frag', 'seq-method'],
       sheet: '<p>Lifelines: atores e o sistema. Mensagens pela ordem dos passos do UoD; síncrona ▶ cheia, resposta tracejada. <b>alt</b> [condição]/[else], <b>opt</b>, <b>loop</b> [para cada …].</p>' },
+    { id: 's-fail2', t: 'exam2', label: 'Falhas A–F nos diagramas UML', seen: ['Teste modelo 2 AMS 2026'], les: ['exam2-format', 'exam2-lfd', 'exam2-faults'],
+      sheet: '<p>Lê o viewpoint (o intervalo e “com sucesso”) e o que está fora do âmbito. Casos de uso: ator certo em cada caso. Domínio: âmbito, multiplicidades (o que repete?), tipos (Data, não boolean), classes isoladas. Sequência: alt vs par, destino de cada mensagem. Estados: de que estado sai cada prazo, subestados de outro objeto, regressos, desfechos em falta. Omissões: IDs 90–99.</p>' },
     { id: 's-trace', t: 'exam2', label: 'Verificar requisitos contra os diagramas', seen: ['MAP 2 2022/23'], les: ['exam2-trace', 'exam2-tk'],
       sheet: '<p>Para cada requisito: que diagrama e que elementos o modelam? OK, falta algo, ou errado (tipo, multiplicidade, ator, sentido)? Responde com os IDs (UC7, A9, C5…).</p>' },
   ],
@@ -94,6 +98,7 @@ STUDY.course({
     SO: 'Sistema Operativo. Em ArchiMate é System Software.',
     API: 'Application Programming Interface: a forma de um programa usar os serviços de outro. Em ArchiMate, uma Application Interface.',
     RH: 'Recursos Humanos.',
+    LFD: 'Laboratório de Fabrico Digital: o caso do teste modelo do 2.º teste, um laboratório que imprime em 3D pedidos de estudantes e docentes.',
     ADC: 'Associação Desportiva do Campus: a entidade do caso de treino da Piscina do Campus.',
   },
 

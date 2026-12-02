@@ -5,7 +5,7 @@
    - every piece is a <g data-el="id">, so tapping it shows the sentence it comes from;
    - sub-pieces: 'Class:a' (its attributes or literals), 'edge:m' (multiplicities and roles of an association).
    Use case:  { sys: { x, y, w, h, lb }, nodes: [{ id, k: 'actor' | 'uc' | 'note', x, y, lb, w, h }],
-                edges: [{ id, a, b, k: 'assoc' | 'include' | 'extend' | 'gen', lb }] }   (x, y: centre)
+                edges: [{ id, a, b, k: 'assoc' | 'include' | 'extend' | 'gen', lb, tag, lx, ly }] }   (x, y: centre; tag: an id such as R03 at the middle)
    Class:     { nodes: [{ id, x, y, w, lb, st: 'enumeration' | 'dataType' | 'abstract', attrs: [], lits: [] }],   (x, y: top left)
                 edges: [{ id, a, b, k: 'assoc' | 'gen' | 'aggr' | 'comp' | 'dep' | 'aclass', ma, mb, ra, rb, lb, via, as, bs, of }] }
                 aggr/comp: the diamond is at a (the whole); gen: the triangle at b (the parent); aclass: dashed from edge "of" to b
@@ -59,6 +59,7 @@ const UML = (() => {
       const mk = k === 'gen' ? `marker-end="url(#${id}t)"` : k === 'assoc' ? '' : `marker-end="url(#${id}o)"`;
       let body = `<path d="${pathD([p, q])}" class="s${k === 'include' || k === 'extend' ? ' dash' : ''}" stroke-width="1.3" ${mk}/>`;
       if (k === 'include' || k === 'extend') { const m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; body += T(m[0], m[1] - 8, `«${k}»${e.lb ? ' ' + e.lb : ''}`, { z: 10, w: 600, lbl: true }); }
+      else if (e.tag) body += T((p[0] + q[0]) / 2 + (e.lx || 0), (p[1] + q[1]) / 2 - 7 + (e.ly || 0), e.tag, { z: 9.5, w: 600, lbl: true });
       out += G(e.id, V.hiAny(e.id), body);
     }
     for (const n of d.nodes || []) {

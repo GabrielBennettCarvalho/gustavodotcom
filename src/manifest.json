@@ -44,6 +44,7 @@
         "questions/stm.js",
         "questions/seq.js",
         "questions/exam2.js",
+        "questions/model2.js",
         "questions/uml-notation.js",
         "builds.js"
       ]

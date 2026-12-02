@@ -3641,7 +3641,7 @@ const DG = (() => {
    - every piece is a <g data-el="id">, so tapping it shows the sentence it comes from;
    - sub-pieces: 'Class:a' (its attributes or literals), 'edge:m' (multiplicities and roles of an association).
    Use case:  { sys: { x, y, w, h, lb }, nodes: [{ id, k: 'actor' | 'uc' | 'note', x, y, lb, w, h }],
-                edges: [{ id, a, b, k: 'assoc' | 'include' | 'extend' | 'gen', lb }] }   (x, y: centre)
+                edges: [{ id, a, b, k: 'assoc' | 'include' | 'extend' | 'gen', lb, tag, lx, ly }] }   (x, y: centre; tag: an id such as R03 at the middle)
    Class:     { nodes: [{ id, x, y, w, lb, st: 'enumeration' | 'dataType' | 'abstract', attrs: [], lits: [] }],   (x, y: top left)
                 edges: [{ id, a, b, k: 'assoc' | 'gen' | 'aggr' | 'comp' | 'dep' | 'aclass', ma, mb, ra, rb, lb, via, as, bs, of }] }
                 aggr/comp: the diamond is at a (the whole); gen: the triangle at b (the parent); aclass: dashed from edge "of" to b
@@ -3695,6 +3695,7 @@ const UML = (() => {
       const mk = k === 'gen' ? `marker-end="url(#${id}t)"` : k === 'assoc' ? '' : `marker-end="url(#${id}o)"`;
       let body = `<path d="${pathD([p, q])}" class="s${k === 'include' || k === 'extend' ? ' dash' : ''}" stroke-width="1.3" ${mk}/>`;
       if (k === 'include' || k === 'extend') { const m = [(p[0] + q[0]) / 2, (p[1] + q[1]) / 2]; body += T(m[0], m[1] - 8, `«${k}»${e.lb ? ' ' + e.lb : ''}`, { z: 10, w: 600, lbl: true }); }
+      else if (e.tag) body += T((p[0] + q[0]) / 2 + (e.lx || 0), (p[1] + q[1]) / 2 - 7 + (e.ly || 0), e.tag, { z: 9.5, w: 600, lbl: true });
       out += G(e.id, V.hiAny(e.id), body);
     }
     for (const n of d.nodes || []) {
@@ -3868,20 +3869,22 @@ STUDY.course({
     cls:  { label: 'Modelo de domínio (classes)', short: 'Classes', c: 'var(--t-cls)' },
     stm:  { label: 'Máquinas de estados', short: 'Estados', c: 'var(--t-stm)' },
     seq:  { label: 'Diagramas de sequência', short: 'Sequência', c: 'var(--t-seq)' },
-    exam2: { label: 'Estilo do 2.º teste (MAP 2)', short: 'Teste 2', c: 'var(--t-exam2)' },
+    exam2: { label: 'Estilo do 2.º teste (falhas A–F em UML)', short: 'Teste 2', c: 'var(--t-exam2)' },
   },
   // Parts of the course: each test has its own topics, past tests, date (set in the app) and grading (exam).
-  // The 2nd test's model test (teste modelo) goes in its past list when it arrives, newest first.
+  // Past lists are newest first. Each part's model test (teste modelo) is the closest to the real test.
   parts: [
     { id: 't1', label: '1.º teste', topics: ['sys', 'req', 'arch', 'bpm', 'bpmn', 'exam'], past: ['Teste modelo AMS 2026', 'Exame 1 2022/23'],
       exam: { n: 20, min: 30, penalty: 1 / 4, desc: 'Como o Q1 do 1.º teste: escolha múltipla com 4 opções, resposta errada desconta 0,25 e em branco não desconta. 20 perguntas em 30 minutos. Usa primeiro o caso Piscina, que não aparece nos outros modos.' } },
-    { id: 't2', label: '2.º teste', topics: ['uml', 'uc', 'cls', 'stm', 'seq', 'exam2'], past: ['MAP 2 2022/23', 'Exame 1 2022/23'],
-      exam: { n: 16, min: 25, penalty: null, desc: 'Como o Grupo I do MAP 2: completar frases com o termo UML certo. Certa vale 1, errada ou em branco vale 0 (não desconta). 16 perguntas em 25 minutos. Os diagramas do Grupo II treinam-se na Oficina de diagramas.' } },
+    { id: 't2', label: '2.º teste', topics: ['uml', 'uc', 'cls', 'stm', 'seq', 'exam2'], past: ['Teste modelo 2 AMS 2026', 'MAP 2 2022/23', 'Exame 1 2022/23'],
+      exam: { n: 16, min: 25, penalty: null, desc: 'Como a Parte 1 do teste modelo: 16 frases a completar com a opção certa. Errada ou em branco vale 0 (não desconta). 16 perguntas em 25 minutos. As falhas A–F das Partes 2–5 treinam-se no tema Teste 2, e os diagramas na Oficina.' } },
   ],
   // Past tests the questions come from (newest first), as written at the start of "src".
-  past: ['Teste modelo AMS 2026', 'MAP 2 2022/23', 'Exame 1 2022/23'],
+  past: ['Teste modelo 2 AMS 2026', 'Teste modelo AMS 2026', 'MAP 2 2022/23', 'Exame 1 2022/23'],
   // Exam problem types. 1.º teste: the theory is base matter (core) and the A–F faults came up in the model test.
-  // 2.º teste: one type per diagram the MAP 2 and the exam ask to produce, plus the UML terms of Grupo I. A type with
+  // 2.º teste: one type per diagram (its terms in Parte 1 and what the MAP 2 and the exam ask to draw), the A–F faults
+  // of the model test's Partes 2–5 and the UML terms. The model tests' solutions (exam-oficial, exam2-oficial2) are in no
+  // type on purpose, so the plan brings them after the training, not before. A type with
   // diagram exercises (builds.js) is ready only after they are done on paper.
   skills: [
     { id: 's-sys', t: 'sys', label: 'Sistemas, modelos e viewpoints', core: true, les: ['sys-system', 'sys-thinking', 'sys-uod', 'sys-boundary', 'sys-cynefin', 'sys-models', 'sys-42010', 'sys-views', 'sys-lifecycle', 'sys-cases'],
@@ -3893,18 +3896,20 @@ STUDY.course({
     { id: 's-bpm', t: 'bpm', label: 'Processos de negócio (BPM)', core: true, les: ['bpm-process', 'bpm-types', 'bpm-arch'] },
     { id: 's-bpmn', t: 'bpmn', label: 'BPMN: tokens, eventos e gateways', core: true, seen: ['Teste modelo AMS 2026'], les: ['bpmn-core', 'bpmn-events', 'bpmn-boundary', 'bpmn-gw', 'bpmn-act', 'bpmn-collab', 'bpmn-errors', 'bpmn-notation'],
       sheet: '<p>XOR: um caminho. AND: todos (o join espera por todos). Event-based: o primeiro evento ganha. Message flow só entre pools.</p>' },
-    { id: 's-fail', t: 'exam', label: 'Falhas A–F nos diagramas do teste', seen: ['Teste modelo AMS 2026'], les: ['exam-format', 'exam-uod', 'exam-oficial', 'case-adc', 'exam-viewpoints'],
+    { id: 's-fail', t: 'exam', label: 'Falhas A–F nos diagramas do teste', seen: ['Teste modelo AMS 2026'], les: ['exam-format', 'exam-uod', 'case-adc', 'exam-viewpoints'],
       sheet: '<p>Âmbito → tipo → falta. A/B excesso (relação/conceito), C/D tipo errado, E/F omissão.</p>' },
     { id: 's-uml', t: 'uml', label: 'Termos UML (Grupo I)', seen: ['MAP 2 2022/23', 'Exame 1 2022/23'], les: ['uml-domain', 'uml-lang', 'uml-obj', 'uml-ocl', 'uml-comp', 'uml-beh', 'uml-notation'],
       sheet: '<p><b>Estrutura</b>: class, object, component, composite structure, deployment, package. <b>Comportamento</b>: use case, activity, state machine, interação (sequence, communication, overview, timing). Objeto = instância de classe; link = de associação; cenário = de caso de uso. SysML: block (bdd), ibd com parts e ports.</p>' },
-    { id: 's-uc', t: 'uc', label: 'Diagrama de casos de utilização', seen: ['MAP 2 2022/23', 'Exame 1 2022/23'], les: ['uc-basics', 'uc-rel', 'uc-scen', 'uc-guide', 'uc-anti', 'uc-method'],
+    { id: 's-uc', t: 'uc', label: 'Diagrama de casos de utilização', seen: ['Teste modelo 2 AMS 2026', 'MAP 2 2022/23', 'Exame 1 2022/23'], les: ['uc-basics', 'uc-rel', 'uc-scen', 'uc-guide', 'uc-anti', 'uc-method'],
       sheet: '<p>Atores fora (papéis, sistemas externos), casos dentro, associação ator–caso. <b>include</b> (base → incluído): sempre. <b>extend</b> (extensão → base): opcional ou condicional. Generalização entre atores ou entre casos. Nome: verbo + nome, do ponto de vista do ator.</p>' },
-    { id: 's-cls', t: 'cls', label: 'Modelo de domínio (diagrama de classes)', seen: ['MAP 2 2022/23', 'Exame 1 2022/23'], les: ['cls-class', 'cls-assoc', 'cls-aclass', 'cls-gen', 'cls-aggr', 'cls-method', 'cls-errors'],
+    { id: 's-cls', t: 'cls', label: 'Modelo de domínio (diagrama de classes)', seen: ['Teste modelo 2 AMS 2026', 'MAP 2 2022/23', 'Exame 1 2022/23'], les: ['cls-class', 'cls-assoc', 'cls-aclass', 'cls-gen', 'cls-aggr', 'cls-method', 'cls-errors'],
       sheet: '<p>Nomes → classes; valores → atributos; estados → «enumeration». Multiplicidade escreve-se do lado da classe que se conta. Muitos-para-muitos com dados → classe-associação. Composição: a parte só existe no todo.</p>' },
-    { id: 's-stm', t: 'stm', label: 'Máquina de estados de uma classe', seen: ['MAP 2 2022/23', 'Exame 1 2022/23'], les: ['stm-basics', 'stm-label', 'stm-pseudo', 'stm-comp', 'stm-method'],
+    { id: 's-stm', t: 'stm', label: 'Máquina de estados de uma classe', seen: ['Teste modelo 2 AMS 2026', 'MAP 2 2022/23', 'Exame 1 2022/23'], les: ['stm-basics', 'stm-label', 'stm-pseudo', 'stm-comp', 'stm-method'],
       sheet: '<p>Estado: onde uma condição se mantém. Transição: <i>evento [guarda] / ação</i>. Sem evento: triggerless. Tempo: <i>after(48h)</i>, <i>when(data = fim)</i>. Inicial ●, final ◉, choice ◇, junction ●.</p>' },
-    { id: 's-seq', t: 'seq', label: 'Diagrama de sequência de um caso de uso', seen: ['Exame 1 2022/23'], les: ['seq-basics', 'seq-frag', 'seq-method'],
+    { id: 's-seq', t: 'seq', label: 'Diagrama de sequência de um caso de uso', seen: ['Teste modelo 2 AMS 2026', 'Exame 1 2022/23'], les: ['seq-basics', 'seq-frag', 'seq-method'],
       sheet: '<p>Lifelines: atores e o sistema. Mensagens pela ordem dos passos do UoD; síncrona ▶ cheia, resposta tracejada. <b>alt</b> [condição]/[else], <b>opt</b>, <b>loop</b> [para cada …].</p>' },
+    { id: 's-fail2', t: 'exam2', label: 'Falhas A–F nos diagramas UML', seen: ['Teste modelo 2 AMS 2026'], les: ['exam2-format', 'exam2-lfd', 'exam2-faults'],
+      sheet: '<p>Lê o viewpoint (o intervalo e “com sucesso”) e o que está fora do âmbito. Casos de uso: ator certo em cada caso. Domínio: âmbito, multiplicidades (o que repete?), tipos (Data, não boolean), classes isoladas. Sequência: alt vs par, destino de cada mensagem. Estados: de que estado sai cada prazo, subestados de outro objeto, regressos, desfechos em falta. Omissões: IDs 90–99.</p>' },
     { id: 's-trace', t: 'exam2', label: 'Verificar requisitos contra os diagramas', seen: ['MAP 2 2022/23'], les: ['exam2-trace', 'exam2-tk'],
       sheet: '<p>Para cada requisito: que diagrama e que elementos o modelam? OK, falta algo, ou errado (tipo, multiplicidade, ator, sentido)? Responde com os IDs (UC7, A9, C5…).</p>' },
   ],
@@ -3945,6 +3950,7 @@ STUDY.course({
     SO: 'Sistema Operativo. Em ArchiMate é System Software.',
     API: 'Application Programming Interface: a forma de um programa usar os serviços de outro. Em ArchiMate, uma Application Interface.',
     RH: 'Recursos Humanos.',
+    LFD: 'Laboratório de Fabrico Digital: o caso do teste modelo do 2.º teste, um laboratório que imprime em 3D pedidos de estudantes e docentes.',
     ADC: 'Associação Desportiva do Campus: a entidade do caso de treino da Piscina do Campus.',
   },
 
@@ -4036,6 +4042,120 @@ const CASES = {
 };
 // the statement as lesson HTML (spans become plain text)
 CASES.uodHtml = list => `<ol class="bd-text">${list.map(s => s.h ? `<li class="bd-h">${s.h}</li>` : `<li${s.n ? ` data-n="${s.n}"` : ''}>${s.t.replace(/\[\[([^|\]]+)\|[^\]]+\]\]/g, '$1')}</li>`).join('')}</ol>`;
+
+/* ===== Teste modelo 2 AMS 2026: the LFD case (3D printing lab), its UoD and the four diagrams as given in the test,
+   each with the 4 faults of the official solution. CASES.lfdFixed holds the diagrams as the solution corrects them. ===== */
+CASES.lfd = [
+  { id: 'l1', t: 'A Universidade do Vale dispõe de um Laboratório de Fabrico Digital (LFD), que imprime em 3D modelos a pedido de estudantes e docentes, aqui designados por requerentes. O LFD tem um Portal, um responsável, que gere o catálogo de impressoras e de materiais, e uma equipa de técnicos. Cada pedido pertence a um único requerente.' },
+  { id: 'l2', t: 'Quando o requerente submete no Portal um pedido de impressão, indica um ou mais ficheiros de modelo e, para cada ficheiro, o material a usar na impressão e o número de cópias. O Portal regista o pedido com a data de submissão, e o pedido fica disponível para a equipa de técnicos.' },
+  { id: 'l3', t: 'Cada pedido é avaliado por um técnico. Se algum ficheiro tiver um problema que o requerente possa corrigir, o técnico pede-lhe essa correção através do Portal. O pedido fica então suspenso até o requerente submeter um novo ficheiro, e volta depois a ser avaliado.' },
+  { id: 'l4', t: 'Se o pedido não puder ser impresso, o técnico recusa-o e o Portal informa o requerente. Nos outros casos, o técnico elabora um orçamento, com o valor e a data de emissão.' },
+  { id: 'l5', t: 'Se o requerente é um estudante, o Portal informa-o do orçamento. Se o estudante aceitar, deve pagar o custo no Sistema de Pagamentos usando o código do orçamento, caso em que o Sistema de Pagamentos envia ao Portal uma confirmação disso, que o Portal regista com a data, e o Portal confirma ao estudante. A falta de pagamento no prazo de 10 dias após a notificação do orçamento cancela o pedido, e o Portal informa o estudante.' },
+  { id: 'l6', t: 'Se o requerente é um docente, o Portal envia o orçamento ao ERP (Enterprise Resource Planning) da Universidade, com a identificação do docente, para cabimentação do pedido. O ERP confirma ou rejeita a cabimentação, e o Portal informa o docente. A rejeição da cabimentação cancela o pedido.' },
+  { id: 'l7', t: 'O pedido entra em produção quando o Portal recebe uma dessas confirmações. Os ficheiros do pedido entram então numa fila de impressão gerida pelo Portal. Um técnico atribui no Portal cada ficheiro a uma impressora compatível com o material desse ficheiro, e o Portal envia o ficheiro para a impressora que produz todas as cópias pedidas.' },
+  { id: 'l8', t: 'Cada impressora é de filamento ou de resina, e cada material só é compatível com um destes tipos. No fim de cada impressão, o técnico regista no Portal se esta foi concluída ou se falhou. Um ficheiro cuja impressão falhou volta à fila no Portal.' },
+  { id: 'l9', t: 'Quando as impressões de todos os ficheiros do pedido estão concluídas, o técnico regista no Portal que o pedido fica pronto e o Portal notifica o requerente. No levantamento, um técnico entrega o trabalho e regista a data no Portal.' },
+  { id: 'l10', t: 'Um pedido que não seja levantado no prazo de 30 dias após essa notificação é automaticamente dado pelo Portal como abandonado e o técnico é informado.' },
+  { id: 'l11', t: 'O requerente pode consultar no Portal, em qualquer momento, o estado dos seus pedidos.' },
+  { id: 'l12', t: 'Fica fora do âmbito tudo o que não é explícito no UoD, tal como o envio postal do trabalho, a faturação, a contabilidade, a manutenção das impressoras e a verificação de direitos sobre os modelos. A Universidade do Vale tem duas ideias em consideração para o futuro: o Portal sugerir o material mais económico e o requerente poder escolher a impressora.' },
+];
+// Parte 2: use cases until production starts. Faults: R05 (A), C10 + R07 (B), R15 (C), R90 Requerente–C11 missing (E)
+CASES.lfdUC = { kind: 'uc', w: 720, h: 470, alt: 'Teste modelo 2, Parte 2: casos de utilização até à entrada em produção', sys: { x: 180, y: 10, w: 370, h: 450, lb: 'Portal do LFD' }, nodes: [
+  { id: 'C01', k: 'actor', x: 70, y: 120, lb: 'C01: Requerente' }, { id: 'C03', k: 'actor', x: 125, y: 290, lb: 'C03: Docente' }, { id: 'C02', k: 'actor', x: 60, y: 410, lb: 'C02: Estudante' },
+  { id: 'C04', k: 'actor', x: 655, y: 120, lb: 'C04: Técnico' }, { id: 'C06', k: 'actor', x: 655, y: 290, lb: 'C06: ERP' }, { id: 'C05', k: 'actor', x: 655, y: 410, lb: 'C05: Sistema de Pagamentos' },
+  { id: 'C07', k: 'uc', x: 280, y: 60, w: 130, lb: 'C07: Submeter pedido' }, { id: 'C09', k: 'uc', x: 460, y: 60, w: 140, h: 44, lb: 'C09: Consultar estado dos pedidos' },
+  { id: 'C08', k: 'uc', x: 400, y: 140, w: 130, lb: 'C08: Corrigir ficheiro' }, { id: 'C10', k: 'uc', x: 265, y: 230, w: 120, lb: 'C10: Cancelar pedido' },
+  { id: 'C11', k: 'uc', x: 450, y: 230, w: 130, lb: 'C11: Avaliar pedido' }, { id: 'C13', k: 'uc', x: 420, y: 310, w: 150, h: 44, lb: 'C13: Confirmar cabimentação de pedido' },
+  { id: 'C14', k: 'uc', x: 275, y: 380, w: 160, h: 54, lb: 'C14: Ser informado de pedido cancelado por falta de pagamento' }, { id: 'C12', k: 'uc', x: 450, y: 415, w: 140, lb: 'C12: Confirmar pagamento' } ],
+  edges: [{ id: 'R01', a: 'C02', b: 'C01', k: 'gen', tag: 'R01', lx: -12 }, { id: 'R02', a: 'C03', b: 'C01', k: 'gen', tag: 'R02', lx: 12 },
+    { id: 'R03', a: 'C01', b: 'C07', tag: 'R03' }, { id: 'R06', a: 'C01', b: 'C09', tag: 'R06' }, { id: 'R04', a: 'C01', b: 'C08', tag: 'R04' },
+    { id: 'R07', a: 'C01', b: 'C10', tag: 'R07' }, { id: 'R05', a: 'C04', b: 'C08', tag: 'R05' }, { id: 'R09', a: 'C04', b: 'C11', tag: 'R09' },
+    { id: 'R08', a: 'C08', b: 'C11', k: 'extend', lb: 'R08: ficheiro a corrigir' }, { id: 'R10', a: 'C06', b: 'C11', tag: 'R10' },
+    { id: 'R13', a: 'C06', b: 'C13', tag: 'R13' }, { id: 'R14', a: 'C03', b: 'C13', tag: 'R14' }, { id: 'R15', a: 'C03', b: 'C14', tag: 'R15' },
+    { id: 'R12', a: 'C02', b: 'C12', tag: 'R12', lx: 70 }, { id: 'R11', a: 'C05', b: 'C12', tag: 'R11' }] };
+// Parte 3: domain model. Faults: C10 + R08 (B), R07 multiplicity (C), C08 pagamento: boolean (D), R90 Impressão–Impressora missing (E)
+CASES.lfdDM = { kind: 'cls', w: 780, h: 530, alt: 'Teste modelo 2, Parte 3: modelo de domínio', nodes: [
+  { id: 'C01', lb: 'C01: Requerente', st: 'abstract', x: 30, y: 30, w: 150 },
+  { id: 'C02', lb: 'C02: Estudante', x: 10, y: 125, w: 100 }, { id: 'C03', lb: 'C03: Docente', x: 125, y: 125, w: 100 },
+  { id: 'C04', lb: 'C04: Pedido', x: 280, y: 10, w: 210, attrs: ['dataSubmissão: Data', 'estado: EstadoPedido', 'dataLevantamento: Data [0..1]'] },
+  { id: 'C08', lb: 'C08: Orçamento', x: 590, y: 10, w: 180, attrs: ['código: Código', 'valor: Valor', 'dataEmissão: Data', 'pagamento: boolean'] },
+  { id: 'C05', lb: 'C05: Ficheiro de Modelo', x: 300, y: 190, w: 170, attrs: ['númeroCópias: Integer'] },
+  { id: 'C06', lb: 'C06: Material', x: 590, y: 190, w: 180, attrs: ['tipoCompatível: TipoImpressora'] },
+  { id: 'C10', lb: 'C10: Envio de Trabalho', x: 110, y: 225, w: 150, attrs: ['dataEnvio: Data'] },
+  { id: 'C09', lb: 'C09: Impressão', x: 270, y: 320, w: 220, attrs: ['resultado: ResultadoImpressão [0..1]'] },
+  { id: 'C07', lb: 'C07: Impressora', x: 590, y: 320, w: 180, attrs: ['tipo: TipoImpressora'] },
+  { id: 'C14', lb: 'C14: Data', st: 'dataType', x: 10, y: 330, w: 95 }, { id: 'C15', lb: 'C15: Valor', st: 'dataType', x: 10, y: 392, w: 95 }, { id: 'C16', lb: 'C16: Código', st: 'dataType', x: 10, y: 454, w: 95 },
+  { id: 'C13', lb: 'C13: EstadoPedido', st: 'enumeration', x: 120, y: 330, w: 140, lits: ['emAvaliação', 'suspenso', 'aguardaPagamento', 'aguardaCabimentação', 'emProdução', 'pronto', 'levantado', 'abandonado', 'cancelado', 'recusado'] },
+  { id: 'C12', lb: 'C12: ResultadoImpressão', st: 'enumeration', x: 300, y: 420, w: 170, lits: ['concluída', 'falhada'] },
+  { id: 'C11', lb: 'C11: TipoImpressora', st: 'enumeration', x: 590, y: 420, w: 180, lits: ['filamento', 'resina'] } ],
+  edges: [{ id: 'R01', k: 'gen', a: 'C02', b: 'C01', lb: 'R01', as: 't', bs: 'b', bo: -0.2 }, { id: 'R02', k: 'gen', a: 'C03', b: 'C01', lb: 'R02', as: 't', bs: 'b', bo: 0.2 },
+    { id: 'R03', a: 'C01', b: 'C04', lb: 'R03', ma: '1', mb: '0..*', as: 'r', bs: 'l', bo: -0.2 },
+    { id: 'R06', a: 'C04', b: 'C08', lb: 'R06', ma: '1', mb: '0..1', as: 'r', bs: 'l', bo: -0.2 },
+    { id: 'R04', k: 'comp', a: 'C04', b: 'C05', lb: 'R04', ma: '1', mb: '1..*', as: 'b', bs: 't', lx: 18 },
+    { id: 'R05', a: 'C05', b: 'C06', lb: 'R05', ma: '0..*', mb: '1', as: 'r', bs: 'l', bo: -0.1 },
+    { id: 'R07', a: 'C05', b: 'C09', lb: 'R07', ma: '1', mb: '0..1', as: 'b', bs: 't', lx: 18 },
+    { id: 'R08', a: 'C04', b: 'C10', lb: 'R08', ma: '1', mb: '0..1', as: 'b', ao: -0.42, bs: 't', bo: 0.2 }] };
+// Parte 4: from the quote to production, success only. Faults: X07 + X13 (B), X17 to the student (C), X09 par (D), X90 missing (E)
+CASES.lfdSD = { kind: 'seq', w: 920, alt: 'Teste modelo 2, Parte 4: do orçamento à entrada em produção', lines: [
+  { id: 'X01', lb: 'X01: Técnico' }, { id: 'X02', lb: 'X02: Portal do LFD' }, { id: 'X03', lb: 'X03: Estudante' }, { id: 'X04', lb: 'X04: Docente' },
+  { id: 'X05', lb: 'X05: Sist. Pagamentos' }, { id: 'X06', lb: 'X06: ERP' }, { id: 'X07', lb: 'X07: Impressora' } ],
+  msgs: [{ id: 'X08', a: 'X01', b: 'X02', lb: 'X08: emitirOrçamento(pedido, valor)' },
+    { id: 'X11', a: 'X02', b: 'X03', k: 'async', lb: 'X11: notificarOrçamento(código, valor)' },
+    { id: 'X12', a: 'X05', b: 'X02', k: 'async', lb: 'X12: confirmarPagamento(código)' },
+    { id: 'X13', a: 'X02', b: 'X07', k: 'async', lb: 'X13: enviarFicheiro(ficheiro)' },
+    { id: 'X15', a: 'X02', b: 'X06', k: 'async', lb: 'X15: pedirCabimentação(código, valor, docente)' },
+    { id: 'X16', a: 'X06', b: 'X02', k: 'async', lb: 'X16: responderCabimentação(código, decisão)' },
+    { id: 'X17', a: 'X02', b: 'X03', k: 'async', lb: 'X17: informarDecisão(pedido, decisão)' }],
+  frags: [{ id: 'X09', op: 'par X09', from: 'X11', to: 'X17', g: '[X10: requerente é estudante]', l: 'X01', r: 'X07', else: [{ at: 'X15', g: '[X14: requerente é docente]' }] }] };
+// Parte 5: the request's life cycle. Faults: T14 from S05 (C), S05 composite (D), T90 S02→S01 missing (E), S90 Recusado + T91 missing (F)
+CASES.lfdSM = { kind: 'stm', w: 780, h: 610, title: 'P5: Pedido', alt: 'Teste modelo 2, Parte 5: máquina de estados do Pedido', nodes: [
+  { id: 'S12', k: 'init', x: 210, y: 70, lb: 'S12', ly: 18 }, { id: 'S01', k: 'state', x: 390, y: 70, w: 170, h: 40, lb: 'S01: Em avaliação' },
+  { id: 'S02', k: 'state', x: 670, y: 70, w: 170, h: 40, lb: 'S02: Suspenso de novo ficheiro' },
+  { id: 'S03', k: 'state', x: 140, y: 225, w: 210, lb: 'S03: Aguarda pagamento', acts: ['entry / notificar requerente'] },
+  { id: 'S04', k: 'state', x: 640, y: 225, w: 230, lb: 'S04: Aguarda cabimentação', acts: ['entry / pedir cabimentação ao ERP'] },
+  { id: 'S11', k: 'state', x: 390, y: 270, w: 130, h: 36, lb: 'S11: Cancelado' },
+  { id: 'S05', k: 'comp', x: 390, y: 410, w: 400, h: 120, lb: 'S05: Em produção' },
+  { id: 'S13', k: 'init', x: 225, y: 395, lb: 'S13', ly: -16 }, { id: 'S06', k: 'state', x: 290, y: 440, w: 110, h: 34, lb: 'S06: Em fila' },
+  { id: 'S07', k: 'state', x: 500, y: 400, w: 140, h: 34, lb: 'S07: Em impressão' },
+  { id: 'S08', k: 'state', x: 390, y: 530, w: 200, lb: 'S08: Pronto', acts: ['entry / notificar requerente'] },
+  { id: 'S09', k: 'state', x: 120, y: 580, w: 130, h: 36, lb: 'S09: Levantado' }, { id: 'S10', k: 'state', x: 660, y: 580, w: 140, h: 36, lb: 'S10: Abandonado' } ],
+  edges: [{ id: 'T01', a: 'S12', b: 'S01', lb: 'T01' },
+    { id: 'T02', a: 'S01', b: 'S02', lb: 'T02: pedirCorreçãoFicheiro', lx: 530, ly: 92 },
+    { id: 'T03', a: 'S01', b: 'S03', lb: 'T03: emitirOrçamento\n[requerente é estudante]', lx: 215, ly: 140 },
+    { id: 'T04', a: 'S01', b: 'S04', lb: 'T04: emitirOrçamento\n[requerente é docente]', lx: 600, ly: 140 },
+    { id: 'T05', a: 'S03', b: 'S05', lb: 'T05: confirmarPagamento /\ninformar estudante', lx: 120, ly: 310, as: 'b', bs: 'l', bo: -0.25 },
+    { id: 'T06', a: 'S03', b: 'S11', lb: 'T06: after(10 dias) /\ninformar estudante', lx: 300, ly: 232 },
+    { id: 'T07', a: 'S04', b: 'S05', lb: 'T07: responderCabimentação\n[decisão = confirmada] /\ninformar docente', lx: 685, ly: 330, as: 'b', bs: 'r', bo: -0.25 },
+    { id: 'T08', a: 'S04', b: 'S11', lb: 'T08: responderCabimentação\n[decisão = rejeitada] /\ninformar docente', lx: 548, ly: 300 },
+    { id: 'T09', a: 'S13', b: 'S06', lb: 'T09', lx: 248, ly: 412 },
+    { id: 'T10', a: 'S06', b: 'S07', lb: 'T10: iniciarImpressão', as: 'r', ao: 0.2, bs: 'l', bo: 0.3, lx: 445, ly: 452 },
+    { id: 'T11', a: 'S07', b: 'S06', lb: 'T11: registarFalha', as: 'l', ao: -0.25, bs: 'r', bo: -0.3, lx: 380, ly: 400 },
+    { id: 'T12', a: 'S05', b: 'S08', lb: 'T12: registarPronto', lx: 450, ly: 485 },
+    { id: 'T13', a: 'S08', b: 'S09', lb: 'T13: entregarTrabalho', lx: 220, ly: 535 },
+    { id: 'T14', a: 'S05', b: 'S10', lb: 'T14: after(30 dias) /\ninformar técnico', as: 'r', ao: 0.3, lx: 690, ly: 495 }] };
+// The four diagrams as the official solution corrects them (shown in the lesson with the solution; the changes are highlighted)
+CASES.lfdFixed = (() => {
+  // drop: removed; set: what the solution changes (highlighted); lay: a label or position only (not highlighted)
+  const edit = (d, { drop = [], set = {}, lay = {}, nodes = [], edges = [], msgs = [] }) => {
+    const out = JSON.parse(JSON.stringify(d)), keep = x => !drop.includes(x.id), fix = x => Object.assign(x, set[x.id] || {}, lay[x.id] || {});
+    ['nodes', 'edges', 'lines', 'msgs', 'frags'].forEach(k => { if (out[k]) out[k] = out[k].filter(keep).map(fix); });
+    out.nodes && out.nodes.push(...nodes); out.edges && out.edges.push(...edges);
+    msgs.forEach(([after, m]) => out.msgs.splice(out.msgs.findIndex(x => x.id === after) + 1, 0, m));
+    out.alt = out.alt.replace(':', ' (corrigido):');
+    out.hi = [...Object.keys(set), ...nodes.map(n => n.id), ...edges.map(e => e.id), ...msgs.map(m => m[1].id)];
+    return out; };
+  return {
+    uc: edit(CASES.lfdUC, { drop: ['R05', 'C10', 'R07'], set: { R15: { a: 'C02' } }, edges: [{ id: 'R90', a: 'C01', b: 'C11', tag: 'R90' }] }),
+    dm: edit(CASES.lfdDM, { drop: ['C10', 'R08'], set: { R07: { mb: '0..*' }, C08: { attrs: ['código: Código', 'valor: Valor', 'dataEmissão: Data', 'pagamento: Data [0..1]'] } },
+      edges: [{ id: 'R90', a: 'C09', b: 'C07', lb: 'R90', ma: '0..*', mb: '1', as: 'r', bs: 'l' }] }),
+    sd: edit(CASES.lfdSD, { drop: ['X07', 'X13'], set: { X09: { op: 'alt X09', r: 'X06' }, X17: { b: 'X04' } },
+      msgs: [['X12', { id: 'X90', a: 'X02', b: 'X03', k: 'async', lb: 'X90: informarConfirmação(pedido)' }]] }),
+    sm: edit(CASES.lfdSM, { drop: ['S06', 'S07', 'S13', 'T09', 'T10', 'T11'], set: { S05: { k: 'state', w: 160, h: 40 }, T14: { a: 'S08', ao: 0, lx: 600, ly: 528 } }, lay: { T12: { ly: 470 } },
+      nodes: [{ id: 'S90', k: 'state', x: 90, y: 150, w: 100, h: 36, lb: 'S90: Recusado' }],
+      edges: [{ id: 'T90', a: 'S02', b: 'S01', lb: 'T90: submeterNovoFicheiro', as: 't', bs: 't', via: [[670, 32], [390, 32]], lx: 530, ly: 25 },
+        { id: 'T91', a: 'S01', b: 'S90', lb: 'T91: recusarPedido /\ninformar requerente', as: 'l', bs: 't', lx: 125, ly: 92 }] }),
+  };
+})();
 
 /* --- courses/ams/lessons/base.js --- */
 /* ===== Lessons (theory) ===== */
@@ -4454,7 +4574,7 @@ STUDY.lessons('ams', [
   <p><i>A equipa de atendimento verifica a elegibilidade e a disponibilidade de cada pedido de reserva e em caso de sucesso, faz a reserva. Para cada reserva, em simultâneo, a equipa técnica prepara o equipamento, e a equipa de atendimento elabora o termo de responsabilidade.</i></p>
   <p><i>Quando a preparação e o termo estão concluídos, o Serviço de Equipamento prepara e envia ao estudante uma notificação de disponibilidade. Após essa notificação, o estudante confirma, no Portal de Empréstimos, o interesse assinando o termo de responsabilidade, ou pode informar que desiste. A desistência ou a falta de confirmação dentro do prazo de 48 horas cancelam a reserva, o que é informado ao estudante; a confirmação mantém a reserva e adiciona o termo de responsabilidade ao registo de reservas; no levantamento, a equipa de atendimento entrega o equipamento e regista o empréstimo.</i></p>
   <p><i>O âmbito do Serviço de Equipamento termina no registo do empréstimo. Devoluções, avarias e manutenção ficam fora do âmbito. Outros objetivos, tais como de que o Portal deve ser fácil de utilizar ou da possibilidade de cancelar um pedido inicial antes da notificação ou após uma confirmação, são requisitos para considerar no futuro. A desistência posterior à notificação não equivale por isso a essa eventual função de cancelamento do pedido inicial.</i></p>
-  <p><b>Palavras que valem pontos:</b> “em simultâneo” → AND-split e AND-join; “ou… ou… ou falta dentro de 48 h” → event-based gateway com mensagem, mensagem e timer de 48 h; “utiliza o serviço” → serving; “realizado pela aplicação” → realization; “mantém o Registo” → data object com access; “fora do âmbito” / “para considerar no futuro” → não modelar.</p>`,
+  <p class="muted">As palavras do UoD que decidem cada falha estão na lição com a solução oficial: lê-a depois de treinares as perguntas deste caso.</p>`,
   key: 'Sublinha no UoD os verbos (utiliza, realiza, mantém), as conjunções (em simultâneo, ou) e os limites (fora do âmbito, futuro).' },
 { id: 'exam-oficial', t: 'exam', title: 'Solução oficial do teste modelo (e o que ensina)',
   html: `<div class="tbl-wrap"><table><tr><th>Q</th><th>Falhas oficiais</th></tr>
@@ -4464,6 +4584,7 @@ STUDY.lessons('ams', [
   <tr><td>Q4</td><td><b>B</b> C02 (+R08) · <b>D</b> C09 Device→Application Component · <b>E</b> R95 serving Serviço de gestão de reservas → Portal · <b>F</b> C92/C93 Data Objects “Registo de reservas e acesso” e “Termo de responsabilidade” + R93 (inclusão do termo no registo) + R92/R94 access pelas aplicações</td></tr>
   <tr><td>Q5</td><td><b>D</b> X06 (→XOR) · <b>D</b> X10 (tem de ser AND) · <b>D</b> X12 (→AND-join; o XOR faria X13 correr 2×) · <b>F</b> X90 “Elaborar termo” na lane atendimento</td></tr>
   <tr><td>Q6</td><td><b>D</b> X08 (→event-based) · <b>D</b> X15 escalation end (→none) · <b>E</b> X90 message flow da notificação → Estudante · <b>F</b> X92/X93/X94 desistência: msg catch → “Cancelar reserva por desistência” → fim que informa o estudante</td></tr></table></div>
+  <p><b>Palavras do UoD que valiam pontos:</b> “em simultâneo” → AND-split e AND-join; “ou… ou… ou falta dentro de 48 h” → event-based gateway com mensagem, mensagem e timer de 48 h; “utiliza o serviço” → serving; “realizado pela aplicação” → realization; “mantém o Registo” → data object com access; “fora do âmbito” / “para considerar no futuro” → não modelar.</p>
   <p><b>O que isto ensina:</b></p>
   <ul><li>As falhas são sobretudo de <b>tipo de gateway</b> (D) e de <b>ramos/atividades em falta</b> (F). Verifica sempre as <b>duas pontas</b> de cada paralelo.</li>
   <li>O <b>ícone</b> dentro de um evento conta (escalation onde devia ser none = D).</li>
@@ -4860,17 +4981,54 @@ STUDY.lessons('ams', [
 const U = d => `<div class="diagram">${UML.render(d)}</div>`;
 const req = CASES.tkReq.map(([n, t]) => `<li data-n="${n}">${t}</li>`).join('');
 STUDY.lessons('ams', [
-{ id: 'exam2-format', t: 'exam2', title: 'Como é o 2.º teste (MAP 2)',
-  html: `<p>Os testes anteriores da 2.ª parte pedem sempre as mesmas coisas, em dois grupos:</p>
+{ id: 'exam2-format', t: 'exam2', title: 'Como é o 2.º teste',
+  html: `<p>O <b>teste modelo de 2026</b> (o mais parecido com o teste a sério) tem o formato do 1.º teste, agora com diagramas UML, todos sobre um só UoD (o <b>LFD</b>, um laboratório de impressão 3D):</p>
+  <div class="tbl-wrap"><table><tr><th>Parte</th><th>O que pede</th><th>Valores</th></tr>
+  <tr><td><b>1</b></td><td>16 frases a completar com o número da opção certa, de uma lista de 22 (uma opção pode servir a várias frases; a 22 é “nenhuma das anteriores”). Casos de utilização e a sua descrição, modelo de domínio, sequência e máquinas de estados.</td><td>0,25 por certa; errada ou em branco vale 0</td></tr>
+  <tr><td><b>2</b></td><td>Diagrama de <b>casos de utilização</b> com 4 falhas</td><td>1 por falha</td></tr>
+  <tr><td><b>3</b></td><td><b>Modelo de domínio</b> (classes) com 4 falhas</td><td>1 por falha</td></tr>
+  <tr><td><b>4</b></td><td>Diagrama de <b>sequência</b> com 4 falhas</td><td>1 por falha</td></tr>
+  <tr><td><b>5</b></td><td><b>Máquina de estados</b> de uma classe com 4 falhas</td><td>1 por falha</td></tr></table></div>
+  <p>As falhas são as mesmas letras <b>A–F</b> do 1.º teste: A/B excesso (relação/conceito), C/D erro (relação/conceito), E/F omissão (relação/conceito). Para um excesso ou erro circunda-se o ID; para uma omissão acrescenta-se o elemento com o prefixo do diagrama e um número de 90 a 99 (R90, X90, T90, S90…), e explica-se cada falha numa tabela.</p>
+  <p>Os testes de anos anteriores pediam outras coisas, ainda úteis como treino:</p>
   <div class="tbl-wrap"><table><tr><th>Teste</th><th>Grupo I: termos</th><th>Grupo II: diagramas</th></tr>
   <tr><td><b>MAP 2 2022/23</b></td><td>8 frases a completar com o número do termo UML certo (8 valores, 1 por certa, 0 se errada ou em branco)</td><td>Requisitos R1–R8 de um sistema de bilhetes (TK) com um diagrama de casos de uso e um modelo de domínio. 2.1: dizer para cada requisito se está realizado, onde, e o que falta ou está errado (9 valores). 2.2: produzir a máquina de estados do Bilhete (3 valores).</td></tr>
   <tr><td><b>Exame 1 2022/23</b> (1,5 h, uma folha A4 de notas)</td><td>15 termos: ArchiMate, Requisitos (Pohl) e SysML, 0,5 cada</td><td>Sobre o UoD da GoKnow: completar o diagrama de casos de uso com pelo menos um include e um extend (3,5); diagrama de sequência de um caso (3); modelo de domínio com atributos, sem operações, com os enumerados (4); completar a máquina de estados de uma classe (2,5).</td></tr></table></div>
   <p><b>Como preparar com a app</b>:</p>
-  <ul><li><b>Grupo I</b>: as perguntas “Completa…” de cada tema e o exame simulado do 2.º teste, que tem as mesmas regras (sem desconto).</li>
-  <li><b>Grupo II</b>: a <b>Oficina de diagramas</b>. Cada diagrama faz-se em três voltas: construir peça a peça, no dia seguinte desenhar sozinho no papel e corrigir com a grelha, e uma revisão uma semana depois. É o que entra no plano Hoje.</li>
-  <li><b>Verificar requisitos</b> (2.1): a lição seguinte e as perguntas do caso TK.</li></ul>
-  <p>O teste modelo do 2.º teste de 2026 ainda não está cá: entra quando chegar, com as suas perguntas e diagramas.</p>`,
-  key: 'Grupo I: completar frases com termos UML (sem desconto). Grupo II: verificar requisitos contra diagramas e produzir casos de uso, sequência, classes e máquina de estados.' },
+  <ul><li><b>Parte 1</b>: as 16 frases do teste modelo (tema de cada diagrama), as perguntas “Completa…” de cada tema e o exame simulado do 2.º teste, com as mesmas regras (sem desconto).</li>
+  <li><b>Partes 2–5</b>: as perguntas do caso LFD (tema Teste 2), a lição “Falhas A–F nos diagramas UML” e a solução oficial comentada.</li>
+  <li><b>Desenhar</b> cada diagrama (para saber o que <i>devia</i> lá estar): a <b>Oficina de diagramas</b>, em três voltas (construir, no papel no dia seguinte, revisão uma semana depois).</li>
+  <li><b>Verificar requisitos</b> (MAP 2, 2.1): a lição e as perguntas do caso TK.</li></ul>`,
+  key: 'Parte 1: 16 frases a completar (0,25 cada, sem desconto). Partes 2–5: casos de uso, modelo de domínio, sequência e máquina de estados, cada um com 4 falhas A–F a circundar ou acrescentar (IDs 90–99).' },
+{ id: 'exam2-lfd', t: 'exam2', title: 'Caso do teste modelo: Laboratório de Fabrico Digital',
+  html: `<p>O UoD do teste modelo de 2026 do 2.º teste. Os quatro diagramas (Partes 2–5) e várias frases da Parte 1 são sobre ele.</p>${CASES.uodHtml(CASES.lfd)}
+  <p class="muted">As palavras do UoD que decidem cada falha estão na lição com a solução oficial: lê-a depois de treinares as perguntas deste caso.</p>`,
+  key: 'Requerentes (estudantes e docentes) pedem impressões 3D no Portal; um técnico avalia, há orçamento, pagamento ou cabimentação, produção e levantamento. Envio postal e faturação: fora do âmbito.' },
+{ id: 'exam2-faults', t: 'exam2', title: 'Falhas A–F nos diagramas UML',
+  html: `<p>O método é o do 1.º teste (<b>âmbito → tipo → falta</b>), mas cada diagrama UML tem os seus sítios típicos para as falhas:</p>
+  <div class="tbl-wrap"><table><tr><th>Diagrama</th><th>Onde procurar</th><th>Exemplo de falha</th></tr>
+  <tr><td><b>Casos de utilização</b></td><td>Cada associação liga o ator <b>que participa</b> mesmo? Cada caso está no UoD? Os atores secundários estão ligados aos casos onde recebem algo?</td><td>Numa biblioteca, “Ser avisado de multa” ligado ao Bibliotecário quando só o leitor paga multas (C).</td></tr>
+  <tr><td><b>Modelo de domínio</b></td><td>Classes fora do âmbito; multiplicidades (o que pode <b>repetir</b>?); tipo de cada atributo (o UoD diz “regista a data”?); classes <b>isoladas</b>.</td><td>Um empréstimo que pode ser renovado várias vezes, com Renovação 0..1 em vez de 0..* (C).</td></tr>
+  <tr><td><b>Sequência</b></td><td>Lifelines e mensagens fora do intervalo do viewpoint; operador do fragmento (alt, opt, par, loop); <b>destino</b> de cada mensagem; mensagens que o UoD diz e faltam.</td><td>“Se o cliente é empresa… se é particular…” num fragmento opt em vez de alt (D).</td></tr>
+  <tr><td><b>Máquina de estados</b></td><td>De <b>que estado</b> sai cada transição (de onde conta o prazo?); subestados que são de <b>outro objeto</b>; estados sem saída que deviam ter; desfechos do UoD sem estado.</td><td>“Sem resposta 5 dias depois do envio da proposta” com after(5 dias) a sair do estado anterior ao envio (C).</td></tr></table></div>
+  <p><b>Armadilhas que não contam como falha</b> (não gastes linhas da tabela com elas):</p>
+  <ul><li>Um caso de utilização tem o nome do seu <b>cenário principal</b> (“Aprovar pedido”, mesmo que também possa rejeitar); a rejeição é um cenário alternativo.</li>
+  <li>Um caso desencadeado por um <b>prazo</b> (“Ser avisado de reserva expirada”) pode ser um caso próprio.</li>
+  <li>Um viewpoint “com sucesso” não mostra os cancelamentos nem as rejeições: estão na máquina de estados.</li></ul>
+  <p><b>Atenção ao C</b>: neste teste a definição de C inclui a relação errada no <b>tipo</b>, no <b>sentido</b>, nos <b>elementos que liga</b> ou nas <b>propriedades</b> (multiplicidade, evento, guarda, ação). Uma associação ao ator errado, uma multiplicidade errada ou uma transição a sair do estado errado são C.</p>`,
+  key: 'Casos de uso: ator certo em cada caso. Domínio: âmbito, multiplicidades, tipos, classes isoladas. Sequência: viewpoint, operador, destino. Estados: estado de origem, objeto certo, regressos, desfechos.' },
+{ id: 'exam2-oficial2', t: 'exam2', title: 'Solução oficial do teste modelo do 2.º teste',
+  html: `<p><b>Parte 1</b>: 1→1 · 2→4 · 3→3 · 4→8 · 5→7 · 6→5 · 7→9 · 8→10 · 9→12 · 10→14 · 11→16 · <b>12→22</b> (nenhuma: a ordem é a posição vertical) · 13→18 · 14→19 · 15→20 · 16→21.</p>
+  <div class="tbl-wrap"><table><tr><th>Parte</th><th>Falhas oficiais</th></tr>
+  <tr><td>2</td><td><b>A</b> R05 · <b>B</b> C10 (+R07) · <b>C</b> R15 (→ Estudante) · <b>E</b> R90 Requerente — C11</td></tr>
+  <tr><td>3</td><td><b>B</b> C10 (+R08) · <b>C</b> R07 (0..1 → 0..*) · <b>D</b> C08 (pagamento: Data [0..1]) · <b>E</b> R90 Impressão 0..* — 1 Impressora</td></tr>
+  <tr><td>4</td><td><b>B</b> X07 (+X13) · <b>C</b> X17 (→ Docente) · <b>D</b> X09 (par → alt) · <b>E</b> X90 informarConfirmação(pedido) ao Estudante, a seguir a X12</td></tr>
+  <tr><td>5</td><td><b>C</b> T14 (sai de Pronto) · <b>D</b> S05 (estado simples) · <b>E</b> T90 submeterNovoFicheiro, de S02 para S01 · <b>F</b> S90 Recusado + T91 recusarPedido / informar requerente</td></tr></table></div>
+  <p>Os diagramas corrigidos (a cor, o que mudou; o que estava a mais já não aparece):</p>
+  ${U(CASES.lfdFixed.uc)}${U(CASES.lfdFixed.dm)}${U(CASES.lfdFixed.sd)}${U(CASES.lfdFixed.sm)}
+  <p><b>Palavras do UoD que valiam pontos:</b> “estudantes e docentes, aqui designados por requerentes” → generalização (ator geral nos casos de uso, superclasse abstrata no domínio); “cada pedido pertence a um único requerente” → multiplicidade 1 do lado do Requerente; “volta à fila” → várias impressões por ficheiro (0..*); “regista com a data” → atributo do tipo Data, não boolean; “no prazo de 10 / 30 dias após…” → <code>after(…)</code> a sair do estado onde o prazo começa; “o pedido fica suspenso até… e volta a ser avaliado” → transição de regresso; “recusa-o” → um desfecho com estado próprio; “fora do âmbito” e “ideias para o futuro” → não modelar.</p>
+  <p><b>O que isto ensina:</b> cada parte teve uma omissão (E ou F) e quase sempre um excesso fora do âmbito ou do viewpoint (B). Antes de olhar para o diagrama, lê o <b>viewpoint</b> (o intervalo: “até à entrada em produção”, “com sucesso”) e a lista do que está <b>fora do âmbito</b>.</p>`,
+  key: 'P2: R05 A, C10 B, R15 C, R90 E. P3: C10 B, R07 C, C08 D, R90 E. P4: X07 B, X17 C, X09 D, X90 E. P5: T14 C, S05 D, T90 E, S90/T91 F.' },
 { id: 'exam2-trace', t: 'exam2', title: 'Verificar requisitos contra os diagramas',
   html: `<p>No MAP 2 (2.1) dá-se uma lista de requisitos e dois diagramas, e pergunta-se para cada requisito se está <b>totalmente</b> ou <b>parcialmente</b> realizado, por que <b>elementos</b>, e como corrigir o que falta. Método para cada requisito:</p>
   <ol><li>Parte o requisito em <b>quem faz o quê</b> (→ caso de uso e ator), <b>que dados</b> (→ classes, atributos, tipos, multiplicidades) e <b>o que muda com o tempo</b> (→ estados, enumerados, eventos).</li>
@@ -6904,6 +7062,184 @@ STUDY.questions('ams', [
 { id: 'x2-q14', t: 'seq', l: 2, reserved: 'exam', les: 'seq-basics', q: 'Completa: “Num diagrama de sequência, a linha vertical que representa o tempo de vida de um participante é a…”', o: ['Lifeline', 'Transition', 'Partition', 'Association'], a: 0, e: 'A **lifeline**.' },
 { id: 'x2-q15', t: 'uml', l: 3, reserved: 'exam', les: 'uml-ocl', q: 'Completa: “Uma restrição OCL que tem de ser verdadeira no fim de uma operação é uma…”', o: ['Postcondition', 'Precondition', 'Invariant', 'Transition'], a: 0, e: 'No fim: **pós-condição** (post).' },
 { id: 'x2-q16', t: 'uml', l: 2, reserved: 'exam', les: 'uml-beh', q: 'Completa: “Para descrever o fluxo de controlo e de dados de um algoritmo usa-se um…”', o: ['Activity Diagram', 'Sequence Diagram', 'Class Diagram', 'Object Diagram'], a: 0, e: 'Fluxo de controlo e de dados: **diagrama de atividades**.' },
+]);
+})();
+
+/* --- courses/ams/questions/model2.js --- */
+/* ===== Teste modelo 2 AMS 2026 (the 2nd test's model test): Parte 1 (16 sentences to complete) and the A–F faults of
+   Partes 2–5 on the LFD case. The explanations follow the official solution and its comments. ===== */
+(() => {
+const SRC = 'Teste modelo 2 AMS 2026';
+const FALHA = ['A — excesso: relação a mais', 'B — excesso: conceito a mais', 'C — erro: relação errada ou mal ligada', 'D — erro: conceito de tipo errado'];
+const P1 = n => SRC + ', P1.' + n, LFD = 'exam2-lfd';
+const UC = CASES.lfdUC, DM = CASES.lfdDM, SD = CASES.lfdSD, SM = CASES.lfdSM;
+
+STUDY.questions('ams', [
+/* ===== Parte 1: complete the sentence (one option of a list of 22) ===== */
+{ id: 'm2-p1-01', t: 'uc', l: 1, les: 'uc-basics', src: P1(1),
+  q: 'Completa: “Um sistema externo que participa num caso de utilização sem o iniciar é, no diagrama de casos de utilização,…”',
+  o: ['… um ator secundário, exterior à fronteira do sistema', '… um caso de utilização incluído («include») nos que o usam', '… uma generalização de atores, com um ator mais geral', '… uma pré-condição na descrição do caso de utilização'], a: 0,
+  e: 'Solução oficial: **1**. Quem participa sem iniciar é um **ator secundário** (como o ERP ou o Sistema de Pagamentos) e, como todo o ator, fica **fora** da fronteira do sistema.' },
+{ id: 'm2-p1-02', t: 'uc', l: 2, ctx: LFD, les: 'uc-rel', src: P1(2),
+  q: 'Completa: “O facto de Estudante e Docente submeterem ambos pedidos, corrigirem ficheiros e consultarem o estado dos seus pedidos pode exprimir-se no diagrama de casos de utilização por…”',
+  o: ['… uma generalização de atores, com um ator mais geral', '… um caso de utilização incluído («include») nos que o usam', '… uma superclasse numa generalização', '… uma relação «extend» com um ponto de extensão'], a: 0,
+  e: 'Solução oficial: **4**. Os casos comuns ligam-se a um ator geral, o **Requerente**, e Estudante e Docente **especializam-no**, herdando essas associações. “Superclasse numa generalização” é a resposta para o **modelo de domínio**, não para o diagrama de casos de utilização.' },
+{ id: 'm2-p1-03', t: 'uc', l: 2, ctx: LFD, les: 'uc-rel', src: P1(3),
+  q: 'Completa: “A correção de um ficheiro, que só ocorre em algumas avaliações, representa-se em relação ao caso de utilização ‘Avaliar pedido’ por…”',
+  o: ['… uma relação «extend», com uma condição num ponto de extensão', '… um caso de utilização incluído («include») em “Avaliar pedido”', '… uma pós-condição (garantia de sucesso) de “Avaliar pedido”', '… uma generalização de “Avaliar pedido” para “Corrigir ficheiro”'], a: 0,
+  e: 'Solução oficial: **3**. “**Só em algumas** avaliações” = comportamento **condicional**: «extend», da extensão (Corrigir ficheiro) para a base (Avaliar pedido), com a condição no ponto de extensão “ficheiro a corrigir”. Um «include» aconteceria **sempre**.' },
+{ id: 'm2-p1-04', t: 'exam2', l: 1, ctx: LFD, les: LFD, src: P1(4),
+  q: 'Completa: “A indicação de que o Portal poderá sugerir o material mais económico é…”',
+  o: ['… um requisito futuro, fora do âmbito e não modelado', '… um caso de utilização incluído em “Submeter pedido”', '… uma pós-condição (garantia de sucesso) da submissão', '… um atributo de Material, com um tipo de dados próprio'], a: 0,
+  e: 'Solução oficial: **8**. O UoD diz que é uma das “**ideias em consideração para o futuro**”. Pôr um caso “Sugerir material” no diagrama seria um **excesso** (B).' },
+{ id: 'm2-p1-05', t: 'uc', l: 2, les: 'uc-scen', src: P1(5),
+  q: 'Completa: “Na descrição de um caso de utilização, o percurso seguido quando uma condição desvia um passo do cenário principal é…”',
+  o: ['… um fluxo alternativo (extensão)', '… uma pré-condição da descrição', '… uma pós-condição (garantia de sucesso)', '… uma relação «extend» para o caso base'], a: 0,
+  e: 'Solução oficial: **7**. Na descrição textual, o desvio ao cenário principal (passos 3a, 3b…) é um **fluxo alternativo**, ou **extensão**. É texto da descrição, não a relação «extend» do diagrama.' },
+{ id: 'm2-p1-06', t: 'uc', l: 2, les: 'uc-scen', src: P1(6),
+  q: 'Completa: “Na descrição de um caso de utilização, o que tem de ser verdade antes do seu início, e que o sistema não verifica, é…”',
+  o: ['… uma pré-condição', '… uma pós-condição (garantia de sucesso)', '… um fluxo alternativo (extensão)', '… uma guarda numa transição'], a: 0,
+  e: 'Solução oficial: **5**. A **pré-condição** assume-se verdadeira à entrada e o caso **não a testa**. A pós-condição é o que fica garantido no fim.' },
+{ id: 'm2-p1-07', t: 'cls', l: 2, ctx: LFD, les: 'cls-gen', src: P1(7),
+  q: 'Completa: “Requerente, que é sempre um estudante ou um docente, pode ser representado no modelo de domínio por…”',
+  o: ['… uma superclasse numa generalização', '… uma composição entre as duas classes', '… uma generalização de atores', '… um atributo de tipo enumerado'], a: 0,
+  e: 'Solução oficial: **9**. Requerente é a **superclasse** (abstrata, porque é sempre um ou outro) e Estudante e Docente são as subclasses. “Generalização de atores” é a resposta do diagrama de casos de utilização.' },
+{ id: 'm2-p1-08', t: 'cls', l: 2, ctx: LFD, les: 'cls-assoc', src: P1(8),
+  q: 'Completa: “Por cada pedido pertencer a um único requerente, existe no modelo de domínio…”',
+  o: ['… uma multiplicidade 1 do lado do Requerente, na associação com Pedido', '… uma multiplicidade 1 do lado do Pedido, na associação com Requerente', '… uma composição entre Requerente e Pedido', '… uma generalização de Pedido para Requerente'], a: 0,
+  e: 'Solução oficial: **10**. A multiplicidade escreve-se do lado da classe **que se conta**: cada Pedido tem **1** Requerente, por isso o 1 fica junto ao Requerente (e o 0..* junto ao Pedido). Não é composição: um pedido não é parte do requerente.' },
+{ id: 'm2-p1-09', t: 'cls', l: 2, les: 'cls-class', src: P1(9),
+  q: 'Completa: “Num modelo de domínio, uma propriedade com formato próprio do negócio, como um valor monetário, é representada por…”',
+  o: ['… um atributo, com um tipo de dados próprio', '… uma classe própria, ligada por composição', '… um atributo do tipo Integer', '… uma «enumeration» com os valores possíveis'], a: 0,
+  e: 'Solução oficial: **12**. Um valor com formato próprio (dinheiro, código, data) é um **atributo** cujo tipo é um «dataType» (Valor, Código, Data). Não é uma classe: não tem identidade nem relações próprias.' },
+{ id: 'm2-p1-10', t: 'seq', l: 2, les: 'seq-frag', src: P1(10),
+  q: 'Completa: “Num diagrama de sequência, a escolha entre comportamentos alternativos, cada um com a sua condição, é representada por…”',
+  o: ['… um fragmento “alt”, com uma guarda em cada operando', '… um fragmento “opt”, com uma guarda no único operando', '… um fragmento “par”, com um operando por comportamento', '… um fragmento “loop”, com a condição de repetição'], a: 0,
+  e: 'Solução oficial: **14**. **alt** = alternativas exclusivas, cada operando com a sua [guarda]. **opt** tem um só operando (faz ou não faz); **par** corre os operandos em paralelo.' },
+{ id: 'm2-p1-11', t: 'seq', l: 2, ctx: LFD, les: 'seq-basics', src: P1(11),
+  q: 'Completa: “A confirmação do pagamento, que o Sistema de Pagamentos envia ao Portal sem esperar resposta, é no diagrama de sequência…”',
+  o: ['… uma mensagem assíncrona', '… uma mensagem de retorno', '… uma mensagem síncrona', '… um fragmento combinado “opt”'], a: 0,
+  e: 'Solução oficial: **16**. Quem envia **sem esperar** resposta envia uma mensagem **assíncrona** (seta aberta). A de retorno (tracejada) é a resposta a uma mensagem síncrona.' },
+{ id: 'm2-p1-12', t: 'seq', l: 3, les: 'seq-basics', src: P1(12), fixed: true,
+  q: 'Completa: “Num diagrama de sequência, a ordem temporal em que as mensagens são trocadas é representada por…”',
+  o: ['… um fragmento combinado “loop”', '… uma mensagem de retorno', '… a numeração das mensagens síncronas entre si', '… nenhuma das opções anteriores se aplica'], a: 3,
+  e: 'Solução oficial: **22, nenhuma**. A ordem temporal é dada pela **posição vertical** das mensagens: o tempo corre de cima para baixo ao longo das lifelines. Nenhuma opção da lista o diz (numerar as mensagens é próprio dos diagramas de comunicação).' },
+{ id: 'm2-p1-13', t: 'stm', l: 2, ctx: LFD, les: 'stm-label', src: P1(13),
+  q: 'Completa: “Na máquina de estados do Pedido, o cancelamento por falta de pagamento no prazo de 10 dias é…”',
+  o: ['… uma transição com um evento temporal', '… uma guarda numa transição', '… uma ação de entrada (“entry”) num estado', '… um estado sem transições de saída'], a: 0,
+  e: 'Solução oficial: **18**. O prazo é um **evento temporal**, `after(10 dias)`, contado desde a entrada em Aguarda pagamento (cuja ação de entrada é notificar o orçamento).' },
+{ id: 'm2-p1-14', t: 'stm', l: 2, ctx: LFD, les: 'stm-basics', src: P1(14),
+  q: 'Completa: “Na máquina de estados do Pedido, os estados em que o pedido pode ficar definitivamente (por exemplo, Levantado ou Cancelado) são…”',
+  o: ['… estados sem transições de saída', '… estados com uma ação de entrada (“entry”)', '… estados compostos, com subestados', '… pseudoestados de escolha (choice)'], a: 0,
+  e: 'Solução oficial: **19**. Um estado de onde **não sai** nenhuma transição é terminal: o pedido fica lá para sempre (como Cancelado, Levantado ou Abandonado).' },
+{ id: 'm2-p1-15', t: 'stm', l: 2, les: 'stm-comp', src: P1(15),
+  q: 'Completa: “Numa máquina de estados, um comportamento executado sempre que se entra num estado, por qualquer transição, é…”',
+  o: ['… uma ação de entrada (“entry”) no estado', '… a ação de cada uma das transições que lá chegam', '… uma guarda numa transição', '… uma atividade “do” no estado'], a: 0,
+  e: 'Solução oficial: **20**. **entry /** corre em **todas** as entradas, venha de onde vier: escreve-se uma vez no estado em vez de se repetir em cada transição (como “entry / notificar requerente” em Pronto). Um “do /” corre enquanto se está no estado.' },
+{ id: 'm2-p1-16', t: 'stm', l: 1, les: 'stm-label', src: P1(16),
+  q: 'Completa: “Numa máquina de estados, a condição que tem de ser verdadeira para uma transição ocorrer quando o seu evento acontece é…”',
+  o: ['… uma guarda numa transição', '… uma transição com um evento temporal', '… uma pré-condição na descrição', '… uma ação de entrada (“entry”)'], a: 0,
+  e: 'Solução oficial: **21**. evento **[guarda]** / ação: a guarda avalia-se quando o evento ocorre e, se for falsa, a transição não dispara. Ex.: `responderCabimentação [decisão = confirmada]`.' },
+
+/* ===== Parte 2: use cases until production starts (faults R05 A, C10 B, R15 C, R90 E) ===== */
+{ id: 'm2-p2-a', t: 'exam2', l: 3, ctx: LFD, les: 'exam2-faults', src: SRC + ', P2', d: UC, fixed: true,
+  q: 'Viewpoint “casos de utilização até à entrada em produção”. Que falha é a associação **R05** (C04: Técnico — C08: Corrigir ficheiro)?',
+  o: FALHA, a: 0,
+  e: 'Solução oficial: **A**. O técnico **pede** a correção dentro de C11 “Avaliar pedido”; quem corrige e submete o novo ficheiro é o **requerente** (R04). O técnico não tem papel nisso, por isso R05 está a mais.' },
+{ id: 'm2-p2-b', t: 'exam2', l: 3, ctx: LFD, les: 'exam2-faults', src: SRC + ', P2', d: UC, fixed: true,
+  q: 'Viewpoint “casos de utilização até à entrada em produção”. Que falha é **C10: Cancelar pedido**, com a associação R07 ao Requerente?',
+  o: FALHA, a: 1,
+  e: 'Solução oficial: **B**. O UoD **não prevê** que o requerente cancele um pedido: os cancelamentos vêm do prazo de 10 dias sem pagamento (C14) e da rejeição da cabimentação (dentro de C13). Retirar C10 arrasta R07, por isso é **uma** só falha.' },
+{ id: 'm2-p2-c', t: 'exam2', l: 3, ctx: LFD, les: 'exam2-faults', src: SRC + ', P2', d: UC, fixed: true,
+  q: 'Viewpoint “casos de utilização até à entrada em produção”. Que falha é a associação **R15** (C03: Docente — C14: Ser informado de pedido cancelado por falta de pagamento)?',
+  o: FALHA, a: 2,
+  e: 'Solução oficial: **C**. Só o **estudante** paga: C14 deve estar ligado ao **Estudante**. A relação existe, mas liga os elementos errados. O docente sabe da rejeição da cabimentação dentro de C13.' },
+{ id: 'm2-p2-d', t: 'exam2', l: 3, ctx: LFD, les: 'exam2-faults', src: SRC + ', P2', d: UC,
+  q: 'No diagrama de casos de utilização do LFD (até à entrada em produção), que omissão aponta a solução oficial?',
+  o: ['E: R90, associação do Requerente a C11 “Avaliar pedido”', 'E: R90, «include» de C07 “Submeter pedido” em C11', 'F: C90 “Recusar pedido”, associado ao Técnico', 'F: C90 “Ser notificado de pedido pronto”, do Requerente'], a: 0,
+  e: 'Solução oficial: **E R90**. No fim da avaliação o requerente recebe a **recusa** ou, se for estudante, o **orçamento**: C11 só termina com essa comunicação, e o Requerente participa nele como ator secundário. A recusa é um desfecho de C11, não um caso próprio; “pronto” já é depois da entrada em produção, fora do viewpoint.' },
+{ id: 'm2-p2-e', t: 'exam2', l: 3, ctx: LFD, les: 'exam2-faults', src: SRC + ', P2', d: UC,
+  q: 'No diagrama de casos de utilização do LFD, **C13: Confirmar cabimentação de pedido** NÃO conta como falha, apesar de o ERP também poder rejeitar. Porquê?',
+  o: ['Tem o nome do cenário principal; rejeitar é um cenário alternativo', 'O ERP é um ator secundário, e esses não têm cenários alternativos', 'A rejeição da cabimentação está fora do âmbito do UoD', 'A rejeição já está modelada em C14, associado ao Docente'], a: 0,
+  e: 'Do comentário da solução: um caso de utilização tem o **nome do seu cenário principal**; a rejeição é um **cenário alternativo** dentro dele, não uma falha. Não gastes uma linha da tabela com isto.' },
+{ id: 'm2-p2-f', t: 'exam2', l: 3, ctx: LFD, les: 'exam2-faults', src: SRC + ', P2', d: UC,
+  q: 'No diagrama de casos de utilização do LFD, porque é que **C14** (ser informado de pedido cancelado por falta de pagamento) é um caso de utilização próprio, e não um passo de C12 “Confirmar pagamento”?',
+  o: ['É desencadeado pelo fim do prazo, não por um pagamento', 'Todo o aviso a um ator tem de ser um caso de utilização', 'Porque é o Sistema de Pagamentos que o inicia', 'Porque C12 só pode ter um ator associado'], a: 0,
+  e: 'Do comentário da solução: C14 é **desencadeado pelo prazo** de 10 dias sem pagamento, e não pela avaliação nem por um pagamento, por isso é um caso próprio. Se houver pagamento, corre C12 e nunca C14.' },
+
+/* ===== Parte 3: domain model (faults C10 B, R07 C, C08 D, R90 E) ===== */
+{ id: 'm2-p3-a', t: 'exam2', l: 3, ctx: LFD, les: 'exam2-faults', src: SRC + ', P3', d: DM, fixed: true,
+  q: 'Viewpoint “informação sobre pedidos e produção”. Que falha é **C10: Envio de Trabalho**, com a associação R08 a Pedido?',
+  o: FALHA, a: 1,
+  e: 'Solução oficial: **B**. O UoD exclui **expressamente** o envio postal do trabalho. O trabalho é levantado no LFD, o que já está em Pedido.dataLevantamento. Retirar C10 arrasta R08: uma só falha.' },
+{ id: 'm2-p3-b', t: 'exam2', l: 3, ctx: LFD, les: 'exam2-faults', src: SRC + ', P3', d: DM, fixed: true,
+  q: 'Viewpoint “informação sobre pedidos e produção”. Que falha é a associação **R07** (C05: Ficheiro de Modelo 1 — 0..1 C09: Impressão)?',
+  o: FALHA, a: 2,
+  e: 'Solução oficial: **C** (multiplicidade). Um ficheiro cuja impressão **falha volta à fila** e é impresso de novo: cada tentativa é uma nova Impressão, com o seu resultado. Do lado da Impressão tem de ser 0..* e não 0..1.' },
+{ id: 'm2-p3-c', t: 'exam2', l: 3, ctx: LFD, les: 'exam2-faults', src: SRC + ', P3', d: DM, fixed: true,
+  q: 'Viewpoint “informação sobre pedidos e produção”. Que falha aponta a solução oficial em **C08: Orçamento**, por causa do atributo `pagamento: boolean`?',
+  o: FALHA, a: 3,
+  e: 'Solução oficial: **D** (C08). O Portal **regista a data** da confirmação do pagamento: o atributo tem de ser `pagamento: Data [0..1]`. O [0..1] cobre os orçamentos ainda por pagar e os dos docentes, que não pagam. Um boolean perderia a data.' },
+{ id: 'm2-p3-d', t: 'exam2', l: 3, ctx: LFD, les: 'exam2-faults', src: SRC + ', P3', d: DM,
+  q: 'No modelo de domínio do LFD, a classe **C07: Impressora** está isolada. Que falha é e como se corrige?',
+  o: ['E: R90, Impressão 0..* — 1 Impressora', 'E: R90, Material 0..* — 1 Impressora', 'B: C07 está a mais e deve sair do modelo', 'F: falta uma classe Técnico ligada a C07'], a: 0,
+  e: 'Solução oficial: **E R90** entre Impressão (0..*) e Impressora (1): o técnico atribui cada ficheiro a uma impressora, e cada impressão é feita numa só. Uma classe isolada é quase sempre o sinal de uma relação em falta. A compatibilidade com o material já está nos atributos de tipo.' },
+{ id: 'm2-p3-e', t: 'exam2', l: 3, ctx: LFD, les: 'cls-aggr', src: SRC + ', P3', d: DM, a: [0, 1],
+  q: 'Seleciona TODOS os elementos que estão CORRETOS no modelo de domínio do LFD.',
+  o: ['R04: composição Pedido ◆— 1..* Ficheiro de Modelo', 'C01: Requerente abstrata, com Estudante e Docente', 'R07: Ficheiro de Modelo 1 — 0..1 Impressão', 'C10: Envio de Trabalho, com dataEnvio'],
+  e: '**R04** (um pedido tem um ou mais ficheiros, que só existem dentro dele) e a generalização de **Requerente** estão certas. R07 tem a multiplicidade errada (devia ser 0..*) e C10 está fora do âmbito.' },
+{ id: 'm2-p3-f', t: 'exam2', l: 3, ctx: LFD, les: 'exam2-faults', src: SRC + ', P3', d: DM,
+  q: 'O UoD do LFD fala de técnicos e de um responsável, mas o modelo de domínio não tem essas classes. Para a solução oficial, isso é…',
+  o: ['Não é falha: o viewpoint não pede informação sobre técnicos', 'F: falta a classe Técnico, ligada a cada Impressão que regista', 'F: falta a classe Responsável, que gere o catálogo de impressoras', 'D: o Requerente devia ser uma classe Utilizador'], a: 0,
+  e: 'A preocupação é a informação “sobre **requerentes, pedidos, orçamentos e impressões**”, e as 4 falhas oficiais são C10 (B), R07 (C), C08 (D) e R90 (E). Lê sempre a preocupação antes de procurar omissões.' },
+
+/* ===== Parte 4: sequence, from the quote to production, success only (faults X07 B, X17 C, X09 D, X90 E) ===== */
+{ id: 'm2-p4-a', t: 'exam2', l: 3, ctx: LFD, les: 'exam2-faults', src: SRC + ', P4', d: SD, fixed: true,
+  q: 'Viewpoint “do orçamento à entrada em produção, com sucesso”. Que falha é a lifeline **X07: Impressora**, com a mensagem X13?',
+  o: FALHA, a: 1,
+  e: 'Solução oficial: **B**. O envio para as impressoras acontece **depois** da entrada em produção, fora do viewpoint. X07 e X13 saem juntas: uma só falha.' },
+{ id: 'm2-p4-b', t: 'exam2', l: 3, ctx: LFD, les: 'seq-frag', src: SRC + ', P4', d: SD, fixed: true,
+  q: 'Viewpoint “do orçamento à entrada em produção, com sucesso”. Que falha é o fragmento **X09**, desenhado como “par”?',
+  o: FALHA, a: 3,
+  e: 'Solução oficial: **D**. Os dois operandos são **alternativos** (o requerente é estudante **ou** docente): o fragmento tem de ser **alt**. Com par, os dois fluxos correriam em paralelo para o mesmo pedido.' },
+{ id: 'm2-p4-c', t: 'exam2', l: 3, ctx: LFD, les: 'exam2-faults', src: SRC + ', P4', d: SD, fixed: true,
+  q: 'Viewpoint “do orçamento à entrada em produção, com sucesso”. Que falha é a mensagem **X17: informarDecisão(pedido, decisão)**, enviada a X03: Estudante?',
+  o: FALHA, a: 2,
+  e: 'Solução oficial: **C**. No operando [requerente é docente] quem recebe a decisão do ERP é o **docente**: X17 tem de ir para **X04: Docente**. A mensagem existe, mas liga os elementos errados.' },
+{ id: 'm2-p4-d', t: 'exam2', l: 3, ctx: LFD, les: 'exam2-faults', src: SRC + ', P4', d: SD,
+  q: 'No diagrama de sequência do LFD (do orçamento à entrada em produção), que mensagem falta no operando do estudante?',
+  o: ['X90 informarConfirmação(pedido): Portal → Estudante, após X12', 'X90 pagar(código): Estudante → Portal, antes de X12', 'X90 confirmarPagamento(código): Portal → Sistema de Pagamentos', 'X90 cancelarPedido(pedido): Portal → Estudante, após 10 dias'], a: 0,
+  e: 'Solução oficial: **E X90**. O UoD diz que “o Portal **confirma ao estudante**”, o que só pode acontecer depois de receber X12. O estudante paga **no Sistema de Pagamentos**, não no Portal, e o cancelamento está fora deste viewpoint.' },
+{ id: 'm2-p4-e', t: 'exam2', l: 2, ctx: LFD, les: 'exam2-faults', src: SRC + ', P4', d: SD,
+  q: 'No diagrama de sequência do LFD (viewpoint “do orçamento à entrada em produção, com sucesso”), porque NÃO se mostra o cancelamento por falta de pagamento nem a rejeição da cabimentação?',
+  o: ['O viewpoint é só o sucesso; esses casos estão na máquina de estados', 'Um diagrama de sequência não pode ter mais de dois operandos', 'São eventos temporais, que a UML não sabe representar', 'São cenários do ERP, que é um ator secundário'], a: 0,
+  e: 'Do comentário da solução: o viewpoint limita-se ao **cenário de sucesso** (“os cancelamentos ficam fora”). Esses casos estão na máquina de estados (T06 e T08). Um fragmento alt pode ter os operandos que forem precisos.' },
+
+/* ===== Parte 5: the request's state machine (faults T14 C, S05 D, T90 E, S90/T91 F) ===== */
+{ id: 'm2-p5-a', t: 'exam2', l: 3, ctx: LFD, les: 'exam2-faults', src: SRC + ', P5', d: SM, fixed: true,
+  q: 'Viewpoint “ciclo de vida de um pedido”. Que falha é a transição **T14: after(30 dias) / informar técnico**, que sai de S05: Em produção?',
+  o: FALHA, a: 2,
+  e: 'Solução oficial: **C**. Os 30 dias contam a partir da notificação de que o pedido está **pronto**: T14 tem de sair de **S08: Pronto**. Um pedido em produção não pode ser dado como abandonado.' },
+{ id: 'm2-p5-b', t: 'exam2', l: 3, ctx: LFD, les: 'stm-comp', src: SRC + ', P5', d: SM, fixed: true,
+  q: 'Viewpoint “ciclo de vida de um pedido”. Que falha é **S05: Em produção**, desenhado como estado composto com S06: Em fila e S07: Em impressão?',
+  o: FALHA, a: 3,
+  e: 'Solução oficial: **D**. “Em fila” e “Em impressão” são estados de **cada ficheiro**, não do pedido: num pedido com vários ficheiros, um imprime enquanto outro espera. S05 tem de ser um estado **simples**; S06, S07, S13 e T09–T11 saem com ele, numa só falha.' },
+{ id: 'm2-p5-c', t: 'exam2', l: 3, ctx: LFD, les: 'exam2-faults', src: SRC + ', P5', d: SM,
+  q: 'Na máquina de estados do Pedido do LFD, o que falta à volta de **S02: Suspenso de novo ficheiro**?',
+  o: ['E: T90 de S02 para S01: submeterNovoFicheiro', 'E: T90 de S02 para S11: after(10 dias)', 'D: S02 devia ser um estado final, sem saídas', 'F: falta um estado “Corrigido” entre S02 e S01'], a: 0,
+  e: 'Solução oficial: **E T90**. Sem ela, um pedido suspenso **nunca volta** a ser avaliado. O nome do evento usa as palavras do UoD: “até o requerente **submeter um novo ficheiro**”.' },
+{ id: 'm2-p5-d', t: 'exam2', l: 3, ctx: LFD, les: 'exam2-faults', src: SRC + ', P5', d: SM,
+  q: 'Que situação do UoD do LFD falta na máquina de estados do Pedido (omissão F)?',
+  o: ['S90 Recusado, com T91 recusarPedido / informar requerente', 'S90 Em correção, com T91 corrigirFicheiro / informar técnico', 'S90 Faturado, com T91 emitirFatura / informar requerente', 'S90 Enviado, com T91 enviarTrabalho / informar requerente'], a: 0,
+  e: 'Solução oficial: **F S90/T91**. “Se o pedido não puder ser impresso, o técnico **recusa-o** e o Portal informa o requerente.” Recusado é diferente de Cancelado: vem de uma **decisão do técnico**, não de um prazo nem da rejeição da cabimentação. Faturação e envio postal estão fora do âmbito.' },
+{ id: 'm2-p5-e', t: 'exam2', l: 2, ctx: LFD, les: 'stm-label', src: SRC + ', P5', d: SM,
+  q: 'Na máquina de estados do Pedido do LFD, **T06: after(10 dias) / informar estudante** NÃO é falha. O que modela?',
+  o: ['O cancelamento por falta de pagamento, por prazo', 'O tempo máximo que o técnico tem para avaliar o pedido', 'O prazo para levantar o trabalho depois de estar pronto', 'O prazo que o ERP tem para responder à cabimentação'], a: 0,
+  e: '“A falta de pagamento no prazo de 10 dias após a notificação do orçamento **cancela** o pedido, e o Portal informa o estudante.” O prazo conta desde a entrada em Aguarda pagamento, cuja **entry** é notificar o requerente. Está certa.' },
+{ id: 'm2-p5-f', t: 'exam2', l: 3, ctx: LFD, les: 'stm-basics', src: SRC + ', P5', d: SM, a: [0, 1, 2],
+  q: 'Seleciona TODOS os estados que, na máquina de estados do Pedido já corrigida, não têm transições de saída.',
+  o: ['S09: Levantado', 'S11: Cancelado', 'S10: Abandonado', 'S08: Pronto'],
+  e: 'Levantado, Cancelado e Abandonado (e o novo Recusado) são **terminais**. Pronto tem duas saídas: entregarTrabalho e, depois de corrigida, a T14 after(30 dias).' },
 ]);
 })();
 
@@ -23480,7 +23816,46 @@ STUDY.ids("ams", ["sys-01",
 "nu-14",
 "nu-15",
 "nu-16",
-"nu-17"]);
+"nu-17",
+"m2-p1-01",
+"m2-p1-02",
+"m2-p1-03",
+"m2-p1-04",
+"m2-p1-05",
+"m2-p1-06",
+"m2-p1-07",
+"m2-p1-08",
+"m2-p1-09",
+"m2-p1-10",
+"m2-p1-11",
+"m2-p1-12",
+"m2-p1-13",
+"m2-p1-14",
+"m2-p1-15",
+"m2-p1-16",
+"m2-p2-a",
+"m2-p2-b",
+"m2-p2-c",
+"m2-p2-d",
+"m2-p2-e",
+"m2-p2-f",
+"m2-p3-a",
+"m2-p3-b",
+"m2-p3-c",
+"m2-p3-d",
+"m2-p3-e",
+"m2-p3-f",
+"m2-p4-a",
+"m2-p4-b",
+"m2-p4-c",
+"m2-p4-d",
+"m2-p4-e",
+"m2-p5-a",
+"m2-p5-b",
+"m2-p5-c",
+"m2-p5-d",
+"m2-p5-e",
+"m2-p5-f"]);
 STUDY.ids("oc", ["perf-01",
 "perf-02",
 "perf-03",

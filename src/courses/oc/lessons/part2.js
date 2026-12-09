@@ -1,7 +1,6 @@
-/* ===== OC lessons for the 2nd test: virtual memory (extra), processor, pipelining, hazards, branches. =====
-   The "adv" lessons (VLIW, multicore, I/O, RAID) are written from past exams only, until the slides arrive. */
+/* ===== OC lessons for the 2nd test: virtual memory (extra), processor, pipelining, hazards, branches,
+   ILP (slides 14), multiprocessors (slides 15-16) and I/O, disks and dependability (slides 17-18). ===== */
 const PIPE = rows => `<div class="diagram">${OCD.render({ pipe: rows })}</div>`;
-const NOSLIDES = '<p class="muted" style="font-size:13px">Resumo feito a partir dos exames anteriores e das fichas; será completado com os slides.</p>';
 STUDY.lessons('oc', [
 /* ---------------- VIRTUAL MEMORY: exam recipes ---------------- */
 { id: 'v-multi', t: 'vm', title: 'Tabelas multinível: quantos níveis e quantas páginas',
@@ -271,7 +270,7 @@ STUDY.lessons('oc', [
   <p><b>Precisa</b>: trata-se a exceção da instrução mais antiga, como se fosse a única. <b>Imprecisa</b>: para-se o pipeline e deixa-se o handler decidir; simplifica o hardware e complica o software, e é inviável em pipelines com multiple issue e execução fora de ordem.</p>`,
   key: 'Exceção é interna; interrupção é externa. Precisa: completa as anteriores, descarta as seguintes.' },
 
-/* ---------------- ADVANCED: ILP from slides 14; the rest from past exams and problem sets ---------------- */
+/* ---------------- ILP: slides 14 ---------------- */
 { id: 'a-vliw', t: 'adv', title: 'VLIW e superescalar',
   html: `<p>Há duas formas de aumentar o paralelismo entre instruções (ILP):</p>
   <ul><li><b>Pipeline mais profundo</b>: menos trabalho por andar, período mais curto.</li>
@@ -320,49 +319,188 @@ STUDY.lessons('oc', [
   <p><b>Porque não deixar tudo ao compilador?</b> Há stalls imprevisíveis (misses na cache), saltos que só se conhecem em execução, e cada implementação da ISA tem latências diferentes.</p>
   <p><b>Limites</b>: dependências verdadeiras, aliasing de ponteiros, janela de instruções limitada e atrasos de memória. Esta complexidade gasta muita energia, por isso hoje preferem-se <b>vários cores mais simples</b>.</p>`,
   key: 'Executa fora de ordem, faz commit por ordem. Especula e, se errar, descarta.' },
-{ id: 'a-mp', t: 'adv', title: 'Multiprocessadores: UMA, NUMA e coerência',
-  html: `<ul><li><b>UMA</b>: todos os processadores acedem à memória com o <b>mesmo tempo</b>.</li>
-  <li><b>NUMA</b>: memória partilhada, mas <b>fisicamente distribuída</b>: o tempo depende da zona acedida.</li>
-  <li><b>Message passing</b>: cada um tem a sua memória e comunica por mensagens.</li></ul>
-  <p>Com caches privadas é preciso <b>coerência</b>: todas as caches veem o valor mais recente de cada bloco. A <b>consistência</b> define <b>quando</b> os valores se tornam visíveis aos outros.</p>
-  <p><b>Snooping com invalidação</b>: quando um core escreve num bloco partilhado, envia um sinal no barramento e as outras cópias são invalidadas.</p>
-  <p>Exemplo: P1 faz <code>A = 1; if (B == 0) X++;</code> e P2 faz <code>B = 1; if (A == 0) X++;</code>, tudo a 0 no início. Se cada processador faz os acessos pela ordem do programa e cada escrita fica logo visível ao outro, quem lê por último já vê um 1, e X fica 0 ou 1. Se uma escrita pode ficar atrasada (por exemplo num buffer), os dois podem ler 0 e X chega a <b>2</b>.</p>
-  <p>Multithreading, num core com várias unidades funcionais:</p>
-  <ul><li><b>Coarse-grain</b>: só troca de thread num stall longo (por exemplo um miss).</li>
-  <li><b>Fine-grain</b>: troca de thread a cada ciclo. Instruções vizinhas no pipeline são de threads diferentes, por isso reduz a necessidade de forwarding. Em cada ciclo só emite de <b>uma</b> thread.</li>
-  <li><b>SMT</b> (simultaneous multithreading): no mesmo ciclo pode emitir instruções de <b>várias</b> threads, e assim desperdiça menos slots.</li></ul>
-  ${NOSLIDES}`,
-  key: 'UMA: tempo igual. NUMA: depende da região. Escrita partilhada invalida as outras cópias.' },
-{ id: 'a-par', t: 'adv', title: 'Paralelizar: dividir o trabalho e medir o speedup',
-  html: `<p>Dividir N elementos por P threads: <b>RANGE = N / P</b>, e a thread k faz de k × RANGE até (k+1) × RANGE − 1.</p>
-  <p><b>O tempo paralelo é o da thread mais lenta</b>, mais o que for sequencial e a sincronização.</p>
-  <p>Exemplo: soma de 1000 elementos em 10 threads, cada soma T, <code>synch</code> 11T. Sequencial = 1000T. Paralelo: 100T (somas) + 11T (synch) + 9T (a thread 0 junta as outras 9 somas) = 120T. Speedup = 1000/120 ≈ <b>8</b>.</p>
-  <p>Mau balanceamento: 400 números por 4 processos, um com o dobro dos outros: x + x + x + 2x = 400, x = 80, o mais lento faz 160. Speedup = 400/160 = <b>2,5</b>.</p>
-  <p><b>Caches</b>: cada thread deve trabalhar numa zona contínua e sua, para reduzir o tráfego de coerência. Acumula numa variável <b>local</b> e só escreve o resultado na variável partilhada no fim.</p>
-  <p><b>Barramento partilhado</b>: as transferências entre as caches e a memória passam uma de cada vez. Se uma iteração demora 65 ns num core, dos quais 25 ns são transferências, com muitos cores o cálculo divide-se mas os 25 ns não. No máximo sai uma iteração a cada 25 ns: speedup ≤ 65 / 25 = <b>2,6</b>, mesmo com 4 cores.</p>
-  ${NOSLIDES}`,
+/* ---------------- MULTIPROCESSORS: slides 15 (thread-level parallelism) and 16 (message passing), problem set IX ---------------- */
+{ id: 'a-mp', t: 'mp', title: 'Memória partilhada: UMA, NUMA e sincronização',
+  html: `<p>O ILP agressivo (escalonamento dinâmico, especulação) gasta muita <b>energia</b>. A alternativa é pôr vários processadores (cores) no mesmo chip: um <b>multicore</b>.</p>
+  <p>Um multiprocessador serve para duas coisas:</p>
+  <ul><li><b>Throughput</b>: correr muitos programas independentes ao mesmo tempo (job-level parallelism).</li>
+  <li><b>Tempo de um só programa</b>: se o programa for escrito para correr em paralelo.</li></ul>
+  <p><b>Shared Memory Multiprocessor (SMP)</b>: todos os processadores veem <b>um só espaço de endereços</b> e comunicam por <b>loads e stores</b> em variáveis partilhadas. Como dois podem mexer no mesmo dado, o acesso coordena-se com <b>locks</b> (sincronização).</p>
+  <div class="tbl-wrap"><table><tr><th></th><th>UMA</th><th>NUMA</th></tr>
+  <tr><td>Memória</td><td>uma memória ligada a todos pela rede</td><td>cada processador tem uma parte; o conjunto é partilhado</td></tr>
+  <tr><td>Tempo de acesso</td><td><b>igual</b> para qualquer endereço</td><td>a memória <b>local</b> é mais rápida do que a remota</td></tr>
+  <tr><td>Prós e contras</td><td>mais fácil de programar</td><td>escala para mais processadores, mas programa-se pior</td></tr></table></div>
+  <p><b>Exemplo dos slides</b>: somar 100 000 números com 100 processadores UMA. Cada um soma 1000 (<code>sum[Pn]</code>). Depois faz-se uma <b>redução</b>: metade dos processadores soma pares de resultados, depois um quarto, e assim por diante (log₂ 100 ≈ 7 passos). Entre passos chama-se <code>synch()</code>: quem lê <code>sum[Pn + half]</code> tem de esperar que o outro o tenha escrito.</p>
+  <p><code>synch()</code> é uma <b>barreira</b>: cada processador para ali até <b>todos</b> lá chegarem. Nos slides faz-se com dois spin-locks: <code>arrive</code> conta quem chega; o último abre <code>depart</code>; o último a sair volta a abrir <code>arrive</code>, para a barreira poder ser usada outra vez.</p>
+  <p>Para os locks funcionarem o hardware dá:</p>
+  <ul><li><b>Arbitragem</b>: só um processador acede a uma palavra de cada vez; o barramento decide quem ganha.</li>
+  <li><b>Operações atómicas</b>: ler e modificar uma posição sem que outro se meta pelo meio (no RISC-V, a extensão A).</li></ul>`,
+  key: 'SMP: um espaço de endereços e locks. UMA: tempo igual. NUMA: a memória local é mais rápida.' },
+{ id: 'a-par', t: 'mp', title: 'Paralelizar: speedup, Amdahl e balanceamento',
+  html: `<p>Escrever programas paralelos é difícil: é preciso <b>dividir</b> o trabalho, <b>coordenar</b> as tarefas e pagar a <b>comunicação</b>. Se o ganho for pequeno, mais vale um processador mais rápido.</p>
+  <p><b>Lei de Amdahl</b> com P processadores e uma fração f paralelizável: speedup = 1 / ((1 − f) + f / P). A parte sequencial manda:</p>
+  <ul><li>Para speedup 90 com 100 processadores, a parte sequencial tem de ser ≤ 0,1 %.</li>
+  <li>Somar 10 escalares (sequencial) e duas matrizes 10×10 (100 somas, paralelas): com 10 processadores, 110 / (10 + 10) = <b>5,5</b>; com 100, só 10.</li>
+  <li>Com matrizes 100×100 (10 000 somas): 10 processadores dão 9,9 e 100 dão <b>91</b>.</li></ul>
+  <ul><li><b>Strong scaling</b>: speedup com o problema do <b>mesmo tamanho</b>. É o mais difícil.</li>
+  <li><b>Weak scaling</b>: o problema cresce <b>na proporção</b> do número de processadores. Por isso é falso dizer que Amdahl não se aplica a computadores paralelos: o speedup linear só aparece com weak scaling.</li></ul>
+  <p><b>O tempo paralelo é o da thread mais lenta</b>, mais a sincronização e o que for sequencial. Dividir N elementos por P threads: <b>RANGE = N / P</b>, e a thread k faz de k × RANGE até (k + 1) × RANGE − 1.</p>
+  <p>Exemplo: soma de 1000 elementos em 10 threads, cada soma T, <code>synch</code> 11T. Sequencial = 1000T. Paralelo: 100T (somas) + 11T (synch) + 9T (a thread 0 junta as outras 9 somas) = 120T. Speedup = 1000 / 120 ≈ <b>8</b>.</p>
+  <p><b>Balanceamento</b>: um só processador com o dobro do trabalho quase corta o speedup a meio. 400 números por 4 processos, um com o dobro: x + x + x + 2x = 400, x = 80, o mais lento faz 160. Speedup = 400 / 160 = <b>2,5</b> em vez de 4.</p>
+  <p><b>Caches</b>: cada thread deve trabalhar numa <b>zona contínua e sua</b> (fatias, não intercalado), para cada bloco ficar numa só cache e não haver tráfego de coerência. Acumula numa variável <b>local</b> e escreve na partilhada só no fim.</p>
+  <p><b>Barramento partilhado</b> (Ficha IX, 3): uma iteração demora 65 ns num core. Cada bloco de 16 B tem 4 floats, por isso cada vetor dá 1 miss em 4 acessos (hit rate 75 %): por iteração lê-se 1 bloco e escreve-se de volta ¼ de bloco do <code>a</code>, 1,25 × 20 ns = 25 ns de transferências. Com muitos cores o cálculo divide-se mas o barramento não: no máximo uma iteração a cada 25 ns, speedup ≤ 65 / 25 = <b>2,6</b>, mesmo com 4 cores.</p>`,
   key: 'Speedup = sequencial / (thread mais lenta + sincronização + parte sequencial).' },
-{ id: 'a-io', t: 'adv', title: 'Entradas/saídas: polling, interrupções e DMA',
-  html: `<ul><li><b>Polling</b>: o CPU verifica periodicamente o estado do dispositivo. Razoável em controladores simples, com pouca carga e CPU disponível.</li>
-  <li><b>Interrupções</b>: o dispositivo avisa o CPU quando precisa dele. Servem quando a resposta tem de ser imediata.</li>
-  <li><b>DMA</b> (Direct Memory Access): um controlador transfere blocos entre o dispositivo e a memória <b>sem intervenção contínua do CPU</b>, que só é avisado no fim. Compensa com muitos dados por transferência (disco, placa gráfica), não com um rato.</li></ul>
+{ id: 'a-coh', t: 'mp', title: 'Coerência de caches: snooping',
+  html: `<p>Com caches privadas, dois cores podem ter <b>cópias do mesmo bloco</b>. Se o core 1 escreve X = 1, o core 2 continua a ler X = 0 da sua cache: é o problema da <b>coerência</b>.</p>
+  <ul><li><b>Coerência</b>: <b>que valor</b> um load devolve. Uma leitura devolve o valor escrito mais recentemente, e as escritas na mesma posição são vistas por todos <b>pela mesma ordem</b> (serialização).</li>
+  <li><b>Consistência</b>: <b>quando</b> uma escrita fica visível aos outros, e em que ordem relativa a outras posições.</li></ul>
+  <p>Replicar e migrar dados para as caches reduz latência e tráfego, mas é exatamente isso que complica a coerência.</p>
+  <p><b>Snooping</b>: cada controlador de cache espia o barramento para saber se tem uma cópia do bloco pedido. Se dois escrevem ao mesmo tempo, o árbitro do barramento escolhe um: isso dá a serialização. Há duas formas de tratar uma escrita:</p>
+  <div class="tbl-wrap"><table><tr><th>Write-invalidate</th><th>Write-update (broadcast)</th></tr>
+  <tr><td>Quem escreve manda invalidar; as outras caches marcam a cópia como inválida</td><td>Quem escreve envia o valor novo; todas as cópias são atualizadas</td></tr>
+  <tr><td>Usa o barramento só na <b>1.ª escrita</b>: menos tráfego</td><td><b>Todas</b> as escritas vão ao barramento: mais tráfego</td></tr>
+  <tr><td>Vários leitores, um só escritor</td><td>Os valores novos chegam mais cedo às outras caches</td></tr></table></div>
+  <p><b>Exemplo dos slides</b> (write-invalidate): os dois cores leem X = 0. O core 1 escreve X = 1 e a cópia do core 2 fica inválida. Quando o core 2 lê X tem um <b>miss</b>, e é o core 1 que responde com X = 1 (e atualiza a L2).</p>
+  <p><b>Contar misses</b> (Ficha IX, 1.1): P1 faz <code>X[0]++; Y = X[0]; X[1] = Y + 2;</code> e P2 faz <code>X[0] = 5; X[1] += 2;</code>, tudo no mesmo bloco. No melhor caso um corre todo antes do outro: <b>2 misses</b>, um por processador. No pior caso alternam, e cada escrita de um invalida a cópia do outro: <b>5 misses</b>.</p>
+  <p><b>Consistência</b> (Ficha IX, 1.2): P1 faz <code>A = 1; if (B == 0) X++;</code> e P2 faz <code>B = 1; if (A == 0) X++;</code>. Se cada um faz os acessos por ordem e as escritas ficam logo visíveis, quem lê por último já vê um 1: X fica 0 ou 1. Se uma escrita pode ficar atrasada (por exemplo num buffer), os dois leem 0 e X chega a <b>2</b>.</p>`,
+  key: 'Coerência: que valor se lê. Consistência: quando a escrita se vê. Write-invalidate invalida as outras cópias.' },
+{ id: 'a-mt', t: 'mp', title: 'Multithreading: coarse, fine e SMT',
+  html: `<p><b>Hardware multithreading</b>: várias threads partilham as unidades funcionais de <b>um só processador</b>. Quando uma está parada (dependência, miss, salto), outra usa o pipeline.</p>
+  <ul><li><b>Duplica-se</b> o estado de cada thread: banco de registos, PC, buffer de instruções e de stores.</li>
+  <li><b>Partilham-se</b> as caches e a TLB (os miss rates podem subir) e a memória, através da memória virtual.</li>
+  <li>Trocar de thread tem de ser <b>barato</b>.</li></ul>
+  <div class="tbl-wrap"><table><tr><th></th><th>Coarse-grain</th><th>Fine-grain</th><th>SMT</th></tr>
+  <tr><td>Quando troca</td><td>só em stalls <b>longos</b> (miss na L2)</td><td><b>a cada ciclo</b>, em round-robin, saltando as paradas</td><td>não troca: emite de <b>várias</b> no mesmo ciclo</td></tr>
+  <tr><td>Vantagem</td><td>a troca não tem de ser grátis; uma thread sozinha quase não abranda</td><td>esconde stalls curtos e longos</td><td>aproveita os slots vazios de um superescalar</td></tr>
+  <tr><td>Desvantagem</td><td>a cada troca o pipeline esvazia e volta a encher</td><td>uma thread pronta espera pelas outras</td><td>precisa de renaming por thread e commit de várias threads</td></tr></table></div>
+  <p>No fine-grain, instruções vizinhas no pipeline são de <b>threads diferentes</b> e não dependem umas das outras: precisa-se de menos forwarding.</p>
+  <p><b>SMT</b> (simultaneous multithreading) usa um processador superescalar com escalonamento dinâmico: há mais unidades funcionais do que o ILP de uma thread consegue usar, por isso enchem-se com instruções de outras. O hyperthreading da Intel é SMT com 2 threads.</p>
+  <p>O Niagara (UltraSPARC T2) tem 8 cores simples, de emissão única e em ordem, cada um fine-grain com 8 threads.</p>
+  <p><b>Contar ciclos</b> (Ficha IX, 2): duas threads com 6 ciclos de trabalho cada (A1 demora 3, B1 e B4 demoram 2) e 2 unidades funcionais. Em SMT, se nunca houver slots vazios, 12 / 2 = <b>6 ciclos</b> é o mínimo, e a ficha mostra que se consegue. Em fine-grain, em cada ciclo só emite uma thread: a outra unidade fica vazia sempre que essa thread não tem duas instruções prontas.</p>`,
+  key: 'Coarse: troca em stalls longos. Fine: troca a cada ciclo. SMT: várias threads no mesmo ciclo.' },
+{ id: 'a-msg', t: 'mp', title: 'Message passing, clusters e cloud',
+  html: `<p><b>Message Passing Multiprocessor (MPP)</b>: cada processador tem o seu <b>espaço de endereços privado</b> e partilha dados <b>enviando e recebendo mensagens</b> (<code>send</code> e <code>receive</code>), que também servem de sincronização.</p>
+  <ul><li><b>Cluster</b>: computadores independentes, cada um com a sua memória e o seu SO, ligados pela rede (Ethernet). Bom para tarefas independentes (servidores web, bases de dados). Disponível, escalável e barato, mas custa a administrar e a rede é lenta comparada com o barramento de um SMP.</li>
+  <li><b>Grid</b>: computadores ligados por redes de longa distância (Internet); distribuem-se unidades de trabalho e recolhem-se os resultados.</li>
+  <li><b>Cloud</b>: o centro de dados como um computador (Warehouse-Scale Computer): centenas de milhares de servidores, rede privada, uma só organização.</li></ul>
+  <p><b>Soma de 100 000 números em 100 nós</b>: distribui-se 1000 a cada um e cada um soma os seus. Depois, em cada passo, a metade de cima <b>envia</b> a sua soma e a metade de baixo <b>recebe e soma</b>. Com 10 nós: P5..P9 enviam a P0..P4; P3 e P4 enviam a P0 e P1; P2 envia a P0; P1 envia a P0. São ⌈log₂ 10⌉ = <b>4 passos</b>.</p>
+  <div class="tbl-wrap"><table><tr><th>Message passing: a favor</th><th>Contra</th></tr>
+  <tr><td>Hardware mais simples: não há coerência de caches</td><td>Enviar e receber é muito mais lento do que uma soma</td></tr>
+  <tr><td>Comunicação <b>explícita</b>: menos surpresas de desempenho</td><td>Difícil portar um programa sequencial: cada comunicação tem de ser prevista</td></tr></table></div>
+  <p>Com memória partilhada coerente é o hardware que descobre o que tem de ser comunicado.</p>
+  <p>Interfaces: <b>MPI</b> (biblioteca de troca de mensagens, a norma na computação científica) e <b>MapReduce</b>/Hadoop nos centros de dados (Map aplica uma função e devolve pares chave-valor; Reduce junta-os).</p>
+  <p><b>Armadilha</b>: não pensar o software para o multiprocessador, por exemplo um único lock para um recurso composto, que serializa acessos que podiam ser paralelos. Usam-se locks mais finos. O mesmo acontece com as <b>Domain-Specific Architectures</b> (hardware especializado, por exemplo para redes neuronais): sem software que as aproveite, não servem.</p>`,
+  key: 'MPP: memória privada e send/receive. Sem coerência, comunicação explícita, mas difícil de portar.' },
+{ id: 'a-net', t: 'mp', title: 'Redes de interligação: topologias',
+  html: `<p>A rede liga processadores, switches e links. Mede-se por <b>latência</b> por mensagem (rede vazia), <b>débito</b> e congestão, e também por custo, energia e facilidade de encaminhar.</p>
+  <ul><li><b>Largura de banda da rede (NB)</b>: soma da largura de banda de todos os links (todas as transferências possíveis ao mesmo tempo).</li>
+  <li><b>Largura de banda de bisseção (BB)</b>: corta-se a rede em duas metades iguais e somam-se os links que atravessam o corte. É o pior caso.</li></ul>
+  <p>Com N nós e links de largura de banda L:</p>
+  <div class="tbl-wrap"><table><tr><th>Topologia</th><th>Links</th><th>NB</th><th>BB</th></tr>
+  <tr><td>Barramento</td><td>1</td><td>L</td><td>L</td></tr>
+  <tr><td>Anel</td><td>N</td><td>N × L</td><td>2 × L</td></tr>
+  <tr><td>Totalmente ligada</td><td>N(N − 1) / 2</td><td>N(N − 1) / 2 × L</td><td>(N/2)² × L</td></tr></table></div>
+  <p>Se um link for tão rápido como o barramento, o anel é só 2 vezes mais rápido no pior caso (BB), mas N vezes no melhor (NB).</p>
+  <p>Exemplo: 8 nós totalmente ligados têm 8 × 7 / 2 = <b>28 links</b> e BB = 4² = <b>16 links</b>; em anel, 8 links e BB = 2.</p>
+  <p>Outras: malha 2D, n-cubo, árvore. Numa <b>árvore</b> simples a bisseção é 1 link (A a falar com C bloqueia B e D). A <b>fat tree</b> engrossa os links perto da raiz e sobe a bisseção; é a rede típica dos centros de dados.</p>
+  <p><b>Falácia</b>: o desempenho de pico acompanha o observado. Há sempre gargalos.</p>`,
+  key: 'NB soma todos os links; BB só os que cruzam o corte ao meio. Anel: BB = 2. Totalmente ligada: BB = (N/2)².' },
+/* ---------------- I/O, DISKS, DEPENDABILITY: slides 17 and 18, problem set X ---------------- */
+{ id: 'a-io', t: 'io', title: 'Entradas/saídas: polling, interrupções e DMA',
+  html: `<p>Um dispositivo de I/O caracteriza-se pelo <b>comportamento</b> (entrada, saída, armazenamento), pelo <b>parceiro</b> (pessoa ou máquina) e pelo <b>débito</b> (bytes/s ou transferências/s). Num sistema de I/O contam o desempenho, a expansibilidade, a <b>fiabilidade</b> (sobretudo no armazenamento), o custo e a segurança.</p>
+  <p>O I/O é gerido pelo <b>SO</b>: vários programas partilham os dispositivos (proteção e escalonamento), e o SO esconde os pormenores. Um processo em modo utilizador não acede diretamente ao I/O.</p>
+  <p>Cada dispositivo tem um <b>controlador</b> com registos de <b>comando</b> (mandar fazer), de <b>estado</b> (o que está a fazer, erros) e de <b>dados</b>. O CPU chega a eles de duas formas:</p>
+  <ul><li><b>Memory-mapped I/O</b>: os registos têm endereços no mesmo espaço da memória; a tradução de endereços impede o acesso fora do kernel.</li>
+  <li><b>Instruções de I/O</b> próprias, que só correm em modo kernel (x86).</li></ul>
+  <div class="tbl-wrap"><table><tr><th>Polling</th><th>Interrupções</th><th>DMA</th></tr>
+  <tr><td>O CPU lê o registo de estado <b>periodicamente</b></td><td>O controlador <b>avisa</b> o CPU quando está pronto ou há erro</td><td>O controlador transfere <b>blocos</b> para a memória sozinho</td></tr>
+  <tr><td>Tempo previsível, hardware barato: sistemas embebidos simples ou de tempo real. Noutros casos desperdiça CPU.</td><td>Como uma exceção, mas <b>assíncrona</b>: atende-se entre instruções; a causa identifica o dispositivo</td><td>O SO dá o endereço inicial; o controlador interrompe <b>só no fim</b> ou num erro</td></tr></table></div>
+  <p>Com polling e interrupções é o <b>CPU</b> que copia os dados entre a memória e os registos do dispositivo: caro em dispositivos rápidos. O DMA compensa quando cada transferência leva muitos dados (disco, placa gráfica), não num rato.</p>
   <p>Exemplo: um termóstato pode fazer polling, porque a temperatura muda devagar. Um piloto automático precisa de interrupções: um sensor que deteta uma mudança não pode esperar pela próxima verificação.</p>
-  <p>Ao atender uma interrupção, guarda-se o registo Status e desativam-se as de <b>prioridade mais baixa</b>, para não interromperem o tratamento da atual. Ao repor o Status no fim, as pendentes são atendidas.</p>
-  <p>O DMA escreve na memória, por isso <b>pode alterar posições guardadas em cache</b>: há um problema de coerência.</p>
-  <p>Em geral, um processo em modo utilizador não acede diretamente ao I/O: passa pelo sistema operativo.</p>
-  <p>Num disco magnético o tempo de acesso soma seek (colocar a cabeça), latência rotacional, transferência e controlador. A <b>latência rotacional média é meia volta</b>: a 15 000 rpm, uma volta dura 60 / 15 000 = 4 ms, logo a média é 2 ms.</p>
-  <p><b>Gargalo</b>: o débito de I/O é o do elo mais fraco. Exemplo: o CPU aguenta 2 × 10⁹ / 250 000 = 8000 operações/s, e cada disco 112 MB/s / 64 KB = 1750 leituras/s. Com 4 discos em RAID 0 (7000/s) o disco limita; com 5 (8750/s) já não.</p>
-  ${NOSLIDES}`,
-  key: 'Polling pergunta, interrupção avisa, DMA transfere sem ocupar o CPU.' },
-{ id: 'a-raid', t: 'adv', title: 'RAID e fiabilidade',
-  html: `<p>Com muitos discos, algum falha. O <b>MTTF</b> (Mean Time To Failure) mede a fiabilidade.</p>
-  <ul><li>Falhas esperadas = nº de discos × horas de funcionamento / MTTF.</li>
-  <li>Exemplo: 4000 discos, MTTF 10⁶ h, ano de 9000 h: 4000 × 9000 / 10⁶ = <b>36 falhas/ano</b>.</li></ul>
-  <div class="tbl-wrap"><table><tr><th>Nível</th><th>Como funciona</th><th>Capacidade útil de n discos</th><th>Falha de um disco</th></tr>
-  <tr><td><b>RAID 0</b></td><td>striping, sem redundância</td><td>n</td><td>perde tudo; MTTF = MTTF do disco / n</td></tr>
-  <tr><td><b>RAID 1</b></td><td>espelho</td><td>n / 2</td><td>continua</td></tr>
-  <tr><td><b>RAID 5</b></td><td>paridade distribuída</td><td>n − 1</td><td>continua</td></tr></table></div>
-  <p>Desempenho puro (streaming): RAID 0. Disponibilidade (backup): RAID 5.</p>
-  ${NOSLIDES}`,
-  key: 'Falhas = discos × horas / MTTF. RAID 0 divide o MTTF por n.' },
+  <p><b>Prioridades</b>: dispositivos mais urgentes têm prioridade maior e podem interromper o tratamento de uma menos prioritária. Ao atender uma interrupção guarda-se o registo Status e desativam-se as de <b>prioridade mais baixa</b>; ao repor o Status, as pendentes são atendidas.</p>
+  <p><b>DMA e cache</b>: se o DMA escreve num bloco que está em cache, a cópia fica desatualizada; se a cache é write-back e tem o bloco dirty, o DMA lê da memória um valor velho. Resolve-se com flush desses blocos ou usando zonas não cacheáveis para I/O.</p>
+  <p><b>DMA e memória virtual</b>: o DMA usa endereços <b>físicos</b> (senão o controlador teria de traduzir). Como páginas seguidas na memória virtual podem não o ser na física, parte-se a transferência em pedaços do tamanho de uma página, encadeiam-se várias, ou reservam-se páginas físicas contíguas.</p>`,
+  key: 'Polling pergunta, interrupção avisa, DMA transfere blocos e só avisa no fim.' },
+{ id: 'a-bus', t: 'io', title: 'Barramentos e débito de I/O',
+  html: `<p>Um <b>barramento</b> é um conjunto de fios partilhado por vários subsistemas.</p>
+  <ul><li>A favor: <b>versátil</b> (juntar dispositivos é fácil) e <b>barato</b>.</li>
+  <li>Contra: é um <b>gargalo</b>: a sua largura de banda limita o débito de I/O. A velocidade máxima cai com o <b>comprimento</b> e o <b>número de dispositivos</b>.</li></ul>
+  <p>Tem linhas de <b>dados</b> (endereços e dados) e de <b>controlo</b>. É <b>síncrono</b> se usa um relógio, <b>assíncrono</b> se usa pedido/confirmação (handshaking).</p>
+  <ul><li><b>Processador-memória</b> (Front Side Bus): curto e rápido, feito à medida da memória.</li>
+  <li><b>Barramento de I/O</b> (SATA, USB): mais longo e lento, aceita muitos dispositivos diferentes, liga-se ao outro por uma ponte.</li>
+  <li><b>Backplane</b> (PCI Express): intermediário onde coexistem processador, memória e I/O.</li></ul>
+  <p><b>Projetar</b>: para a <b>latência</b> de uma operação crítica, com o sistema vazio, somam-se as latências dos componentes. Para o <b>débito</b>, procura-se o <b>elo mais fraco</b>, põe-se a trabalhar no máximo e equilibra-se o resto. Com o sistema carregado é preciso teoria de filas ou simulação.</p>
+  <p><b>Receita</b> (Ficha X, 3): cada leitura de 64 KB gasta 100 000 + 150 000 instruções (programa e SO) num CPU de 2 × 10⁹ instruções/s; cada disco transfere 112 MB/s.</p>
+  <ul><li>CPU: 2 × 10⁹ / 250 000 = <b>8000</b> leituras/s.</li>
+  <li>Cada disco: 112 MB/s / 64 KB = <b>1750</b> leituras/s.</li>
+  <li>RAID 0 com 4 discos: 7000/s, os discos limitam. Com 8: 14 000/s, o CPU limita, a 8000/s.</li></ul>
+  <p><b>Armadilhas</b>: o débito de pico quase nunca se atinge (o PCI tem pico de 133 MB/s e sustenta ~80); e passar trabalho para um processador de I/O pode custar mais do que fazê-lo no CPU, porque ele é mais lento.</p>
+  <p>Nos sistemas de <b>tempo real hard</b> o que importa é cumprir <b>sempre</b> o prazo, não a média nem o throughput.</p>`,
+  key: 'Latência: soma-se o caminho. Débito: manda o elo mais fraco.' },
+{ id: 'a-disk', t: 'io', title: 'Discos magnéticos e flash',
+  html: `<p>O disco é o nível mais baixo da hierarquia de memória: <b>não volátil</b>, grande, barato e lento. Tem pratos com superfícies magnéticas, divididas em <b>pistas</b> e estas em <b>setores</b> (a unidade mínima, tipicamente 512 B). Um <b>cilindro</b> são as pistas sob as cabeças em todas as superfícies.</p>
+  <p><b>Tempo de acesso = seek + latência rotacional + transferência + controlador</b>:</p>
+  <ul><li><b>Seek</b>: pôr a cabeça na pista (3 a 13 ms em média). O valor do fabricante conta todos os seeks possíveis; com localidade o real é menor.</li>
+  <li><b>Latência rotacional</b>: esperar que o setor passe debaixo da cabeça. Em média <b>meia volta</b>: 0,5 × 60 / rpm. A 15 000 rpm, uma volta dura 4 ms, a média é 2 ms; a 5400 rpm é 5,6 ms.</li>
+  <li><b>Transferência</b>: tamanho / débito (70 a 125 MB/s).</li>
+  <li><b>Controlador</b>: o overhead do controlador (menos de 0,2 ms).</li></ul>
+  <p>Exemplo (Ficha X, 4): 15 000 rpm, seek 2,9 ms, 112 MB/s, leituras aleatórias de 64 KB: 2,9 + 2 + 0,57 ≈ 5,5 ms, cerca de 182 leituras/s por disco. Em leituras <b>sequenciais</b> não há seek nem rotação: 112 MB/s / 64 KB ≈ 1750 por disco.</p>
+  <p>O controlador tem uma <b>cache</b> que lê setores adiantados (localidade espacial) e evita seeks e rotações. Os discos expõem <b>blocos lógicos</b>: o SO não sabe onde ficam fisicamente, por isso reordenar os pedidos no SO pode até piorar.</p>
+  <p>Quando a largura de banda duplica, a latência só melhora 1,2 a 1,4 vezes.</p>
+  <p><b>Flash</b>: memória semicondutora não volátil, 100 a 1000 vezes mais rápida do que o disco, mais pequena, gasta menos e aguenta choques, mas custa mais por GB (entre o disco e a DRAM).</p>
+  <ul><li><b>NOR</b>: acesso aleatório; código em sistemas embebidos.</li>
+  <li><b>NAND</b>: mais densa e barata, mas acede-se a um bloco de cada vez; pens USB, SSD.</li>
+  <li>Cada célula aguenta um número limitado de escritas: o <b>wear leveling</b> espalha as escritas pelos blocos menos usados.</li></ul>
+  <p><b>Falácia</b>: em débitos usa-se 1 GB = 10⁹ B; em capacidades, 1 GiB = 2³⁰ B ≈ 1,075 × 10⁹ B. A diferença é de cerca de 7 %.</p>`,
+  key: 'Acesso = seek + meia volta + transferência + controlador. Sequencial não tem seek nem rotação.' },
+{ id: 'a-dep', t: 'io', title: 'Fiabilidade: MTTF, AFR e disponibilidade',
+  html: `<p>Um serviço está ou a <b>funcionar como especificado</b> ou <b>interrompido</b>: passa ao segundo por uma <b>falha</b> e volta ao primeiro pela <b>reparação</b>. Uma <b>avaria</b> (fault) é a falha de um componente; pode ou não derrubar o sistema.</p>
+  <ul><li><b>MTTF</b> (Mean Time To Failure): mede a fiabilidade.</li>
+  <li><b>MTTR</b> (Mean Time To Repair): quanto dura a interrupção.</li>
+  <li><b>MTBF</b> = MTTF + MTTR.</li>
+  <li><b>Disponibilidade = MTTF / (MTTF + MTTR)</b>.</li></ul>
+  <p>Exemplo: MTTF 999 h e MTTR 1 h dão 999 / 1000 = <b>99,9 %</b> de disponibilidade.</p>
+  <p><b>Falácia</b>: um MTTF de 1 200 000 h (≈ 140 anos) não quer dizer que um disco dure 140 anos. É uma média sobre muitos discos:</p>
+  <ul><li><b>AFR</b> (taxa anual de falhas) = horas por ano / MTTF = 8760 / 1 200 000 = <b>0,73 %</b>.</li>
+  <li>Com 1000 discos: 1000 × 8760 / 1 200 000 = <b>7,3 falhas por ano</b>.</li></ul>
+  <p>Em geral, <b>falhas esperadas = discos × horas de funcionamento / MTTF</b>. Exemplo: 4000 discos, MTTF 10⁶ h, ano de 9000 h: 4000 × 9000 / 10⁶ = <b>36</b>.</p>
+  <p>Na prática as taxas medidas são maiores do que as anunciadas (2 % a 4 % contra 0,6 % a 0,8 %).</p>
+  <p>Subir a disponibilidade:</p>
+  <ul><li>Aumentar o MTTF: <b>evitar</b> avarias (componentes melhores), <b>tolerá-las</b> com redundância (detetar ou corrigir; permanentes ou transitórias) e <b>prevê-las</b>.</li>
+  <li>Baixar o MTTR: melhores ferramentas de diagnóstico e reparação.</li></ul>`,
+  key: 'Disponibilidade = MTTF / (MTTF + MTTR). Falhas = discos × horas / MTTF.' },
+{ id: 'a-raid', t: 'io', title: 'RAID: níveis 0 a 6',
+  html: `<p><b>RAID</b>: vários discos baratos vistos como um só, para ganhar <b>desempenho</b> (vários discos a trabalhar em paralelo) e <b>disponibilidade</b> (redundância). Supõe que os discos falham de forma independente (não protege de um incêndio) e, para alta disponibilidade, que se trocam discos a quente.</p>
+  <div class="tbl-wrap"><table><tr><th>Nível</th><th>Como funciona</th><th>Discos</th><th>Falha de um disco</th></tr>
+  <tr><td><b>0</b></td><td>striping, sem redundância</td><td>N</td><td>perde dados; MTTF = MTTF do disco / N</td></tr>
+  <tr><td><b>1</b></td><td>espelho: escreve nos dois, lê do espelho se um falhar</td><td>N + N</td><td>continua</td></tr>
+  <tr><td><b>2</b></td><td>bits espalhados e código corretor (ECC); complexo, não se usa</td><td>N + E</td><td>continua (falhas limitadas)</td></tr>
+  <tr><td><b>3</b></td><td>striping ao byte, um disco de paridade</td><td>N + 1</td><td>reconstrói com a paridade</td></tr>
+  <tr><td><b>4</b></td><td>striping ao bloco, um disco de paridade</td><td>N + 1</td><td>reconstrói com a paridade</td></tr>
+  <tr><td><b>5</b></td><td>como o 4, com a paridade <b>distribuída</b> por todos</td><td>N + 1</td><td>reconstrói; o mais usado</td></tr>
+  <tr><td><b>6</b></td><td>duas paridades (P + Q)</td><td>N + 2</td><td>aguenta <b>duas</b> falhas</td></tr></table></div>
+  <p><b>Capacidade útil</b> de n discos: RAID 0 = n, RAID 1 = n / 2, RAID 5 = n − 1, RAID 6 = n − 2.</p>
+  <p><b>RAID 3 contra RAID 4</b>, numa escrita pequena (um bloco, 4 discos de dados):</p>
+  <ul><li><b>RAID 3</b>: lê os outros 3 discos de dados, calcula a paridade nova com XOR e escreve o dado e a paridade: <b>3 leituras e 2 escritas</b>, usando <b>todos</b> os discos.</li>
+  <li><b>RAID 4</b>: lê só o dado antigo e a paridade antiga. Paridade nova = paridade antiga ⊕ dado antigo ⊕ dado novo. <b>2 leituras e 2 escritas</b>, em <b>2 discos</b>. Uma leitura só lê o disco do bloco.</li></ul>
+  <p>No RAID 4 todas as escritas passam pelo disco de paridade, que vira <b>gargalo</b>. O <b>RAID 5</b> espalha a paridade: escritas em blocos diferentes podem ir em paralelo.</p>
+  <p>Há ainda RAID encaixados (01, 10), com tolerância parecida e melhor desempenho.</p>
+  <p>Desempenho puro (streaming): RAID 0. Disponibilidade (backup): RAID 1 ou 5. Atenção ao custo: na Ficha X, 2, um RAID que custa 1,6 vezes mais só compensa se o que melhora (débito ou disponibilidade) for o que dá dinheiro.</p>`,
+  key: 'RAID 0 divide o MTTF por n. RAID 5: paridade distribuída, perde um disco. RAID 4: escrita pequena = 2 leituras + 2 escritas.' },
+{ id: 'a-ecc', t: 'io', title: 'Paridade e códigos de Hamming',
+  html: `<p>Códigos de deteção e correção de erros estão em todo o lado: CDs, RAID, memória ECC, códigos QR, telemóveis, satélites.</p>
+  <p><b>Bit de paridade</b>: junta-se p = m₁ ⊕ m₂ ⊕ … ⊕ mₖ, para que o número de 1s seja par. Um erro num bit dá paridade ímpar: <b>deteta 1 erro</b>, mas <b>não o corrige</b>, porque não diz qual bit trocou (a palavra errada está à mesma distância de k + 1 palavras válidas).</p>
+  <p><b>Distância de Hamming</b>: o número de bits diferentes. Faz-se o XOR e contam-se os 1s.</p>
+  <ul><li>d(000, 011) = 2, porque 000 ⊕ 011 = 011.</li>
+  <li>d(10101, 11110) = 3, porque o XOR é 01011.</li></ul>
+  <p>Para <b>corrigir t erros</b> em qualquer caso, as palavras válidas têm de estar a uma distância mínima <b>d<sub>min</sub> = 2t + 1</b>: cada uma tem à volta um raio t que não toca no das outras. Com distância d corrigem-se ⌊(d − 1) / 2⌋ erros.</p>
+  <p><b>Hamming (7,4)</b>: 4 bits de dados (d₃ d₂ d₁ d₀) e 3 de paridade (p₂ p₁ p₀), cada um sobre um subconjunto dos dados. Ao ler calcula-se o <b>síndrome</b>:</p>
+  <ul><li>s₂ = d₃ ⊕ d₂ ⊕ d₁ ⊕ p₂</li>
+  <li>s₁ = d₃ ⊕ d₁ ⊕ d₀ ⊕ p₁</li>
+  <li>s₀ = d₂ ⊕ d₁ ⊕ d₀ ⊕ p₀</li></ul>
+  <div class="tbl-wrap"><table><tr><th>s₂s₁s₀</th><td>000</td><td>001</td><td>010</td><td>011</td><td>100</td><td>101</td><td>110</td><td>111</td></tr>
+  <tr><th>Bit errado</th><td>nenhum</td><td>p₀</td><td>p₁</td><td>d₀</td><td>p₂</td><td>d₂</td><td>d₃</td><td>d₁</td></tr></table></div>
+  <p>Cada bit aparece num conjunto diferente de equações, por isso o síndrome aponta o bit a trocar: <b>corrige qualquer erro de 1 bit</b>. 3 bits de paridade para 4 de dados é muito, mas melhora com palavras maiores: (15, 11), (31, 26), (63, 57).</p>
+  <p><b>Reed-Muller / Hadamard</b>: mais redundância para corrigir mais erros. No exemplo dos slides, 3 bits viram 8 com distância 4 entre palavras: corrige ⌊3 / 2⌋ = 1 erro. Para descodificar escolhe-se a palavra válida <b>mais próxima</b>: 0101 1101 está a 1 bit de 0100 1101, que é o 110.</p>`,
+  key: 'Paridade deteta 1 erro. Corrigir t exige distância 2t + 1. O síndrome de Hamming aponta o bit errado.' },
 ]);

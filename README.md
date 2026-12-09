@@ -189,7 +189,7 @@ and so is text inside a formula, a link or `code`. Matching is case-sensitive an
 
 The big exam problems, solved by typing the key values (`src/engine/app-problems.js`; content in `STUDY.problems`, see
 `src/courses/ml/problems.js`). A type has stages: `guided`, `half`, `alone` (`alone: true`: no hints). Each stage is a whole problem:
-`{ id, kind, src, pts, stmt, d, sol, les, steps }`, and each step `{ name, ask, ans, show, c, qs, hints, miss, also, e, les }`.
+`{ id, kind, src, pts, stmt, code, d, sol, les, steps }` (`code`: a code block under the statement), and each step `{ name, ask, ans, show, c, qs, hints, miss, also, e, les }`.
 `sol` is the stage's final result, `{ t, d }` (text and a diagram such as the finished tree), shown on the end screen.
 The end screen also folds out the whole worked solution, every step with its line.
 `ans` is a list (vector) or a list of lists (matrix); `show` has the same shape and marks cells already given.

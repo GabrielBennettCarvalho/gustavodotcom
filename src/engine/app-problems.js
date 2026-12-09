@@ -168,14 +168,14 @@ function Problem() {
   const prog = `<div class="progress" aria-hidden="true">${typed.map(y => `<i class="${y.state === 'clean' ? 'ok' : y.state === 'helped' || y.state === 'revealed' ? 'sk' : y === x ? 'cur' : ''}"></i>`).join('')}</div>`;
   const head = `<div class="qhead"><button class="btn small" data-act="pbQuit" aria-label="Sair do problema">←</button><span class="badge" style="--c:${T.c}"><span class="sw"></span>${T.short}</span><span class="badge kind">${pb.review ? 'Revisão' : PB_KIND[S_.kind]}</span>${prog}<span class="mono muted">${k}/${typed.length}</span></div>`;
   const stmt = `<details class="card pb-stmt" id="pb-stmt" ${pb.stmtOpen ? 'open' : ''}><summary><span class="eyebrow">${esc(S_.src || 'Como no exame')}${S_.pts ? ` · ${pbNum(S_.pts)} valores` : ''}</span><span class="pb-stmt-t">${pb.stmtOpen ? 'Enunciado' : 'Ver enunciado'}</span></summary>
-      <p class="qtext" style="margin-top:6px">${md(S_.stmt)}</p>${S_.d ? `<div class="diagram">${renderD(S_.d)}</div>` : ''}</details>`;
+      <p class="qtext" style="margin-top:6px">${md(S_.stmt)}</p>${S_.code ? codeBlock(S_.code) : ''}${S_.d ? `<div class="diagram">${renderD(S_.d)}</div>` : ''}</details>`;
   const rows = pb.steps.slice(0, pb.i).map(pbRow).join('');   // only what comes before: a later step that is filled in would give away the answer
   return `${head}<div class="pb-lay">${stmt}<div class="pb-main">${rows ? `<div class="pb-work" aria-label="Contas feitas">${rows}</div>` : ''}${pbStep(x, k, typed.length)}</div></div>`;
 }
 function pbSheet(T, S_) {
   const head = `<div class="qhead"><button class="btn small" data-act="pbQuit" aria-label="Sair do problema">←</button><span class="badge" style="--c:${T.c}"><span class="sw"></span>${T.short}</span><span class="badge kind">${pb.review ? 'Revisão' : PB_KIND[S_.kind]}</span></div>`;
   const stmt = `<article class="card pb-stmt"><span class="eyebrow">${esc(S_.src || 'Como no exame')}${S_.pts ? ` · ${pbNum(S_.pts)} valores` : ''}</span>
-      <p class="qtext" style="margin-top:6px">${md(S_.stmt)}</p>${S_.d ? `<div class="diagram">${renderD(S_.d)}</div>` : ''}</article>`;
+      <p class="qtext" style="margin-top:6px">${md(S_.stmt)}</p>${S_.code ? codeBlock(S_.code) : ''}${S_.d ? `<div class="diagram">${renderD(S_.d)}</div>` : ''}</article>`;
   const boxes = pb.steps.map((x, j) => x.state === 'given' ? '' : `<div class="pb-res">${pbGrid(x, j)}${x.msg ? `<p class="pb-msg" role="status">${md(x.msg)}</p>` : ''}</div>`).join('');
   const all = pb.steps.filter(x => x.state !== 'given').length, left = pb.steps.filter(x => x.state === 'todo').length;
   return `${head}<div class="pb-lay">${stmt}<div class="pb-main"><article class="card pb-step" id="pbStep"><span class="eyebrow">Sem passos nem pistas, como no exame</span>

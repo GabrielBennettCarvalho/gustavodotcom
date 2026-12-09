@@ -72,7 +72,10 @@
         "questions/haz.js",
         "questions/ctl.js",
         "questions/adv.js",
+        "questions/mp.js",
+        "questions/io.js",
         "questions/exam2.js",
+        "problems.js",
         "lab.js"
       ]
     },

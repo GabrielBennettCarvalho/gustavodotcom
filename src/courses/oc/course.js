@@ -19,14 +19,16 @@ STUDY.course({
     pipe:  { label: 'Pipelining: ideia, tempos e hazards', short: 'Pipelining', c: 'var(--t-pipe)' },
     haz:   { label: 'Dependências de dados e forwarding', short: 'Dados', c: 'var(--t-haz)' },
     ctl:   { label: 'Saltos, predição e exceções', short: 'Saltos', c: 'var(--t-ctl)' },
-    adv:   { label: 'VLIW, multicore, I/O e RAID', short: 'VLIW e I/O', c: 'var(--t-adv)' },
+    adv:   { label: 'Paralelismo entre instruções: VLIW e superescalar', short: 'ILP', c: 'var(--t-adv)' },
+    mp:    { label: 'Multiprocessadores: memória partilhada, threads e mensagens', short: 'Multicore', c: 'var(--t-mp)' },
+    io:    { label: 'Entradas/saídas, discos e fiabilidade', short: 'I/O e discos', c: 'var(--t-io)' },
     exam2: { label: 'Estilo do 2.º teste', short: 'Teste 2', c: 'var(--t-ocy)' },
   },
   // Parts of the course: each test covers its own topics. Topics for the 2nd test are added here as they arrive.
   parts: [
     { id: 't1', label: '1.º teste', topics: ['perf', 'bits', 'isa', 'comp', 'cache', 'cperf', 'opt', 'exam'],
       past: ['Exame P1 2025/26', 'MAP 1 2025/26', 'Exame P1 2024/25', 'MAP 1 2024/25'] },
-    { id: 't2', label: '2.º teste', topics: ['vm', 'proc', 'pipe', 'haz', 'ctl', 'adv', 'exam2'],
+    { id: 't2', label: '2.º teste', topics: ['vm', 'proc', 'pipe', 'haz', 'ctl', 'adv', 'mp', 'io', 'exam2'],
       past: ['Exame P2 2025/26', 'MAP 2 2025/26', 'Exame P2 2024/25', 'MAP 2 2024/25', 'Exame P2 2023/24', 'MAP 2 2023/24', 'Exame 2 2022/23', 'MAP 2022/23'] },
   ],
   // Past tests the questions come from (newest first), as written at the start of "src".
@@ -136,15 +138,31 @@ STUDY.course({
       sheet: '<p>VLIW: o compilador agrupa; em ordem. Superescalar: o hardware decide; pode ser fora de ordem. IPC = 1 / CPI, pode passar de 1.</p><p>No mesmo pacote lê-se o valor antigo; quem usa um resultado vai num pacote posterior.</p><p>Desenrolar: um salto por N iterações, junta os incrementos e ajusta os offsets. Registos novos em cada cópia eliminam antidependências.</p>' },
     { id: 'oc-dyn', t: 'adv', les: ['a-dyn'], label: 'Escalonamento dinâmico e especulação',
       sheet: '<p>Executa fora de ordem, faz commit por ordem. Estações de reserva guardam instruções à espera de operandos; o reorder buffer guarda resultados até ao commit.</p><p>Especulação: executa já, confirma depois; se errou, descarta. Exceções especulativas esperam pelo commit.</p>' },
-    { id: 'oc-mp', t: 'adv', les: ['a-mp', 'a-par'], label: 'Multicore: UMA/NUMA, coerência e speedup paralelo',
-      seen: ['MAP 2 2025/26', 'Exame P2 2025/26', 'MAP 2 2024/25', 'MAP 2 2023/24', 'Exame P2 2023/24', 'Exame 2 2022/23'],
-      sheet: '<p>UMA: tempo igual. NUMA: depende da região. Escrita partilhada, com snooping: invalida as outras cópias.</p><p>RANGE = N / P. Tempo paralelo = thread mais lenta + sincronização + parte sequencial.</p><p>Acumula numa variável local; escreve na partilhada só no fim.</p>' },
-    { id: 'oc-io', t: 'adv', les: ['a-io'], label: 'I/O: polling, interrupções e DMA',
+    { id: 'oc-mp', t: 'mp', les: ['a-mp'], label: 'Memória partilhada: UMA, NUMA e sincronização',
+      seen: ['MAP 2 2025/26', 'MAP 2 2024/25', 'Exame P2 2023/24'],
+      sheet: '<p>SMP: um só espaço de endereços; os processadores comunicam por loads e stores em variáveis partilhadas, coordenados por locks.</p><p><b>UMA</b>: o mesmo tempo para qualquer endereço. <b>NUMA</b>: memória distribuída, a local é mais rápida; escala mais, programa-se pior.</p><p>Barreira: ninguém passa até todos chegarem. Locks precisam de operações atómicas (ler e escrever sem interrupção).</p>' },
+    { id: 'oc-coh', t: 'mp', les: ['a-coh'], label: 'Coerência de caches e consistência',
+      seen: ['Exame P2 2025/26'],
+      sheet: '<p><b>Coerência</b>: que valor um load devolve (o mais recente; escritas no mesmo sítio vistas pela mesma ordem). <b>Consistência</b>: quando uma escrita fica visível aos outros.</p><p>Snooping: cada cache espia o barramento. <b>Write-invalidate</b>: a escrita invalida as outras cópias (só usa o barramento na 1.ª escrita). <b>Write-update</b>: envia o valor novo a todas (mais tráfego).</p><p>Cada invalidação faz o outro core ter um miss no acesso seguinte.</p>' },
+    { id: 'oc-par', t: 'mp', les: ['a-par'], label: 'Paralelizar: speedup, Amdahl e balanceamento',
+      seen: ['MAP 2 2025/26', 'Exame P2 2025/26', 'MAP 2 2024/25', 'MAP 2 2023/24', 'Exame 2 2022/23'],
+      sheet: '<p>RANGE = N / P. <b>Tempo paralelo = thread mais lenta + sincronização + parte sequencial</b>. Speedup = sequencial / paralelo.</p><p>Amdahl com P processadores: 1 / ((1 − f) + f / P).</p><p>Strong scaling: speedup com o mesmo problema. Weak scaling: o problema cresce com P.</p><p>Fatias contínuas e acumulação numa variável local; um barramento partilhado limita o speedup a T_iteração / T_transferência.</p>' },
+    { id: 'oc-mt', t: 'mp', les: ['a-mt'], label: 'Multithreading: coarse, fine e SMT',
+      seen: ['MAP 2 2025/26'],
+      sheet: '<p>Cada thread tem os seus registos e PC; caches e TLB são partilhadas.</p><p><b>Coarse-grain</b>: troca só em stalls longos (miss na L2); o pipeline esvazia. <b>Fine-grain</b>: troca a cada ciclo, salta as threads paradas; uma só thread por ciclo. <b>SMT</b>: num superescalar, várias threads no mesmo ciclo.</p><p>Contar ciclos: preenche uma tabela ciclo a ciclo com as regras de emissão.</p>' },
+    { id: 'oc-msg', t: 'mp', les: ['a-msg', 'a-net'], label: 'Message passing, clusters e redes de interligação',
+      sheet: '<p>MPP: cada nó tem a sua memória; comunicam com send/receive, que também sincronizam. Sem coerência de caches; comunicação explícita.</p><p>Largura de banda da rede (NB) e de bisseção (BB), com N nós:</p><ul><li>Barramento: NB = BB = 1 link</li><li>Anel: NB = N, BB = 2</li><li>Totalmente ligada: NB = N(N − 1)/2, BB = (N/2)²</li></ul>' },
+    { id: 'oc-io', t: 'io', les: ['a-io', 'a-bus'], label: 'I/O: polling, interrupções, DMA e débito',
       seen: ['MAP 2 2025/26', 'Exame P2 2024/25', 'MAP 2 2023/24', 'Exame P2 2023/24', 'Exame 2 2022/23'],
-      sheet: '<p>Polling: o CPU pergunta. Interrupção: o dispositivo avisa. DMA: transfere blocos sem intervenção contínua do CPU.</p><p>DMA pode alterar posições que estão em cache.</p>' },
-    { id: 'oc-raid', t: 'adv', les: ['a-raid'], label: 'RAID, MTTF e falhas esperadas',
+      sheet: '<p>Polling: o CPU pergunta. Interrupção: o dispositivo avisa. DMA: o controlador transfere blocos sem ocupar o CPU e interrompe no fim.</p><p>DMA e cache: pode deixar cópias desatualizadas. DMA e memória virtual: usa endereços físicos, em pedaços do tamanho de uma página.</p><p>Débito máximo = o do <b>elo mais fraco</b>: operações/s do CPU = instruções/s ÷ instruções por operação; de cada disco = MB/s ÷ tamanho de cada leitura.</p>' },
+    { id: 'oc-disk', t: 'io', les: ['a-disk'], label: 'Tempo de acesso a um disco',
+      seen: ['Exame P2 2023/24'],
+      sheet: '<p><b>Acesso = seek + latência rotacional + transferência + controlador</b>.</p><p>Latência rotacional média = meia volta = 0,5 × 60 / rpm segundos.</p><p>Transferência = tamanho / débito. 1 MB/s de débito usa 10⁶ B.</p>' },
+    { id: 'oc-raid', t: 'io', les: ['a-dep', 'a-raid'], label: 'Fiabilidade, MTTF e RAID',
       seen: ['Exame P2 2025/26', 'Exame P2 2024/25', 'MAP 2 2023/24'],
-      sheet: '<p><b>Falhas = discos × horas / MTTF</b>. RAID 0: MTTF = MTTF do disco / n.</p><p>Capacidade útil: RAID 0 = n, RAID 1 = n/2, RAID 5 = n − 1.</p>' },
+      sheet: '<p><b>Falhas = discos × horas / MTTF</b>. AFR = horas por ano / MTTF. RAID 0: MTTF = MTTF do disco / n.</p><p>Disponibilidade = MTTF / (MTTF + MTTR).</p><p>Capacidade útil: RAID 0 = n, RAID 1 = n/2, RAID 5 = n − 1, RAID 6 = n − 2.</p>' },
+    { id: 'oc-ecc', t: 'io', les: ['a-ecc'], label: 'Paridade e códigos de Hamming',
+      sheet: '<p>Bit de paridade: deteta 1 erro, não corrige. Distância de Hamming = bits diferentes (conta os 1 do XOR).</p><p>Corrigir t erros exige distância mínima 2t + 1; com distância d corrige ⌊(d − 1)/2⌋.</p><p>Hamming (7,4): 3 bits de paridade; o síndrome s₂s₁s₀ diz qual bit trocou (000 = sem erro).</p>' },
   ],
 
   // Levels climb the memory hierarchy: from slow RAM to the registers next to the CPU.
@@ -169,6 +187,32 @@ STUDY.course({
   render: d => OCD.render(d),
 
   extras: [{
+    // Cram round for the week before a test: hard questions of the chosen part, mistakes first, topics interleaved.
+    id: 'ultra',
+    title: 'Modo Intensivo Especial Ultra Mega Pro',
+    desc: '20 perguntas difíceis (níveis 3 e 4) da matéria escolhida, com os temas todos misturados. Primeiro as que já erraste, depois as de exame que ainda não viste. Sem rede.',
+    icon: 'flag',
+    hide: ({ pool }) => pool.filter(q => q.l >= 3).length < 10,
+    meta: ({ pool, peek }) => { const hard = pool.filter(q => q.l >= 3), bad = hard.filter(q => { const s = peek(q.id); return s.w + s.ew > 0 && s.box < 2; }).length;
+      return `${hard.length} difíceis${bad ? ` · ${bad} por corrigir` : ''}`; },
+    questions: ({ pool, peek }) => {
+      const N = 20, past = q => /^(Exame|MAP|Teste)/.test(q.src || '');
+      const hard = pool.filter(q => q.l >= 3), base = hard.length >= N ? hard : pool.filter(q => q.l >= 2);
+      // rank: 0 wrong and not yet fixed · 1 past exam, never seen · 2 never seen · 3 seen, still weak · 4 known
+      const rank = q => { const s = peek(q.id), seen = s.c || s.w || s.ew;
+        return s.w + s.ew > 0 && s.box < 2 ? 0 : !seen && past(q) ? 1 : !seen ? 2 : s.box < 2 ? 3 : 4; };
+      const mix = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+      // one queue per topic, best rank first; each turn takes the best head, ties going to the topic used least,
+      // so mistakes still come first but no big topic (VM, hazards) crowds out the small ones
+      const byT = {}; mix(base).sort((a, b) => rank(a) - rank(b)).forEach(q => (byT[q.t] = byT[q.t] || []).push(q));
+      const lanes = mix(Object.values(byT)), used = new Map(lanes.map(l => [l, 0])), out = [];
+      while (out.length < N && lanes.some(l => l.length)) {
+        const l = lanes.filter(x => x.length).sort((a, b) => rank(a[0]) - rank(b[0]) || used.get(a) - used.get(b))[0];
+        out.push(l.shift()); used.set(l, used.get(l) + 1);
+      }
+      return out;
+    },
+  }, {
     id: 'addrlab',
     title: 'Laboratório de endereços',
     desc: 'Só perguntas com o desenho do endereço: parte-o em tag | índice | offset e vê o que muda quando mexes no bloco ou nas vias.',

@@ -121,4 +121,10 @@ STUDY.questions('oc', [
   q: 'Um ciclo começa uma iteração (F da primeira instrução) no ciclo 3 e a seguinte no ciclo 10. Quantos ciclos demora cada iteração?',
   o: ['7', '10', '13', '8'], a: 0,
   e: 'É a distância entre os dois F da mesma instrução: 10 − 3 = **7**.' },
+{ id: 'pipe-30', t: 'pipe', l: 3, les: 'pi-isa', src: 'Ficha VIII, ex. 3.e',
+  q: 'Este ciclo corre num pipeline de 5 andares com predição perfeita. No início do ciclo de relógio em que se faz o fetch do `add` de uma nova iteração, o que está no registo de pipeline IF/ID?',
+  code: 'Loop: add t1, t2, t1\n      lw  t2, 0(t1)\n      lw  t6, 16(t2)\n      slt t1, t2, t4\n      beq t1, t6, Loop',
+  o: ['A instrução beq e o seu PC + 4', 'A instrução add e o seu PC + 4', 'A instrução slt e os registos lidos', 'O resultado da comparação do beq'], a: 0,
+  e: 'O IF/ID guarda o que o andar F buscou no ciclo **anterior**: com predição perfeita, o fetch antes do `add` foi o do **beq**. Guarda a instrução e o seu **PC + 4**.',
+  w: { 1: 'O add está a ser buscado neste ciclo; só entra no IF/ID no fim dele.', 2: 'Os registos lidos ficam no ID/EX, não no IF/ID.' } },
 ]);

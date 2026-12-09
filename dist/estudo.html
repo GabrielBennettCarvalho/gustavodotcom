@@ -797,9 +797,9 @@ mark.bd-sp{cursor:default;border:0;border-bottom:2px solid var(--good);backgroun
 .dg .u-st{fill:#FBF0DC}
 
 /* OC: topic colours (global, used by chips) */
-:root{ --t-perf:#2F6FDB; --t-bits:#7A4FD0; --t-isa:#0F7A5A; --t-comp:#6B7A1F; --t-cache:#C2410C; --t-cperf:#B4235A; --t-opt:#0E7C8C; --t-vm:#8A5A12; --t-ocx:#C2392F; --t-proc:#3F5FB5; --t-pipe:#1A8A7A; --t-haz:#B8560F; --t-ctl:#A33C8C; --t-adv:#5C6B7A; --t-ocy:#D1344A; }
-@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){ --t-perf:#7EA8FF; --t-bits:#B59BFF; --t-isa:#4FD1A0; --t-comp:#C3D35A; --t-cache:#FF8F5C; --t-cperf:#FF7AAE; --t-opt:#5CD4E3; --t-vm:#E3B25F; --t-ocx:#FF7468; --t-proc:#93AEFF; --t-pipe:#5FD9C6; --t-haz:#FFB070; --t-ctl:#F08CD9; --t-adv:#A9B7C6; --t-ocy:#FF8496; }}
-:root[data-theme="dark"]{ --t-perf:#7EA8FF; --t-bits:#B59BFF; --t-isa:#4FD1A0; --t-comp:#C3D35A; --t-cache:#FF8F5C; --t-cperf:#FF7AAE; --t-opt:#5CD4E3; --t-vm:#E3B25F; --t-ocx:#FF7468; --t-proc:#93AEFF; --t-pipe:#5FD9C6; --t-haz:#FFB070; --t-ctl:#F08CD9; --t-adv:#A9B7C6; --t-ocy:#FF8496; }
+:root{ --t-perf:#2F6FDB; --t-bits:#7A4FD0; --t-isa:#0F7A5A; --t-comp:#6B7A1F; --t-cache:#C2410C; --t-cperf:#B4235A; --t-opt:#0E7C8C; --t-vm:#8A5A12; --t-ocx:#C2392F; --t-proc:#3F5FB5; --t-pipe:#1A8A7A; --t-haz:#B8560F; --t-ctl:#A33C8C; --t-adv:#5C6B7A; --t-mp:#2E7D32; --t-io:#8E5B2A; --t-ocy:#D1344A; }
+@media (prefers-color-scheme: dark){:root:not([data-theme="light"]){ --t-perf:#7EA8FF; --t-bits:#B59BFF; --t-isa:#4FD1A0; --t-comp:#C3D35A; --t-cache:#FF8F5C; --t-cperf:#FF7AAE; --t-opt:#5CD4E3; --t-vm:#E3B25F; --t-ocx:#FF7468; --t-proc:#93AEFF; --t-pipe:#5FD9C6; --t-haz:#FFB070; --t-ctl:#F08CD9; --t-adv:#A9B7C6; --t-mp:#7BD88A; --t-io:#E0A872; --t-ocy:#FF8496; }}
+:root[data-theme="dark"]{ --t-perf:#7EA8FF; --t-bits:#B59BFF; --t-isa:#4FD1A0; --t-comp:#C3D35A; --t-cache:#FF8F5C; --t-cperf:#FF7AAE; --t-opt:#5CD4E3; --t-vm:#E3B25F; --t-ocx:#FF7468; --t-proc:#93AEFF; --t-pipe:#5FD9C6; --t-haz:#FFB070; --t-ctl:#F08CD9; --t-adv:#A9B7C6; --t-mp:#7BD88A; --t-io:#E0A872; --t-ocy:#FF8496; }
 
 /* OC look: same blue as AMS, green "block" token, graph paper like an exam scratch sheet */
 :root[data-course="oc"]{ --token:#13A06F; --grid:rgba(39,71,201,.07); }
@@ -7855,14 +7855,16 @@ STUDY.course({
     pipe:  { label: 'Pipelining: ideia, tempos e hazards', short: 'Pipelining', c: 'var(--t-pipe)' },
     haz:   { label: 'Dependências de dados e forwarding', short: 'Dados', c: 'var(--t-haz)' },
     ctl:   { label: 'Saltos, predição e exceções', short: 'Saltos', c: 'var(--t-ctl)' },
-    adv:   { label: 'VLIW, multicore, I/O e RAID', short: 'VLIW e I/O', c: 'var(--t-adv)' },
+    adv:   { label: 'Paralelismo entre instruções: VLIW e superescalar', short: 'ILP', c: 'var(--t-adv)' },
+    mp:    { label: 'Multiprocessadores: memória partilhada, threads e mensagens', short: 'Multicore', c: 'var(--t-mp)' },
+    io:    { label: 'Entradas/saídas, discos e fiabilidade', short: 'I/O e discos', c: 'var(--t-io)' },
     exam2: { label: 'Estilo do 2.º teste', short: 'Teste 2', c: 'var(--t-ocy)' },
   },
   // Parts of the course: each test covers its own topics. Topics for the 2nd test are added here as they arrive.
   parts: [
     { id: 't1', label: '1.º teste', topics: ['perf', 'bits', 'isa', 'comp', 'cache', 'cperf', 'opt', 'exam'],
       past: ['Exame P1 2025/26', 'MAP 1 2025/26', 'Exame P1 2024/25', 'MAP 1 2024/25'] },
-    { id: 't2', label: '2.º teste', topics: ['vm', 'proc', 'pipe', 'haz', 'ctl', 'adv', 'exam2'],
+    { id: 't2', label: '2.º teste', topics: ['vm', 'proc', 'pipe', 'haz', 'ctl', 'adv', 'mp', 'io', 'exam2'],
       past: ['Exame P2 2025/26', 'MAP 2 2025/26', 'Exame P2 2024/25', 'MAP 2 2024/25', 'Exame P2 2023/24', 'MAP 2 2023/24', 'Exame 2 2022/23', 'MAP 2022/23'] },
   ],
   // Past tests the questions come from (newest first), as written at the start of "src".
@@ -7972,15 +7974,31 @@ STUDY.course({
       sheet: '<p>VLIW: o compilador agrupa; em ordem. Superescalar: o hardware decide; pode ser fora de ordem. IPC = 1 / CPI, pode passar de 1.</p><p>No mesmo pacote lê-se o valor antigo; quem usa um resultado vai num pacote posterior.</p><p>Desenrolar: um salto por N iterações, junta os incrementos e ajusta os offsets. Registos novos em cada cópia eliminam antidependências.</p>' },
     { id: 'oc-dyn', t: 'adv', les: ['a-dyn'], label: 'Escalonamento dinâmico e especulação',
       sheet: '<p>Executa fora de ordem, faz commit por ordem. Estações de reserva guardam instruções à espera de operandos; o reorder buffer guarda resultados até ao commit.</p><p>Especulação: executa já, confirma depois; se errou, descarta. Exceções especulativas esperam pelo commit.</p>' },
-    { id: 'oc-mp', t: 'adv', les: ['a-mp', 'a-par'], label: 'Multicore: UMA/NUMA, coerência e speedup paralelo',
-      seen: ['MAP 2 2025/26', 'Exame P2 2025/26', 'MAP 2 2024/25', 'MAP 2 2023/24', 'Exame P2 2023/24', 'Exame 2 2022/23'],
-      sheet: '<p>UMA: tempo igual. NUMA: depende da região. Escrita partilhada, com snooping: invalida as outras cópias.</p><p>RANGE = N / P. Tempo paralelo = thread mais lenta + sincronização + parte sequencial.</p><p>Acumula numa variável local; escreve na partilhada só no fim.</p>' },
-    { id: 'oc-io', t: 'adv', les: ['a-io'], label: 'I/O: polling, interrupções e DMA',
+    { id: 'oc-mp', t: 'mp', les: ['a-mp'], label: 'Memória partilhada: UMA, NUMA e sincronização',
+      seen: ['MAP 2 2025/26', 'MAP 2 2024/25', 'Exame P2 2023/24'],
+      sheet: '<p>SMP: um só espaço de endereços; os processadores comunicam por loads e stores em variáveis partilhadas, coordenados por locks.</p><p><b>UMA</b>: o mesmo tempo para qualquer endereço. <b>NUMA</b>: memória distribuída, a local é mais rápida; escala mais, programa-se pior.</p><p>Barreira: ninguém passa até todos chegarem. Locks precisam de operações atómicas (ler e escrever sem interrupção).</p>' },
+    { id: 'oc-coh', t: 'mp', les: ['a-coh'], label: 'Coerência de caches e consistência',
+      seen: ['Exame P2 2025/26'],
+      sheet: '<p><b>Coerência</b>: que valor um load devolve (o mais recente; escritas no mesmo sítio vistas pela mesma ordem). <b>Consistência</b>: quando uma escrita fica visível aos outros.</p><p>Snooping: cada cache espia o barramento. <b>Write-invalidate</b>: a escrita invalida as outras cópias (só usa o barramento na 1.ª escrita). <b>Write-update</b>: envia o valor novo a todas (mais tráfego).</p><p>Cada invalidação faz o outro core ter um miss no acesso seguinte.</p>' },
+    { id: 'oc-par', t: 'mp', les: ['a-par'], label: 'Paralelizar: speedup, Amdahl e balanceamento',
+      seen: ['MAP 2 2025/26', 'Exame P2 2025/26', 'MAP 2 2024/25', 'MAP 2 2023/24', 'Exame 2 2022/23'],
+      sheet: '<p>RANGE = N / P. <b>Tempo paralelo = thread mais lenta + sincronização + parte sequencial</b>. Speedup = sequencial / paralelo.</p><p>Amdahl com P processadores: 1 / ((1 − f) + f / P).</p><p>Strong scaling: speedup com o mesmo problema. Weak scaling: o problema cresce com P.</p><p>Fatias contínuas e acumulação numa variável local; um barramento partilhado limita o speedup a T_iteração / T_transferência.</p>' },
+    { id: 'oc-mt', t: 'mp', les: ['a-mt'], label: 'Multithreading: coarse, fine e SMT',
+      seen: ['MAP 2 2025/26'],
+      sheet: '<p>Cada thread tem os seus registos e PC; caches e TLB são partilhadas.</p><p><b>Coarse-grain</b>: troca só em stalls longos (miss na L2); o pipeline esvazia. <b>Fine-grain</b>: troca a cada ciclo, salta as threads paradas; uma só thread por ciclo. <b>SMT</b>: num superescalar, várias threads no mesmo ciclo.</p><p>Contar ciclos: preenche uma tabela ciclo a ciclo com as regras de emissão.</p>' },
+    { id: 'oc-msg', t: 'mp', les: ['a-msg', 'a-net'], label: 'Message passing, clusters e redes de interligação',
+      sheet: '<p>MPP: cada nó tem a sua memória; comunicam com send/receive, que também sincronizam. Sem coerência de caches; comunicação explícita.</p><p>Largura de banda da rede (NB) e de bisseção (BB), com N nós:</p><ul><li>Barramento: NB = BB = 1 link</li><li>Anel: NB = N, BB = 2</li><li>Totalmente ligada: NB = N(N − 1)/2, BB = (N/2)²</li></ul>' },
+    { id: 'oc-io', t: 'io', les: ['a-io', 'a-bus'], label: 'I/O: polling, interrupções, DMA e débito',
       seen: ['MAP 2 2025/26', 'Exame P2 2024/25', 'MAP 2 2023/24', 'Exame P2 2023/24', 'Exame 2 2022/23'],
-      sheet: '<p>Polling: o CPU pergunta. Interrupção: o dispositivo avisa. DMA: transfere blocos sem intervenção contínua do CPU.</p><p>DMA pode alterar posições que estão em cache.</p>' },
-    { id: 'oc-raid', t: 'adv', les: ['a-raid'], label: 'RAID, MTTF e falhas esperadas',
+      sheet: '<p>Polling: o CPU pergunta. Interrupção: o dispositivo avisa. DMA: o controlador transfere blocos sem ocupar o CPU e interrompe no fim.</p><p>DMA e cache: pode deixar cópias desatualizadas. DMA e memória virtual: usa endereços físicos, em pedaços do tamanho de uma página.</p><p>Débito máximo = o do <b>elo mais fraco</b>: operações/s do CPU = instruções/s ÷ instruções por operação; de cada disco = MB/s ÷ tamanho de cada leitura.</p>' },
+    { id: 'oc-disk', t: 'io', les: ['a-disk'], label: 'Tempo de acesso a um disco',
+      seen: ['Exame P2 2023/24'],
+      sheet: '<p><b>Acesso = seek + latência rotacional + transferência + controlador</b>.</p><p>Latência rotacional média = meia volta = 0,5 × 60 / rpm segundos.</p><p>Transferência = tamanho / débito. 1 MB/s de débito usa 10⁶ B.</p>' },
+    { id: 'oc-raid', t: 'io', les: ['a-dep', 'a-raid'], label: 'Fiabilidade, MTTF e RAID',
       seen: ['Exame P2 2025/26', 'Exame P2 2024/25', 'MAP 2 2023/24'],
-      sheet: '<p><b>Falhas = discos × horas / MTTF</b>. RAID 0: MTTF = MTTF do disco / n.</p><p>Capacidade útil: RAID 0 = n, RAID 1 = n/2, RAID 5 = n − 1.</p>' },
+      sheet: '<p><b>Falhas = discos × horas / MTTF</b>. AFR = horas por ano / MTTF. RAID 0: MTTF = MTTF do disco / n.</p><p>Disponibilidade = MTTF / (MTTF + MTTR).</p><p>Capacidade útil: RAID 0 = n, RAID 1 = n/2, RAID 5 = n − 1, RAID 6 = n − 2.</p>' },
+    { id: 'oc-ecc', t: 'io', les: ['a-ecc'], label: 'Paridade e códigos de Hamming',
+      sheet: '<p>Bit de paridade: deteta 1 erro, não corrige. Distância de Hamming = bits diferentes (conta os 1 do XOR).</p><p>Corrigir t erros exige distância mínima 2t + 1; com distância d corrige ⌊(d − 1)/2⌋.</p><p>Hamming (7,4): 3 bits de paridade; o síndrome s₂s₁s₀ diz qual bit trocou (000 = sem erro).</p>' },
   ],
 
   // Levels climb the memory hierarchy: from slow RAM to the registers next to the CPU.
@@ -8005,6 +8023,32 @@ STUDY.course({
   render: d => OCD.render(d),
 
   extras: [{
+    // Cram round for the week before a test: hard questions of the chosen part, mistakes first, topics interleaved.
+    id: 'ultra',
+    title: 'Modo Intensivo Especial Ultra Mega Pro',
+    desc: '20 perguntas difíceis (níveis 3 e 4) da matéria escolhida, com os temas todos misturados. Primeiro as que já erraste, depois as de exame que ainda não viste. Sem rede.',
+    icon: 'flag',
+    hide: ({ pool }) => pool.filter(q => q.l >= 3).length < 10,
+    meta: ({ pool, peek }) => { const hard = pool.filter(q => q.l >= 3), bad = hard.filter(q => { const s = peek(q.id); return s.w + s.ew > 0 && s.box < 2; }).length;
+      return `${hard.length} difíceis${bad ? ` · ${bad} por corrigir` : ''}`; },
+    questions: ({ pool, peek }) => {
+      const N = 20, past = q => /^(Exame|MAP|Teste)/.test(q.src || '');
+      const hard = pool.filter(q => q.l >= 3), base = hard.length >= N ? hard : pool.filter(q => q.l >= 2);
+      // rank: 0 wrong and not yet fixed · 1 past exam, never seen · 2 never seen · 3 seen, still weak · 4 known
+      const rank = q => { const s = peek(q.id), seen = s.c || s.w || s.ew;
+        return s.w + s.ew > 0 && s.box < 2 ? 0 : !seen && past(q) ? 1 : !seen ? 2 : s.box < 2 ? 3 : 4; };
+      const mix = a => { const b = a.slice(); for (let i = b.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+      // one queue per topic, best rank first; each turn takes the best head, ties going to the topic used least,
+      // so mistakes still come first but no big topic (VM, hazards) crowds out the small ones
+      const byT = {}; mix(base).sort((a, b) => rank(a) - rank(b)).forEach(q => (byT[q.t] = byT[q.t] || []).push(q));
+      const lanes = mix(Object.values(byT)), used = new Map(lanes.map(l => [l, 0])), out = [];
+      while (out.length < N && lanes.some(l => l.length)) {
+        const l = lanes.filter(x => x.length).sort((a, b) => rank(a[0]) - rank(b[0]) || used.get(a) - used.get(b))[0];
+        out.push(l.shift()); used.set(l, used.get(l) + 1);
+      }
+      return out;
+    },
+  }, {
     id: 'addrlab',
     title: 'Laboratório de endereços',
     desc: 'Só perguntas com o desenho do endereço: parte-o em tag | índice | offset e vê o que muda quando mexes no bloco ou nas vias.',
@@ -8495,10 +8539,9 @@ LOOP: lw   t2, 0(a0)
 ]);
 
 /* --- courses/oc/lessons/part2.js --- */
-/* ===== OC lessons for the 2nd test: virtual memory (extra), processor, pipelining, hazards, branches. =====
-   The "adv" lessons (VLIW, multicore, I/O, RAID) are written from past exams only, until the slides arrive. */
+/* ===== OC lessons for the 2nd test: virtual memory (extra), processor, pipelining, hazards, branches,
+   ILP (slides 14), multiprocessors (slides 15-16) and I/O, disks and dependability (slides 17-18). ===== */
 const PIPE = rows => `<div class="diagram">${OCD.render({ pipe: rows })}</div>`;
-const NOSLIDES = '<p class="muted" style="font-size:13px">Resumo feito a partir dos exames anteriores e das fichas; será completado com os slides.</p>';
 STUDY.lessons('oc', [
 /* ---------------- VIRTUAL MEMORY: exam recipes ---------------- */
 { id: 'v-multi', t: 'vm', title: 'Tabelas multinível: quantos níveis e quantas páginas',
@@ -8768,7 +8811,7 @@ STUDY.lessons('oc', [
   <p><b>Precisa</b>: trata-se a exceção da instrução mais antiga, como se fosse a única. <b>Imprecisa</b>: para-se o pipeline e deixa-se o handler decidir; simplifica o hardware e complica o software, e é inviável em pipelines com multiple issue e execução fora de ordem.</p>`,
   key: 'Exceção é interna; interrupção é externa. Precisa: completa as anteriores, descarta as seguintes.' },
 
-/* ---------------- ADVANCED: ILP from slides 14; the rest from past exams and problem sets ---------------- */
+/* ---------------- ILP: slides 14 ---------------- */
 { id: 'a-vliw', t: 'adv', title: 'VLIW e superescalar',
   html: `<p>Há duas formas de aumentar o paralelismo entre instruções (ILP):</p>
   <ul><li><b>Pipeline mais profundo</b>: menos trabalho por andar, período mais curto.</li>
@@ -8817,51 +8860,190 @@ STUDY.lessons('oc', [
   <p><b>Porque não deixar tudo ao compilador?</b> Há stalls imprevisíveis (misses na cache), saltos que só se conhecem em execução, e cada implementação da ISA tem latências diferentes.</p>
   <p><b>Limites</b>: dependências verdadeiras, aliasing de ponteiros, janela de instruções limitada e atrasos de memória. Esta complexidade gasta muita energia, por isso hoje preferem-se <b>vários cores mais simples</b>.</p>`,
   key: 'Executa fora de ordem, faz commit por ordem. Especula e, se errar, descarta.' },
-{ id: 'a-mp', t: 'adv', title: 'Multiprocessadores: UMA, NUMA e coerência',
-  html: `<ul><li><b>UMA</b>: todos os processadores acedem à memória com o <b>mesmo tempo</b>.</li>
-  <li><b>NUMA</b>: memória partilhada, mas <b>fisicamente distribuída</b>: o tempo depende da zona acedida.</li>
-  <li><b>Message passing</b>: cada um tem a sua memória e comunica por mensagens.</li></ul>
-  <p>Com caches privadas é preciso <b>coerência</b>: todas as caches veem o valor mais recente de cada bloco. A <b>consistência</b> define <b>quando</b> os valores se tornam visíveis aos outros.</p>
-  <p><b>Snooping com invalidação</b>: quando um core escreve num bloco partilhado, envia um sinal no barramento e as outras cópias são invalidadas.</p>
-  <p>Exemplo: P1 faz <code>A = 1; if (B == 0) X++;</code> e P2 faz <code>B = 1; if (A == 0) X++;</code>, tudo a 0 no início. Se cada processador faz os acessos pela ordem do programa e cada escrita fica logo visível ao outro, quem lê por último já vê um 1, e X fica 0 ou 1. Se uma escrita pode ficar atrasada (por exemplo num buffer), os dois podem ler 0 e X chega a <b>2</b>.</p>
-  <p>Multithreading, num core com várias unidades funcionais:</p>
-  <ul><li><b>Coarse-grain</b>: só troca de thread num stall longo (por exemplo um miss).</li>
-  <li><b>Fine-grain</b>: troca de thread a cada ciclo. Instruções vizinhas no pipeline são de threads diferentes, por isso reduz a necessidade de forwarding. Em cada ciclo só emite de <b>uma</b> thread.</li>
-  <li><b>SMT</b> (simultaneous multithreading): no mesmo ciclo pode emitir instruções de <b>várias</b> threads, e assim desperdiça menos slots.</li></ul>
-  ${NOSLIDES}`,
-  key: 'UMA: tempo igual. NUMA: depende da região. Escrita partilhada invalida as outras cópias.' },
-{ id: 'a-par', t: 'adv', title: 'Paralelizar: dividir o trabalho e medir o speedup',
-  html: `<p>Dividir N elementos por P threads: <b>RANGE = N / P</b>, e a thread k faz de k × RANGE até (k+1) × RANGE − 1.</p>
-  <p><b>O tempo paralelo é o da thread mais lenta</b>, mais o que for sequencial e a sincronização.</p>
-  <p>Exemplo: soma de 1000 elementos em 10 threads, cada soma T, <code>synch</code> 11T. Sequencial = 1000T. Paralelo: 100T (somas) + 11T (synch) + 9T (a thread 0 junta as outras 9 somas) = 120T. Speedup = 1000/120 ≈ <b>8</b>.</p>
-  <p>Mau balanceamento: 400 números por 4 processos, um com o dobro dos outros: x + x + x + 2x = 400, x = 80, o mais lento faz 160. Speedup = 400/160 = <b>2,5</b>.</p>
-  <p><b>Caches</b>: cada thread deve trabalhar numa zona contínua e sua, para reduzir o tráfego de coerência. Acumula numa variável <b>local</b> e só escreve o resultado na variável partilhada no fim.</p>
-  <p><b>Barramento partilhado</b>: as transferências entre as caches e a memória passam uma de cada vez. Se uma iteração demora 65 ns num core, dos quais 25 ns são transferências, com muitos cores o cálculo divide-se mas os 25 ns não. No máximo sai uma iteração a cada 25 ns: speedup ≤ 65 / 25 = <b>2,6</b>, mesmo com 4 cores.</p>
-  ${NOSLIDES}`,
+/* ---------------- MULTIPROCESSORS: slides 15 (thread-level parallelism) and 16 (message passing), problem set IX ---------------- */
+{ id: 'a-mp', t: 'mp', title: 'Memória partilhada: UMA, NUMA e sincronização',
+  html: `<p>O ILP agressivo (escalonamento dinâmico, especulação) gasta muita <b>energia</b>. A alternativa é pôr vários processadores (cores) no mesmo chip: um <b>multicore</b>.</p>
+  <p>Um multiprocessador serve para duas coisas:</p>
+  <ul><li><b>Throughput</b>: correr muitos programas independentes ao mesmo tempo (job-level parallelism).</li>
+  <li><b>Tempo de um só programa</b>: se o programa for escrito para correr em paralelo.</li></ul>
+  <p><b>Shared Memory Multiprocessor (SMP)</b>: todos os processadores veem <b>um só espaço de endereços</b> e comunicam por <b>loads e stores</b> em variáveis partilhadas. Como dois podem mexer no mesmo dado, o acesso coordena-se com <b>locks</b> (sincronização).</p>
+  <div class="tbl-wrap"><table><tr><th></th><th>UMA</th><th>NUMA</th></tr>
+  <tr><td>Memória</td><td>uma memória ligada a todos pela rede</td><td>cada processador tem uma parte; o conjunto é partilhado</td></tr>
+  <tr><td>Tempo de acesso</td><td><b>igual</b> para qualquer endereço</td><td>a memória <b>local</b> é mais rápida do que a remota</td></tr>
+  <tr><td>Prós e contras</td><td>mais fácil de programar</td><td>escala para mais processadores, mas programa-se pior</td></tr></table></div>
+  <p><b>Exemplo dos slides</b>: somar 100 000 números com 100 processadores UMA. Cada um soma 1000 (<code>sum[Pn]</code>). Depois faz-se uma <b>redução</b>: metade dos processadores soma pares de resultados, depois um quarto, e assim por diante (log₂ 100 ≈ 7 passos). Entre passos chama-se <code>synch()</code>: quem lê <code>sum[Pn + half]</code> tem de esperar que o outro o tenha escrito.</p>
+  <p><code>synch()</code> é uma <b>barreira</b>: cada processador para ali até <b>todos</b> lá chegarem. Nos slides faz-se com dois spin-locks: <code>arrive</code> conta quem chega; o último abre <code>depart</code>; o último a sair volta a abrir <code>arrive</code>, para a barreira poder ser usada outra vez.</p>
+  <p>Para os locks funcionarem o hardware dá:</p>
+  <ul><li><b>Arbitragem</b>: só um processador acede a uma palavra de cada vez; o barramento decide quem ganha.</li>
+  <li><b>Operações atómicas</b>: ler e modificar uma posição sem que outro se meta pelo meio (no RISC-V, a extensão A).</li></ul>`,
+  key: 'SMP: um espaço de endereços e locks. UMA: tempo igual. NUMA: a memória local é mais rápida.' },
+{ id: 'a-par', t: 'mp', title: 'Paralelizar: speedup, Amdahl e balanceamento',
+  html: `<p>Escrever programas paralelos é difícil: é preciso <b>dividir</b> o trabalho, <b>coordenar</b> as tarefas e pagar a <b>comunicação</b>. Se o ganho for pequeno, mais vale um processador mais rápido.</p>
+  <p><b>Lei de Amdahl</b> com P processadores e uma fração f paralelizável: speedup = 1 / ((1 − f) + f / P). A parte sequencial manda:</p>
+  <ul><li>Para speedup 90 com 100 processadores, a parte sequencial tem de ser ≤ 0,1 %.</li>
+  <li>Somar 10 escalares (sequencial) e duas matrizes 10×10 (100 somas, paralelas): com 10 processadores, 110 / (10 + 10) = <b>5,5</b>; com 100, só 10.</li>
+  <li>Com matrizes 100×100 (10 000 somas): 10 processadores dão 9,9 e 100 dão <b>91</b>.</li></ul>
+  <ul><li><b>Strong scaling</b>: speedup com o problema do <b>mesmo tamanho</b>. É o mais difícil.</li>
+  <li><b>Weak scaling</b>: o problema cresce <b>na proporção</b> do número de processadores. Por isso é falso dizer que Amdahl não se aplica a computadores paralelos: o speedup linear só aparece com weak scaling.</li></ul>
+  <p><b>O tempo paralelo é o da thread mais lenta</b>, mais a sincronização e o que for sequencial. Dividir N elementos por P threads: <b>RANGE = N / P</b>, e a thread k faz de k × RANGE até (k + 1) × RANGE − 1.</p>
+  <p>Exemplo: soma de 1000 elementos em 10 threads, cada soma T, <code>synch</code> 11T. Sequencial = 1000T. Paralelo: 100T (somas) + 11T (synch) + 9T (a thread 0 junta as outras 9 somas) = 120T. Speedup = 1000 / 120 ≈ <b>8</b>.</p>
+  <p><b>Balanceamento</b>: um só processador com o dobro do trabalho quase corta o speedup a meio. 400 números por 4 processos, um com o dobro: x + x + x + 2x = 400, x = 80, o mais lento faz 160. Speedup = 400 / 160 = <b>2,5</b> em vez de 4.</p>
+  <p><b>Caches</b>: cada thread deve trabalhar numa <b>zona contínua e sua</b> (fatias, não intercalado), para cada bloco ficar numa só cache e não haver tráfego de coerência. Acumula numa variável <b>local</b> e escreve na partilhada só no fim.</p>
+  <p><b>Barramento partilhado</b> (Ficha IX, 3): uma iteração demora 65 ns num core. Cada bloco de 16 B tem 4 floats, por isso cada vetor dá 1 miss em 4 acessos (hit rate 75 %): por iteração lê-se 1 bloco e escreve-se de volta ¼ de bloco do <code>a</code>, 1,25 × 20 ns = 25 ns de transferências. Com muitos cores o cálculo divide-se mas o barramento não: no máximo uma iteração a cada 25 ns, speedup ≤ 65 / 25 = <b>2,6</b>, mesmo com 4 cores.</p>`,
   key: 'Speedup = sequencial / (thread mais lenta + sincronização + parte sequencial).' },
-{ id: 'a-io', t: 'adv', title: 'Entradas/saídas: polling, interrupções e DMA',
-  html: `<ul><li><b>Polling</b>: o CPU verifica periodicamente o estado do dispositivo. Razoável em controladores simples, com pouca carga e CPU disponível.</li>
-  <li><b>Interrupções</b>: o dispositivo avisa o CPU quando precisa dele. Servem quando a resposta tem de ser imediata.</li>
-  <li><b>DMA</b> (Direct Memory Access): um controlador transfere blocos entre o dispositivo e a memória <b>sem intervenção contínua do CPU</b>, que só é avisado no fim. Compensa com muitos dados por transferência (disco, placa gráfica), não com um rato.</li></ul>
+{ id: 'a-coh', t: 'mp', title: 'Coerência de caches: snooping',
+  html: `<p>Com caches privadas, dois cores podem ter <b>cópias do mesmo bloco</b>. Se o core 1 escreve X = 1, o core 2 continua a ler X = 0 da sua cache: é o problema da <b>coerência</b>.</p>
+  <ul><li><b>Coerência</b>: <b>que valor</b> um load devolve. Uma leitura devolve o valor escrito mais recentemente, e as escritas na mesma posição são vistas por todos <b>pela mesma ordem</b> (serialização).</li>
+  <li><b>Consistência</b>: <b>quando</b> uma escrita fica visível aos outros, e em que ordem relativa a outras posições.</li></ul>
+  <p>Replicar e migrar dados para as caches reduz latência e tráfego, mas é exatamente isso que complica a coerência.</p>
+  <p><b>Snooping</b>: cada controlador de cache espia o barramento para saber se tem uma cópia do bloco pedido. Se dois escrevem ao mesmo tempo, o árbitro do barramento escolhe um: isso dá a serialização. Há duas formas de tratar uma escrita:</p>
+  <div class="tbl-wrap"><table><tr><th>Write-invalidate</th><th>Write-update (broadcast)</th></tr>
+  <tr><td>Quem escreve manda invalidar; as outras caches marcam a cópia como inválida</td><td>Quem escreve envia o valor novo; todas as cópias são atualizadas</td></tr>
+  <tr><td>Usa o barramento só na <b>1.ª escrita</b>: menos tráfego</td><td><b>Todas</b> as escritas vão ao barramento: mais tráfego</td></tr>
+  <tr><td>Vários leitores, um só escritor</td><td>Os valores novos chegam mais cedo às outras caches</td></tr></table></div>
+  <p><b>Exemplo dos slides</b> (write-invalidate): os dois cores leem X = 0. O core 1 escreve X = 1 e a cópia do core 2 fica inválida. Quando o core 2 lê X tem um <b>miss</b>, e é o core 1 que responde com X = 1 (e atualiza a L2).</p>
+  <p><b>Contar misses</b> (Ficha IX, 1.1): P1 faz <code>X[0]++; Y = X[0]; X[1] = Y + 2;</code> e P2 faz <code>X[0] = 5; X[1] += 2;</code>, tudo no mesmo bloco. No melhor caso um corre todo antes do outro: <b>2 misses</b>, um por processador. No pior caso alternam, e cada escrita de um invalida a cópia do outro: <b>5 misses</b>.</p>
+  <p><b>Consistência</b> (Ficha IX, 1.2): P1 faz <code>A = 1; if (B == 0) X++;</code> e P2 faz <code>B = 1; if (A == 0) X++;</code>. Se cada um faz os acessos por ordem e as escritas ficam logo visíveis, quem lê por último já vê um 1: X fica 0 ou 1. Se uma escrita pode ficar atrasada (por exemplo num buffer), os dois leem 0 e X chega a <b>2</b>.</p>`,
+  key: 'Coerência: que valor se lê. Consistência: quando a escrita se vê. Write-invalidate invalida as outras cópias.' },
+{ id: 'a-mt', t: 'mp', title: 'Multithreading: coarse, fine e SMT',
+  html: `<p><b>Hardware multithreading</b>: várias threads partilham as unidades funcionais de <b>um só processador</b>. Quando uma está parada (dependência, miss, salto), outra usa o pipeline.</p>
+  <ul><li><b>Duplica-se</b> o estado de cada thread: banco de registos, PC, buffer de instruções e de stores.</li>
+  <li><b>Partilham-se</b> as caches e a TLB (os miss rates podem subir) e a memória, através da memória virtual.</li>
+  <li>Trocar de thread tem de ser <b>barato</b>.</li></ul>
+  <div class="tbl-wrap"><table><tr><th></th><th>Coarse-grain</th><th>Fine-grain</th><th>SMT</th></tr>
+  <tr><td>Quando troca</td><td>só em stalls <b>longos</b> (miss na L2)</td><td><b>a cada ciclo</b>, em round-robin, saltando as paradas</td><td>não troca: emite de <b>várias</b> no mesmo ciclo</td></tr>
+  <tr><td>Vantagem</td><td>a troca não tem de ser grátis; uma thread sozinha quase não abranda</td><td>esconde stalls curtos e longos</td><td>aproveita os slots vazios de um superescalar</td></tr>
+  <tr><td>Desvantagem</td><td>a cada troca o pipeline esvazia e volta a encher</td><td>uma thread pronta espera pelas outras</td><td>precisa de renaming por thread e commit de várias threads</td></tr></table></div>
+  <p>No fine-grain, instruções vizinhas no pipeline são de <b>threads diferentes</b> e não dependem umas das outras: precisa-se de menos forwarding.</p>
+  <p><b>SMT</b> (simultaneous multithreading) usa um processador superescalar com escalonamento dinâmico: há mais unidades funcionais do que o ILP de uma thread consegue usar, por isso enchem-se com instruções de outras. O hyperthreading da Intel é SMT com 2 threads.</p>
+  <p>O Niagara (UltraSPARC T2) tem 8 cores simples, de emissão única e em ordem, cada um fine-grain com 8 threads.</p>
+  <p><b>Contar ciclos</b> (Ficha IX, 2): duas threads com 6 ciclos de trabalho cada (A1 demora 3, B1 e B4 demoram 2) e 2 unidades funcionais. Em SMT, se nunca houver slots vazios, 12 / 2 = <b>6 ciclos</b> é o mínimo, e a ficha mostra que se consegue. Em fine-grain, em cada ciclo só emite uma thread: a outra unidade fica vazia sempre que essa thread não tem duas instruções prontas.</p>`,
+  key: 'Coarse: troca em stalls longos. Fine: troca a cada ciclo. SMT: várias threads no mesmo ciclo.' },
+{ id: 'a-msg', t: 'mp', title: 'Message passing, clusters e cloud',
+  html: `<p><b>Message Passing Multiprocessor (MPP)</b>: cada processador tem o seu <b>espaço de endereços privado</b> e partilha dados <b>enviando e recebendo mensagens</b> (<code>send</code> e <code>receive</code>), que também servem de sincronização.</p>
+  <ul><li><b>Cluster</b>: computadores independentes, cada um com a sua memória e o seu SO, ligados pela rede (Ethernet). Bom para tarefas independentes (servidores web, bases de dados). Disponível, escalável e barato, mas custa a administrar e a rede é lenta comparada com o barramento de um SMP.</li>
+  <li><b>Grid</b>: computadores ligados por redes de longa distância (Internet); distribuem-se unidades de trabalho e recolhem-se os resultados.</li>
+  <li><b>Cloud</b>: o centro de dados como um computador (Warehouse-Scale Computer): centenas de milhares de servidores, rede privada, uma só organização.</li></ul>
+  <p><b>Soma de 100 000 números em 100 nós</b>: distribui-se 1000 a cada um e cada um soma os seus. Depois, em cada passo, a metade de cima <b>envia</b> a sua soma e a metade de baixo <b>recebe e soma</b>. Com 10 nós: P5..P9 enviam a P0..P4; P3 e P4 enviam a P0 e P1; P2 envia a P0; P1 envia a P0. São ⌈log₂ 10⌉ = <b>4 passos</b>.</p>
+  <div class="tbl-wrap"><table><tr><th>Message passing: a favor</th><th>Contra</th></tr>
+  <tr><td>Hardware mais simples: não há coerência de caches</td><td>Enviar e receber é muito mais lento do que uma soma</td></tr>
+  <tr><td>Comunicação <b>explícita</b>: menos surpresas de desempenho</td><td>Difícil portar um programa sequencial: cada comunicação tem de ser prevista</td></tr></table></div>
+  <p>Com memória partilhada coerente é o hardware que descobre o que tem de ser comunicado.</p>
+  <p>Interfaces: <b>MPI</b> (biblioteca de troca de mensagens, a norma na computação científica) e <b>MapReduce</b>/Hadoop nos centros de dados (Map aplica uma função e devolve pares chave-valor; Reduce junta-os).</p>
+  <p><b>Armadilha</b>: não pensar o software para o multiprocessador, por exemplo um único lock para um recurso composto, que serializa acessos que podiam ser paralelos. Usam-se locks mais finos. O mesmo acontece com as <b>Domain-Specific Architectures</b> (hardware especializado, por exemplo para redes neuronais): sem software que as aproveite, não servem.</p>`,
+  key: 'MPP: memória privada e send/receive. Sem coerência, comunicação explícita, mas difícil de portar.' },
+{ id: 'a-net', t: 'mp', title: 'Redes de interligação: topologias',
+  html: `<p>A rede liga processadores, switches e links. Mede-se por <b>latência</b> por mensagem (rede vazia), <b>débito</b> e congestão, e também por custo, energia e facilidade de encaminhar.</p>
+  <ul><li><b>Largura de banda da rede (NB)</b>: soma da largura de banda de todos os links (todas as transferências possíveis ao mesmo tempo).</li>
+  <li><b>Largura de banda de bisseção (BB)</b>: corta-se a rede em duas metades iguais e somam-se os links que atravessam o corte. É o pior caso.</li></ul>
+  <p>Com N nós e links de largura de banda L:</p>
+  <div class="tbl-wrap"><table><tr><th>Topologia</th><th>Links</th><th>NB</th><th>BB</th></tr>
+  <tr><td>Barramento</td><td>1</td><td>L</td><td>L</td></tr>
+  <tr><td>Anel</td><td>N</td><td>N × L</td><td>2 × L</td></tr>
+  <tr><td>Totalmente ligada</td><td>N(N − 1) / 2</td><td>N(N − 1) / 2 × L</td><td>(N/2)² × L</td></tr></table></div>
+  <p>Se um link for tão rápido como o barramento, o anel é só 2 vezes mais rápido no pior caso (BB), mas N vezes no melhor (NB).</p>
+  <p>Exemplo: 8 nós totalmente ligados têm 8 × 7 / 2 = <b>28 links</b> e BB = 4² = <b>16 links</b>; em anel, 8 links e BB = 2.</p>
+  <p>Outras: malha 2D, n-cubo, árvore. Numa <b>árvore</b> simples a bisseção é 1 link (A a falar com C bloqueia B e D). A <b>fat tree</b> engrossa os links perto da raiz e sobe a bisseção; é a rede típica dos centros de dados.</p>
+  <p><b>Falácia</b>: o desempenho de pico acompanha o observado. Há sempre gargalos.</p>`,
+  key: 'NB soma todos os links; BB só os que cruzam o corte ao meio. Anel: BB = 2. Totalmente ligada: BB = (N/2)².' },
+/* ---------------- I/O, DISKS, DEPENDABILITY: slides 17 and 18, problem set X ---------------- */
+{ id: 'a-io', t: 'io', title: 'Entradas/saídas: polling, interrupções e DMA',
+  html: `<p>Um dispositivo de I/O caracteriza-se pelo <b>comportamento</b> (entrada, saída, armazenamento), pelo <b>parceiro</b> (pessoa ou máquina) e pelo <b>débito</b> (bytes/s ou transferências/s). Num sistema de I/O contam o desempenho, a expansibilidade, a <b>fiabilidade</b> (sobretudo no armazenamento), o custo e a segurança.</p>
+  <p>O I/O é gerido pelo <b>SO</b>: vários programas partilham os dispositivos (proteção e escalonamento), e o SO esconde os pormenores. Um processo em modo utilizador não acede diretamente ao I/O.</p>
+  <p>Cada dispositivo tem um <b>controlador</b> com registos de <b>comando</b> (mandar fazer), de <b>estado</b> (o que está a fazer, erros) e de <b>dados</b>. O CPU chega a eles de duas formas:</p>
+  <ul><li><b>Memory-mapped I/O</b>: os registos têm endereços no mesmo espaço da memória; a tradução de endereços impede o acesso fora do kernel.</li>
+  <li><b>Instruções de I/O</b> próprias, que só correm em modo kernel (x86).</li></ul>
+  <div class="tbl-wrap"><table><tr><th>Polling</th><th>Interrupções</th><th>DMA</th></tr>
+  <tr><td>O CPU lê o registo de estado <b>periodicamente</b></td><td>O controlador <b>avisa</b> o CPU quando está pronto ou há erro</td><td>O controlador transfere <b>blocos</b> para a memória sozinho</td></tr>
+  <tr><td>Tempo previsível, hardware barato: sistemas embebidos simples ou de tempo real. Noutros casos desperdiça CPU.</td><td>Como uma exceção, mas <b>assíncrona</b>: atende-se entre instruções; a causa identifica o dispositivo</td><td>O SO dá o endereço inicial; o controlador interrompe <b>só no fim</b> ou num erro</td></tr></table></div>
+  <p>Com polling e interrupções é o <b>CPU</b> que copia os dados entre a memória e os registos do dispositivo: caro em dispositivos rápidos. O DMA compensa quando cada transferência leva muitos dados (disco, placa gráfica), não num rato.</p>
   <p>Exemplo: um termóstato pode fazer polling, porque a temperatura muda devagar. Um piloto automático precisa de interrupções: um sensor que deteta uma mudança não pode esperar pela próxima verificação.</p>
-  <p>Ao atender uma interrupção, guarda-se o registo Status e desativam-se as de <b>prioridade mais baixa</b>, para não interromperem o tratamento da atual. Ao repor o Status no fim, as pendentes são atendidas.</p>
-  <p>O DMA escreve na memória, por isso <b>pode alterar posições guardadas em cache</b>: há um problema de coerência.</p>
-  <p>Em geral, um processo em modo utilizador não acede diretamente ao I/O: passa pelo sistema operativo.</p>
-  <p>Num disco magnético o tempo de acesso soma seek (colocar a cabeça), latência rotacional, transferência e controlador. A <b>latência rotacional média é meia volta</b>: a 15 000 rpm, uma volta dura 60 / 15 000 = 4 ms, logo a média é 2 ms.</p>
-  <p><b>Gargalo</b>: o débito de I/O é o do elo mais fraco. Exemplo: o CPU aguenta 2 × 10⁹ / 250 000 = 8000 operações/s, e cada disco 112 MB/s / 64 KB = 1750 leituras/s. Com 4 discos em RAID 0 (7000/s) o disco limita; com 5 (8750/s) já não.</p>
-  ${NOSLIDES}`,
-  key: 'Polling pergunta, interrupção avisa, DMA transfere sem ocupar o CPU.' },
-{ id: 'a-raid', t: 'adv', title: 'RAID e fiabilidade',
-  html: `<p>Com muitos discos, algum falha. O <b>MTTF</b> (Mean Time To Failure) mede a fiabilidade.</p>
-  <ul><li>Falhas esperadas = nº de discos × horas de funcionamento / MTTF.</li>
-  <li>Exemplo: 4000 discos, MTTF 10⁶ h, ano de 9000 h: 4000 × 9000 / 10⁶ = <b>36 falhas/ano</b>.</li></ul>
-  <div class="tbl-wrap"><table><tr><th>Nível</th><th>Como funciona</th><th>Capacidade útil de n discos</th><th>Falha de um disco</th></tr>
-  <tr><td><b>RAID 0</b></td><td>striping, sem redundância</td><td>n</td><td>perde tudo; MTTF = MTTF do disco / n</td></tr>
-  <tr><td><b>RAID 1</b></td><td>espelho</td><td>n / 2</td><td>continua</td></tr>
-  <tr><td><b>RAID 5</b></td><td>paridade distribuída</td><td>n − 1</td><td>continua</td></tr></table></div>
-  <p>Desempenho puro (streaming): RAID 0. Disponibilidade (backup): RAID 5.</p>
-  ${NOSLIDES}`,
-  key: 'Falhas = discos × horas / MTTF. RAID 0 divide o MTTF por n.' },
+  <p><b>Prioridades</b>: dispositivos mais urgentes têm prioridade maior e podem interromper o tratamento de uma menos prioritária. Ao atender uma interrupção guarda-se o registo Status e desativam-se as de <b>prioridade mais baixa</b>; ao repor o Status, as pendentes são atendidas.</p>
+  <p><b>DMA e cache</b>: se o DMA escreve num bloco que está em cache, a cópia fica desatualizada; se a cache é write-back e tem o bloco dirty, o DMA lê da memória um valor velho. Resolve-se com flush desses blocos ou usando zonas não cacheáveis para I/O.</p>
+  <p><b>DMA e memória virtual</b>: o DMA usa endereços <b>físicos</b> (senão o controlador teria de traduzir). Como páginas seguidas na memória virtual podem não o ser na física, parte-se a transferência em pedaços do tamanho de uma página, encadeiam-se várias, ou reservam-se páginas físicas contíguas.</p>`,
+  key: 'Polling pergunta, interrupção avisa, DMA transfere blocos e só avisa no fim.' },
+{ id: 'a-bus', t: 'io', title: 'Barramentos e débito de I/O',
+  html: `<p>Um <b>barramento</b> é um conjunto de fios partilhado por vários subsistemas.</p>
+  <ul><li>A favor: <b>versátil</b> (juntar dispositivos é fácil) e <b>barato</b>.</li>
+  <li>Contra: é um <b>gargalo</b>: a sua largura de banda limita o débito de I/O. A velocidade máxima cai com o <b>comprimento</b> e o <b>número de dispositivos</b>.</li></ul>
+  <p>Tem linhas de <b>dados</b> (endereços e dados) e de <b>controlo</b>. É <b>síncrono</b> se usa um relógio, <b>assíncrono</b> se usa pedido/confirmação (handshaking).</p>
+  <ul><li><b>Processador-memória</b> (Front Side Bus): curto e rápido, feito à medida da memória.</li>
+  <li><b>Barramento de I/O</b> (SATA, USB): mais longo e lento, aceita muitos dispositivos diferentes, liga-se ao outro por uma ponte.</li>
+  <li><b>Backplane</b> (PCI Express): intermediário onde coexistem processador, memória e I/O.</li></ul>
+  <p><b>Projetar</b>: para a <b>latência</b> de uma operação crítica, com o sistema vazio, somam-se as latências dos componentes. Para o <b>débito</b>, procura-se o <b>elo mais fraco</b>, põe-se a trabalhar no máximo e equilibra-se o resto. Com o sistema carregado é preciso teoria de filas ou simulação.</p>
+  <p><b>Receita</b> (Ficha X, 3): cada leitura de 64 KB gasta 100 000 + 150 000 instruções (programa e SO) num CPU de 2 × 10⁹ instruções/s; cada disco transfere 112 MB/s.</p>
+  <ul><li>CPU: 2 × 10⁹ / 250 000 = <b>8000</b> leituras/s.</li>
+  <li>Cada disco: 112 MB/s / 64 KB = <b>1750</b> leituras/s.</li>
+  <li>RAID 0 com 4 discos: 7000/s, os discos limitam. Com 8: 14 000/s, o CPU limita, a 8000/s.</li></ul>
+  <p><b>Armadilhas</b>: o débito de pico quase nunca se atinge (o PCI tem pico de 133 MB/s e sustenta ~80); e passar trabalho para um processador de I/O pode custar mais do que fazê-lo no CPU, porque ele é mais lento.</p>
+  <p>Nos sistemas de <b>tempo real hard</b> o que importa é cumprir <b>sempre</b> o prazo, não a média nem o throughput.</p>`,
+  key: 'Latência: soma-se o caminho. Débito: manda o elo mais fraco.' },
+{ id: 'a-disk', t: 'io', title: 'Discos magnéticos e flash',
+  html: `<p>O disco é o nível mais baixo da hierarquia de memória: <b>não volátil</b>, grande, barato e lento. Tem pratos com superfícies magnéticas, divididas em <b>pistas</b> e estas em <b>setores</b> (a unidade mínima, tipicamente 512 B). Um <b>cilindro</b> são as pistas sob as cabeças em todas as superfícies.</p>
+  <p><b>Tempo de acesso = seek + latência rotacional + transferência + controlador</b>:</p>
+  <ul><li><b>Seek</b>: pôr a cabeça na pista (3 a 13 ms em média). O valor do fabricante conta todos os seeks possíveis; com localidade o real é menor.</li>
+  <li><b>Latência rotacional</b>: esperar que o setor passe debaixo da cabeça. Em média <b>meia volta</b>: 0,5 × 60 / rpm. A 15 000 rpm, uma volta dura 4 ms, a média é 2 ms; a 5400 rpm é 5,6 ms.</li>
+  <li><b>Transferência</b>: tamanho / débito (70 a 125 MB/s).</li>
+  <li><b>Controlador</b>: o overhead do controlador (menos de 0,2 ms).</li></ul>
+  <p>Exemplo (Ficha X, 4): 15 000 rpm, seek 2,9 ms, 112 MB/s, leituras aleatórias de 64 KB: 2,9 + 2 + 0,57 ≈ 5,5 ms, cerca de 182 leituras/s por disco. Em leituras <b>sequenciais</b> não há seek nem rotação: 112 MB/s / 64 KB ≈ 1750 por disco.</p>
+  <p>O controlador tem uma <b>cache</b> que lê setores adiantados (localidade espacial) e evita seeks e rotações. Os discos expõem <b>blocos lógicos</b>: o SO não sabe onde ficam fisicamente, por isso reordenar os pedidos no SO pode até piorar.</p>
+  <p>Quando a largura de banda duplica, a latência só melhora 1,2 a 1,4 vezes.</p>
+  <p><b>Flash</b>: memória semicondutora não volátil, 100 a 1000 vezes mais rápida do que o disco, mais pequena, gasta menos e aguenta choques, mas custa mais por GB (entre o disco e a DRAM).</p>
+  <ul><li><b>NOR</b>: acesso aleatório; código em sistemas embebidos.</li>
+  <li><b>NAND</b>: mais densa e barata, mas acede-se a um bloco de cada vez; pens USB, SSD.</li>
+  <li>Cada célula aguenta um número limitado de escritas: o <b>wear leveling</b> espalha as escritas pelos blocos menos usados.</li></ul>
+  <p><b>Falácia</b>: em débitos usa-se 1 GB = 10⁹ B; em capacidades, 1 GiB = 2³⁰ B ≈ 1,075 × 10⁹ B. A diferença é de cerca de 7 %.</p>`,
+  key: 'Acesso = seek + meia volta + transferência + controlador. Sequencial não tem seek nem rotação.' },
+{ id: 'a-dep', t: 'io', title: 'Fiabilidade: MTTF, AFR e disponibilidade',
+  html: `<p>Um serviço está ou a <b>funcionar como especificado</b> ou <b>interrompido</b>: passa ao segundo por uma <b>falha</b> e volta ao primeiro pela <b>reparação</b>. Uma <b>avaria</b> (fault) é a falha de um componente; pode ou não derrubar o sistema.</p>
+  <ul><li><b>MTTF</b> (Mean Time To Failure): mede a fiabilidade.</li>
+  <li><b>MTTR</b> (Mean Time To Repair): quanto dura a interrupção.</li>
+  <li><b>MTBF</b> = MTTF + MTTR.</li>
+  <li><b>Disponibilidade = MTTF / (MTTF + MTTR)</b>.</li></ul>
+  <p>Exemplo: MTTF 999 h e MTTR 1 h dão 999 / 1000 = <b>99,9 %</b> de disponibilidade.</p>
+  <p><b>Falácia</b>: um MTTF de 1 200 000 h (≈ 140 anos) não quer dizer que um disco dure 140 anos. É uma média sobre muitos discos:</p>
+  <ul><li><b>AFR</b> (taxa anual de falhas) = horas por ano / MTTF = 8760 / 1 200 000 = <b>0,73 %</b>.</li>
+  <li>Com 1000 discos: 1000 × 8760 / 1 200 000 = <b>7,3 falhas por ano</b>.</li></ul>
+  <p>Em geral, <b>falhas esperadas = discos × horas de funcionamento / MTTF</b>. Exemplo: 4000 discos, MTTF 10⁶ h, ano de 9000 h: 4000 × 9000 / 10⁶ = <b>36</b>.</p>
+  <p>Na prática as taxas medidas são maiores do que as anunciadas (2 % a 4 % contra 0,6 % a 0,8 %).</p>
+  <p>Subir a disponibilidade:</p>
+  <ul><li>Aumentar o MTTF: <b>evitar</b> avarias (componentes melhores), <b>tolerá-las</b> com redundância (detetar ou corrigir; permanentes ou transitórias) e <b>prevê-las</b>.</li>
+  <li>Baixar o MTTR: melhores ferramentas de diagnóstico e reparação.</li></ul>`,
+  key: 'Disponibilidade = MTTF / (MTTF + MTTR). Falhas = discos × horas / MTTF.' },
+{ id: 'a-raid', t: 'io', title: 'RAID: níveis 0 a 6',
+  html: `<p><b>RAID</b>: vários discos baratos vistos como um só, para ganhar <b>desempenho</b> (vários discos a trabalhar em paralelo) e <b>disponibilidade</b> (redundância). Supõe que os discos falham de forma independente (não protege de um incêndio) e, para alta disponibilidade, que se trocam discos a quente.</p>
+  <div class="tbl-wrap"><table><tr><th>Nível</th><th>Como funciona</th><th>Discos</th><th>Falha de um disco</th></tr>
+  <tr><td><b>0</b></td><td>striping, sem redundância</td><td>N</td><td>perde dados; MTTF = MTTF do disco / N</td></tr>
+  <tr><td><b>1</b></td><td>espelho: escreve nos dois, lê do espelho se um falhar</td><td>N + N</td><td>continua</td></tr>
+  <tr><td><b>2</b></td><td>bits espalhados e código corretor (ECC); complexo, não se usa</td><td>N + E</td><td>continua (falhas limitadas)</td></tr>
+  <tr><td><b>3</b></td><td>striping ao byte, um disco de paridade</td><td>N + 1</td><td>reconstrói com a paridade</td></tr>
+  <tr><td><b>4</b></td><td>striping ao bloco, um disco de paridade</td><td>N + 1</td><td>reconstrói com a paridade</td></tr>
+  <tr><td><b>5</b></td><td>como o 4, com a paridade <b>distribuída</b> por todos</td><td>N + 1</td><td>reconstrói; o mais usado</td></tr>
+  <tr><td><b>6</b></td><td>duas paridades (P + Q)</td><td>N + 2</td><td>aguenta <b>duas</b> falhas</td></tr></table></div>
+  <p><b>Capacidade útil</b> de n discos: RAID 0 = n, RAID 1 = n / 2, RAID 5 = n − 1, RAID 6 = n − 2.</p>
+  <p><b>RAID 3 contra RAID 4</b>, numa escrita pequena (um bloco, 4 discos de dados):</p>
+  <ul><li><b>RAID 3</b>: lê os outros 3 discos de dados, calcula a paridade nova com XOR e escreve o dado e a paridade: <b>3 leituras e 2 escritas</b>, usando <b>todos</b> os discos.</li>
+  <li><b>RAID 4</b>: lê só o dado antigo e a paridade antiga. Paridade nova = paridade antiga ⊕ dado antigo ⊕ dado novo. <b>2 leituras e 2 escritas</b>, em <b>2 discos</b>. Uma leitura só lê o disco do bloco.</li></ul>
+  <p>No RAID 4 todas as escritas passam pelo disco de paridade, que vira <b>gargalo</b>. O <b>RAID 5</b> espalha a paridade: escritas em blocos diferentes podem ir em paralelo.</p>
+  <p>Há ainda RAID encaixados (01, 10), com tolerância parecida e melhor desempenho.</p>
+  <p>Desempenho puro (streaming): RAID 0. Disponibilidade (backup): RAID 1 ou 5. Atenção ao custo: na Ficha X, 2, um RAID que custa 1,6 vezes mais só compensa se o que melhora (débito ou disponibilidade) for o que dá dinheiro.</p>`,
+  key: 'RAID 0 divide o MTTF por n. RAID 5: paridade distribuída, perde um disco. RAID 4: escrita pequena = 2 leituras + 2 escritas.' },
+{ id: 'a-ecc', t: 'io', title: 'Paridade e códigos de Hamming',
+  html: `<p>Códigos de deteção e correção de erros estão em todo o lado: CDs, RAID, memória ECC, códigos QR, telemóveis, satélites.</p>
+  <p><b>Bit de paridade</b>: junta-se p = m₁ ⊕ m₂ ⊕ … ⊕ mₖ, para que o número de 1s seja par. Um erro num bit dá paridade ímpar: <b>deteta 1 erro</b>, mas <b>não o corrige</b>, porque não diz qual bit trocou (a palavra errada está à mesma distância de k + 1 palavras válidas).</p>
+  <p><b>Distância de Hamming</b>: o número de bits diferentes. Faz-se o XOR e contam-se os 1s.</p>
+  <ul><li>d(000, 011) = 2, porque 000 ⊕ 011 = 011.</li>
+  <li>d(10101, 11110) = 3, porque o XOR é 01011.</li></ul>
+  <p>Para <b>corrigir t erros</b> em qualquer caso, as palavras válidas têm de estar a uma distância mínima <b>d<sub>min</sub> = 2t + 1</b>: cada uma tem à volta um raio t que não toca no das outras. Com distância d corrigem-se ⌊(d − 1) / 2⌋ erros.</p>
+  <p><b>Hamming (7,4)</b>: 4 bits de dados (d₃ d₂ d₁ d₀) e 3 de paridade (p₂ p₁ p₀), cada um sobre um subconjunto dos dados. Ao ler calcula-se o <b>síndrome</b>:</p>
+  <ul><li>s₂ = d₃ ⊕ d₂ ⊕ d₁ ⊕ p₂</li>
+  <li>s₁ = d₃ ⊕ d₁ ⊕ d₀ ⊕ p₁</li>
+  <li>s₀ = d₂ ⊕ d₁ ⊕ d₀ ⊕ p₀</li></ul>
+  <div class="tbl-wrap"><table><tr><th>s₂s₁s₀</th><td>000</td><td>001</td><td>010</td><td>011</td><td>100</td><td>101</td><td>110</td><td>111</td></tr>
+  <tr><th>Bit errado</th><td>nenhum</td><td>p₀</td><td>p₁</td><td>d₀</td><td>p₂</td><td>d₂</td><td>d₃</td><td>d₁</td></tr></table></div>
+  <p>Cada bit aparece num conjunto diferente de equações, por isso o síndrome aponta o bit a trocar: <b>corrige qualquer erro de 1 bit</b>. 3 bits de paridade para 4 de dados é muito, mas melhora com palavras maiores: (15, 11), (31, 26), (63, 57).</p>
+  <p><b>Reed-Muller / Hadamard</b>: mais redundância para corrigir mais erros. No exemplo dos slides, 3 bits viram 8 com distância 4 entre palavras: corrige ⌊3 / 2⌋ = 1 erro. Para descodificar escolhe-se a palavra válida <b>mais próxima</b>: 0101 1101 está a 1 bit de 0100 1101, que é o 110.</p>`,
+  key: 'Paridade deteta 1 erro. Corrigir t exige distância 2t + 1. O síndrome de Hamming aponta o bit errado.' },
 ]);
 
 /* --- courses/oc/questions/perf.js --- */
@@ -10620,6 +10802,12 @@ STUDY.questions('oc', [
   q: 'Um ciclo começa uma iteração (F da primeira instrução) no ciclo 3 e a seguinte no ciclo 10. Quantos ciclos demora cada iteração?',
   o: ['7', '10', '13', '8'], a: 0,
   e: 'É a distância entre os dois F da mesma instrução: 10 − 3 = **7**.' },
+{ id: 'pipe-30', t: 'pipe', l: 3, les: 'pi-isa', src: 'Ficha VIII, ex. 3.e',
+  q: 'Este ciclo corre num pipeline de 5 andares com predição perfeita. No início do ciclo de relógio em que se faz o fetch do `add` de uma nova iteração, o que está no registo de pipeline IF/ID?',
+  code: 'Loop: add t1, t2, t1\n      lw  t2, 0(t1)\n      lw  t6, 16(t2)\n      slt t1, t2, t4\n      beq t1, t6, Loop',
+  o: ['A instrução beq e o seu PC + 4', 'A instrução add e o seu PC + 4', 'A instrução slt e os registos lidos', 'O resultado da comparação do beq'], a: 0,
+  e: 'O IF/ID guarda o que o andar F buscou no ciclo **anterior**: com predição perfeita, o fetch antes do `add` foi o do **beq**. Guarda a instrução e o seu **PC + 4**.',
+  w: { 1: 'O add está a ser buscado neste ciclo; só entra no IF/ID no fim dele.', 2: 'Os registos lidos ficam no ID/EX, não no IF/ID.' } },
 ]);
 
 /* --- courses/oc/questions/haz.js --- */
@@ -11075,8 +11263,8 @@ STUDY.questions('oc', [
 
 /* --- courses/oc/questions/adv.js --- */
 STUDY.questions('oc', [
-/* ===== VLIW, MULTICORE, I/O, RAID =====
-   Exam questions, plus ILP from slides 14 (adv-40..46) and problem sets IX and X (adv-47..52). */
+/* ===== ILP: VLIW, SUPERSCALAR, UNROLLING =====
+   Exam questions plus slides 14 (adv-40..46). Multicore moved to mp.js and I/O to io.js (ids kept). */
 { id: 'adv-01', t: 'adv', l: 2, les: 'a-vliw', src: 'MAP 2 2025/26, 6',
   q: 'Processador VLIW dual-issue, capaz de executar um par (ALU, load/store) ou (ALU, salto), com scheduling ideal. Qual é a forma correta e mais eficiente de escrever este ciclo?',
   code: 'Loop: lw   x5, 0(x6)\n      add  x7, x7, x5\n      addi x6, x6, 4\n      blt  x6, x8, Loop',
@@ -11100,58 +11288,6 @@ STUDY.questions('oc', [
   o: ['<addi, lw> <add, bne>', '<add, lw> <addi, bne>', '<nop, lw> <add, addi> <nop, bne>', '<nop, lw> <add, nop> <addi, nop> <nop, bne>'], a: 0,
   e: '`addi` e `lw` no mesmo pacote: o `lw` usa o s5 antigo, como no original. `add` e `bne` no seguinte usam s2 e s5 novos. **2 pacotes**.',
   w: { 1: 'O add leria o s2 antigo, e o bne o s5 antigo: estaria errado.' } },
-{ id: 'adv-06', t: 'adv', l: 2, les: 'a-mp', src: 'MAP 2 2025/26, 5',
-  q: 'Que abordagem permite reduzir a necessidade de mecanismos de data forwarding num pipeline?',
-  o: ['Fine-grain multithreading', 'Coarse-grain multithreading', 'VLIW', 'Load balancing'], a: 0,
-  e: 'Com **fine-grain**, troca-se de thread a cada ciclo: instruções vizinhas no pipeline são de threads diferentes e não dependem umas das outras.' },
-{ id: 'adv-07', t: 'adv', l: 1, les: 'a-mp', src: 'MAP 2 2025/26, 7',
-  q: 'O que caracteriza um sistema NUMA, em comparação com um UMA?',
-  o: ['O tempo depende da região de memória acedida', 'Todos acedem à memória com o mesmo tempo', 'Tem um único bus partilhado por todos os cores', 'Não existe qualquer memória partilhada'], a: 0,
-  e: 'Non-Uniform Memory Access: o tempo depende de **onde** está a memória.' },
-{ id: 'adv-08', t: 'adv', l: 3, les: 'a-par', ch: 'adv-dot', step: '1/2', src: 'MAP 2 2025/26, 8.a',
-  q: 'Oito threads (Pid de 0 a 7) calculam o produto escalar de dois vetores de 8000 inteiros. Cada thread faz `sum[Pid] = sum[Pid] + A[i]*B[i]` numa fatia de 1000 elementos. Antes de a thread 0 juntar os resultados, o que é preciso?',
-  o: ['sync(), e depois somar os sum[i]', 'Nada: a thread 0 pode somar logo', 'Bloquear a memória durante o ciclo', 'Que cada thread some todos os sum[i]'], a: 0,
-  e: 'Uma sincronização (`sync()`) garante que **todas terminaram**. Só depois a thread 0 faz `total = total + sum[i]`.' },
-{ id: 'adv-09', t: 'adv', l: 2, les: 'a-par', calc: true, ch: 'adv-dot', step: '2/2', src: 'MAP 2 2025/26, 8.b',
-  q: 'Oito cores calculam o produto escalar de dois vetores de 8000 elementos, com 1000 elementos cada. Sistema ideal: sem misses, comunicação nem sincronização, e o tempo da agregação final é desprezável. Qual é o speedup teórico?',
-  o: ['8', '4', '1', '16'], a: 0,
-  e: 'O trabalho divide-se perfeitamente por 8 cores: speedup = **8**.' },
-{ id: 'adv-10', t: 'adv', l: 1, les: 'a-io', src: 'MAP 2 2025/26, 9',
-  q: 'Num sistema de I/O, como se chama o mecanismo que transfere blocos de dados entre dispositivos e a memória sem intervenção contínua do CPU?',
-  o: ['DMA', 'Polling', 'TLB', 'Snooping'], a: 0,
-  e: '**DMA** (Direct Memory Access).' },
-{ id: 'adv-11', t: 'adv', l: 1, les: 'a-io', src: 'MAP 2 2025/26, 9.b',
-  q: 'Como se chama a técnica em que o CPU verifica periodicamente o estado de um dispositivo de I/O?',
-  o: ['Polling', 'DMA', 'Interrupção', 'Snooping'], a: 0,
-  e: 'No **polling** é o CPU que vai perguntar. Na interrupção, é o dispositivo que avisa.' },
-{ id: 'adv-12', t: 'adv', l: 2, les: 'a-mp', src: 'Exame P2 2025/26, 7.a',
-  q: 'Num multiprocessador com memória partilhada, qual é a diferença entre coerência de cache e consistência de memória?',
-  o: ['Coerência: o valor mais recente; consistência: quando fica visível', 'Coerência: quando fica visível; consistência: o valor mais recente', 'São duas designações do mesmo mecanismo', 'A consistência só existe em sistemas com uma cache'], a: 0,
-  e: '**Coerência**: as caches veem o valor mais recente de cada bloco. **Consistência**: quando é que esses valores se tornam visíveis.' },
-{ id: 'adv-13', t: 'adv', l: 2, les: 'a-mp', src: 'Exame P2 2025/26, 7.b',
-  q: 'Num sistema snooping-based write-invalidate, o que acontece quando um processador escreve numa linha de cache partilhada?',
-  o: ['Invalida no barramento as outras cópias', 'Atualiza o valor em todas as caches', 'Nenhuma outra cache precisa de saber', 'As outras caches recebem o novo valor'], a: 0,
-  e: '**Write-invalidate**: envia um sinal no barramento e as outras cópias são invalidadas.' },
-{ id: 'adv-14', t: 'adv', l: 2, les: 'a-par', calc: true, src: 'Exame P2 2025/26, 8.a',
-  q: 'Soma de 400 números em 4 processos em message-passing, com o trabalho perfeitamente dividido. A soma de um número demora 1 µs, e a comunicação e a agregação são desprezáveis. Qual é o speedup?',
-  o: ['4', '2', '1', '8'], a: 0,
-  e: 'Cada processo faz 100 somas: 100 µs contra 400 µs. Speedup = **4**.' },
-{ id: 'adv-15', t: 'adv', l: 3, les: 'a-par', calc: true, src: 'Exame P2 2025/26, 8.b',
-  q: 'Soma de 400 números em 4 processos em message-passing. A soma de um número demora 1 µs, e a comunicação é desprezável. Um dos processos tem o dobro dos elementos dos outros. Qual é o speedup?',
-  o: ['2,5', '4', '3,2', '2'], a: 0,
-  e: 'x + x + x + 2x = 400, logo x = 80. O mais lento faz 160: speedup = 400 / 160 = **2,5**.' },
-{ id: 'adv-16', t: 'adv', l: 2, les: 'a-raid', calc: true, src: 'Exame P2 2025/26, 9.a',
-  q: 'Um disco tem MTTF de 1 000 000 horas. Qual é o MTTF de um RAID 0 com 5 destes discos?',
-  o: ['200 000 horas', '1 000 000 horas', '5 000 000 horas', '500 000 horas'], a: 0,
-  e: 'RAID 0 falha se **qualquer** disco falhar: 1 000 000 / 5 = **200 000 horas**.' },
-{ id: 'adv-17', t: 'adv', l: 2, les: 'a-raid', src: 'Exame P2 2025/26, 9.b',
-  q: 'Um serviço de streaming valoriza o desempenho e um serviço de cloud backup valoriza a disponibilidade. Que configuração usar em cada um?',
-  o: ['Streaming RAID 0; backup RAID 5', 'Streaming RAID 5; backup RAID 0', 'RAID 0 nos dois serviços', 'RAID 5 nos dois serviços'], a: 0,
-  e: 'RAID 0: desempenho, sem redundância. RAID 5: tolera a falha de um disco.' },
-{ id: 'adv-18', t: 'adv', l: 2, les: 'a-mp', src: 'Exame P2 2025/26, 10',
-  q: 'O que caracteriza uma Domain-Specific Architecture (DSA)?',
-  o: ['Sacrifica generalidade por eficiência num domínio', 'Executa qualquer programa com máxima eficiência', 'Maximiza o desempenho em workloads gerais', 'Só aumenta a frequência do relógio'], a: 0,
-  e: 'É desenhada para um **domínio específico** de aplicações, em troca de generalidade.' },
 { id: 'adv-19', t: 'adv', l: 4, les: 'a-unroll', calc: true, src: 'MAP 2 2024/25, 3.f',
   q: P_NOFWD_D + 'O ciclo `lw s2, 0(s5)`; `add s1, s1, s2`; `addi s5, s5, 4`; `bne s5, s6, Loop` é desenrolado uma vez. Qual destas versões tem melhor desempenho?',
   o: ['lw s2 · lw s3 · add s2 · addi 8 · add s3 · bne', 'lw s2 · lw s3 · add s2 · add s3 · addi 8 · bne', 'lw · add · addi · lw · add · addi · bne', 'lw · add · addi · beq Exit · lw · add · addi · bne'], a: 0,
@@ -11161,83 +11297,6 @@ STUDY.questions('oc', [
   code: 'Loop: addi t1, t1, 4\n      lw   t4, 0(t1)\n      sw   t4, 16(t1)\n      beq  t1, t6, Loop',
   o: ['6', '8', '7', '5'], a: 0,
   e: '1 `addi` (por 8) + 2 `lw` + 2 `sw` + 1 `beq` = **6**.' },
-{ id: 'adv-21', t: 'adv', l: 1, les: 'a-mp', src: 'MAP 2 2024/25, 5.a',
-  q: 'Dez cores idênticos, cada um com a sua cache L1, partilham a L2 e a memória primária, acedendo a estas com tempos iguais. Que tipo de multiprocessador é este?',
-  o: ['UMA', 'NUMA', 'Cluster', 'VLIW'], a: 0,
-  e: 'Memória partilhada e **tempo de acesso igual** para todos: Uniform Memory Access.' },
-{ id: 'adv-22', t: 'adv', l: 2, les: 'a-par', calc: true, ch: 'adv-sum', step: '1/2', src: 'MAP 2 2024/25, 5.b',
-  q: 'Dez threads somam os 1000 elementos de um vetor, repartidos em fatias iguais: `for (i = RANGE*Pid; i < RANGE*(Pid+1); i++)`. Qual é o valor de RANGE?',
-  o: ['100', '10', '1000', '50'], a: 0,
-  e: '1000 / 10 = **100**.' },
-{ id: 'adv-23', t: 'adv', l: 3, les: 'a-par', calc: true, ch: 'adv-sum', step: '2/2', src: 'MAP 2 2024/25, 5.c',
-  q: 'Dez threads somam 1000 elementos em fatias de 100. Cada soma demora T e a primitiva `synch` demora 11T. No fim, a thread 0 acumula as outras 9 somas parciais. Truncando às unidades, qual é o speedup em relação a um único core?',
-  o: ['8', '10', '9', '6'], a: 0,
-  e: 'Sequencial: 1000T. Paralelo: 100T + 11T + 9T = 120T. Speedup = 1000 / 120 = 8,3 → **8**.' },
-{ id: 'adv-24', t: 'adv', l: 3, les: 'a-par', src: 'MAP 2 2024/25, 5.d',
-  q: 'Dez threads fazem `sum[Pid] = sum[Pid] + A[i]`, com `sum` partilhado. Como se reduz o número de acessos à memória partilhada?',
-  o: ['Acumular num escalar local e guardar no fim', 'Acumular todas num escalar partilhado', 'Declarar sum[N] como local a cada thread', 'Não é possível reduzir esses acessos'], a: 0,
-  e: 'Uma variável local vive em registo. Só se escreve `sum[Pid] = s` no fim, uma vez por thread.',
-  w: { 2: 'Se sum fosse local, a thread 0 não conseguiria juntar as somas das outras.' } },
-{ id: 'adv-25', t: 'adv', l: 2, les: 'a-io', src: 'Exame P2 2024/25, 7',
-  q: 'Qual destas afirmações sobre o serviço de entradas/saídas está correta?',
-  o: ['Polling é mais frequente em controladores simples', 'Interrupções são sempre preferíveis ao polling', 'Interrupções evitam a necessidade de usar DMA', 'Pipelines profundos não podem usar interrupções'], a: 0,
-  e: 'O **polling** faz sentido quando o CPU está disponível, a carga é pequena e o controlador faz coisas simples.' },
-{ id: 'adv-26', t: 'adv', l: 1, les: 'a-io', src: 'Exame P2 2024/25, 8',
-  q: 'De que forma o DMA pode melhorar o desempenho de um sistema?',
-  o: ['Transfere dados sem intervenção ciclo a ciclo do CPU', 'Evita a passagem pela cache nos acessos à memória', 'Otimiza os acessos sequenciais a matrizes', 'Substitui o mecanismo de interrupções'], a: 0,
-  e: 'O CPU não tem de copiar palavra a palavra: fica livre para outras tarefas durante a transferência.' },
-{ id: 'adv-27', t: 'adv', l: 3, les: 'a-raid', calc: true, src: 'Exame P2 2024/25, 9.a',
-  q: 'Um centro de dados tem 4000 discos com MTTF de 1 000 000 horas, em RAID 0. Considera que um ano tem 9000 horas. Em média, quantos discos falham por ano?',
-  o: ['36', '9', '4', '400'], a: 0,
-  e: '4000 × 9000 / 1 000 000 = **36**.' },
-{ id: 'adv-28', t: 'adv', l: 2, les: 'a-raid', calc: true, src: 'Exame P2 2024/25, 9.b',
-  q: 'Há 1000 nós, cada um com 4 discos de 4 TB. Qual é a capacidade útil total em RAID 0 e em RAID 1?',
-  o: ['16 000 TB e 8 000 TB', '16 000 TB e 4 000 TB', '8 000 TB e 8 000 TB', '8 000 TB e 4 000 TB'], a: 0,
-  e: 'Total: 4000 × 4 TB = **16 000 TB** em RAID 0. O RAID 1 espelha, por isso tem metade: **8 000 TB**.' },
-{ id: 'adv-29', t: 'adv', l: 2, les: 'a-io', src: 'MAP 2 2023/24, 5',
-  q: 'Sobre a gestão do sistema de I/O, qual das seguintes afirmações está correta?',
-  o: ['Nenhuma das outras está correta', 'Em portáteis usa-se tipicamente polling', 'Um processo de utilizador acede ao I/O se for o único', 'Não tem intervenção do sistema operativo'], a: 0,
-  e: 'O acesso ao I/O é mediado pelo **sistema operativo**, e o polling não é a escolha típica em portáteis, pelo consumo.' },
-{ id: 'adv-30', t: 'adv', l: 3, les: 'a-raid', calc: true, src: 'MAP 2 2023/24, 6',
-  q: 'Um servidor tem 1000 discos com MTTF de 1 600 000 horas, usados 8000 horas por ano. Quantos discos se espera que falhem em 2 anos?',
-  o: ['10', '5', '20', '16'], a: 0,
-  e: '1000 × 16 000 / 1 600 000 = **10**.' },
-{ id: 'adv-31', t: 'adv', l: 2, les: 'a-par', calc: true, src: 'MAP 2 2023/24, 7.a',
-  q: 'Quatro threads calculam as diferenças de um vetor de 100 000 elementos, com `start = SIZE*tid` e fatias iguais. Qual é o valor de SIZE?',
-  o: ['25 000', '100 000', '4', '50 000'], a: 0,
-  e: '100 000 / 4 = **25 000**.' },
-{ id: 'adv-32', t: 'adv', l: 3, les: 'a-par', src: 'MAP 2 2023/24, 7.b (adaptada)',
-  q: 'Quatro threads (tid de 0 a 3) correm `start = SIZE*tid; for (i = start; i < start+SIZE; i++) D[i] = A[i] - A[i-1];`. Que thread provoca um erro, e porquê?',
-  o: ['A thread 0: acede a A[-1]', 'A thread 3: passa do fim de A', 'Todas: o índice é partilhado', 'Nenhuma: o código está certo'], a: 0,
-  e: 'Com tid = 0, o ciclo começa em i = 0, e `A[i-1]` é **A[-1]**, fora do vetor.' },
-{ id: 'adv-33', t: 'adv', l: 2, les: 'a-mp', src: 'Exame P2 2023/24, 4',
-  q: 'Nos sistemas de tempo real hard:',
-  o: ['Podem ser lentos, desde que cumpram o prazo', 'Importa a média do tempo de execução', 'O mais importante é o throughput obtido', 'Só são possíveis sem sistema operativo'], a: 0,
-  e: 'O essencial é cumprir **sempre** o prazo definido. Não interessa a média nem o throughput.' },
-{ id: 'adv-34', t: 'adv', l: 2, les: 'a-io', src: 'Exame P2 2023/24, 5',
-  q: 'Qual destes tempos não tem impacto no desempenho de um disco rígido magnético?',
-  o: ['Todos têm impacto', 'Tempo de rotação', 'Tempo de seek', 'Tempo de transferência'], a: 0,
-  e: 'Num acesso, somam-se seek, rotação, transferência e controlador: **todos** pesam.' },
-{ id: 'adv-35', t: 'adv', l: 1, les: 'a-io', src: 'Exame P2 2023/24, 9',
-  q: 'O que significa a sigla DMA, num controlador de um computador?',
-  o: ['Direct Memory Access', 'Distributed Memory Access', 'Dynamic Memory Access', 'Data Multiple Access'], a: 0,
-  e: '**Direct Memory Access**: transferências entre periféricos e memória sem intervenção direta do processador.' },
-{ id: 'adv-36', t: 'adv', l: 1, les: 'a-mp', src: 'Exame P2 2023/24, 10',
-  q: 'O que caracteriza um multiprocessador NUMA?',
-  o: ['Memória partilhada mas fisicamente distribuída', 'Memória distribuída com troca de mensagens', 'Todos os acessos vão a uma única memória', 'Modelo de memória feito só pelo SO'], a: 0,
-  e: 'Memória **partilhada**, mas distribuída pelos nós: o acesso a memória de outro nó demora mais.' },
-{ id: 'adv-37', t: 'adv', l: 2, les: 'a-io', src: 'Exame 2 2022/23, 8.a',
-  q: 'Em que medida é que o DMA melhora o desempenho de um sistema?',
-  o: ['Transfere dados sem intervenção permanente do CPU', 'Permite ao CPU não usar as caches', 'Serializa o I/O em sistemas multicore', 'Acelera transferências entre caches e memória'], a: 0,
-  e: 'O DMA transfere entre **periféricos e memória** sem manter o processador ocupado.' },
-{ id: 'adv-38', t: 'adv', l: 3, les: 'a-io', src: 'Exame 2 2022/23, 8.b',
-  q: 'Em que medida a operação do DMA pode afetar o estado da cache?',
-  o: ['Pode alterar posições de memória que estão em cache', 'Não afeta porque só fala com periféricos', 'Não afeta porque bloqueia a cache durante o DMA', 'Com write-through a coerência fica garantida'], a: 0,
-  e: 'O DMA escreve na memória: a cópia na cache pode ficar **desatualizada**, e é preciso tratar da coerência.' },
-{ id: 'adv-39', t: 'adv', l: 4, les: 'a-par', src: 'Exame 2 2022/23, 9',
-  q: 'Paraleliza-se `for (i=0; i<MAX; i++) a[i] = b[i] + c[i];` em 4 cores com caches locais. Opção A: `for (i=tid; i<MAX; i=i+4)`. Opção B: `for (i=tid*(MAX/4); i<(tid+1)*(MAX/4); i++)`. Qual é a mais eficiente?',
-  o: ['B: cada thread opera numa região disjunta', 'A: tem menos cálculos por iteração', 'São equivalentes, pois as zonas são disjuntas', 'Depende só da biblioteca de threads'], a: 0,
-  e: 'Na opção A, elementos vizinhos caem no mesmo bloco mas pertencem a threads diferentes: muito tráfego de coerência. Na **B**, cada thread tem a sua zona contínua.' },
 { id: 'adv-40', t: 'adv', l: 2, les: 'a-vliw', calc: true,
   q: 'Num RISC-V dual-issue estático, o corpo de um loop tem 5 instruções e fica escalonado em 4 pacotes, emitidos um por ciclo de relógio. Qual é o IPC obtido, e qual é o IPC de pico?',
   o: ['1,25, para um pico de 2', '0,8, para um pico de 2', '1,25, para um pico de 1', '2,5, para um pico de 4'], a: 0,
@@ -11271,35 +11330,329 @@ STUDY.questions('oc', [
   o: ['Há stalls imprevisíveis, como misses na cache', 'O compilador não pode mudar a ordem do código', 'O hardware gasta menos energia a escalonar', 'Os saltos ficam todos resolvidos na compilação'], a: 0,
   e: 'O compilador não sabe quando há **misses na cache** nem para onde vai um salto, e cada implementação da ISA tem latências diferentes. O hardware vê isto em execução.',
   w: { 1: 'O compilador pode e deve reordenar; o problema é o que só se sabe em execução.', 2: 'É o contrário: o escalonamento dinâmico gasta muita energia.' } },
-{ id: 'adv-47', t: 'adv', l: 2, les: 'a-mp', src: 'Ficha IX, ex. 2',
+{ id: 'adv-53', t: 'adv', l: 3, les: 'a-vliw', src: 'Ficha VIII, ex. 3.f',
+  q: 'Um VLIW emite por ciclo um par (ALU, load/store) ou (ALU, salto), com scheduling ideal. Em quantos pacotes, no mínimo, cabe uma iteração deste ciclo?',
+  code: 'Loop: add t1, t2, t1\n      lw  t2, 0(t1)\n      lw  t6, 16(t2)\n      slt t1, t2, t4\n      beq t1, t6, Loop',
+  o: ['4', '3', '5', '2'], a: 0,
+  e: 'Há uma cadeia de dependências: `add` → `lw t2` (usa t1) → `lw t6` (usa t2) → `beq` (usa t6), cada uma num pacote seguinte. O `slt` só precisa do t2 e vai com o `lw t6`: **4 pacotes**, `<add, nop> <lw, nop> <slt, lw> <beq, nop>`.',
+  w: { 1: 'Os dois lw dependem um do outro e são ambos load/store: nunca ficam no mesmo pacote nem em paralelo.', 2: '5 é sem aproveitar nenhum par: o slt pode ir com o segundo lw.' } },
+]);
+
+/* --- courses/oc/questions/mp.js --- */
+STUDY.questions('oc', [
+/* ===== MULTIPROCESSORS: SHARED MEMORY, COHERENCE, MULTITHREADING, MESSAGE PASSING =====
+   adv-* moved here from adv.js (ids kept); mp-* from slides 15-16 and problem set IX. */
+{ id: 'adv-06', t: 'mp', l: 2, les: 'a-mt', src: 'MAP 2 2025/26, 5',
+  q: 'Que abordagem permite reduzir a necessidade de mecanismos de data forwarding num pipeline?',
+  o: ['Fine-grain multithreading', 'Coarse-grain multithreading', 'VLIW', 'Load balancing'], a: 0,
+  e: 'Com **fine-grain**, troca-se de thread a cada ciclo: instruções vizinhas no pipeline são de threads diferentes e não dependem umas das outras.' },
+{ id: 'adv-07', t: 'mp', l: 1, les: 'a-mp', src: 'MAP 2 2025/26, 7',
+  q: 'O que caracteriza um sistema NUMA, em comparação com um UMA?',
+  o: ['O tempo depende da região de memória acedida', 'Todos acedem à memória com o mesmo tempo', 'Tem um único bus partilhado por todos os cores', 'Não existe qualquer memória partilhada'], a: 0,
+  e: 'Non-Uniform Memory Access: o tempo depende de **onde** está a memória.' },
+{ id: 'adv-08', t: 'mp', l: 3, les: 'a-par', ch: 'adv-dot', step: '1/2', src: 'MAP 2 2025/26, 8.a',
+  q: 'Oito threads (Pid de 0 a 7) calculam o produto escalar de dois vetores de 8000 inteiros. Cada thread faz `sum[Pid] = sum[Pid] + A[i]*B[i]` numa fatia de 1000 elementos. Antes de a thread 0 juntar os resultados, o que é preciso?',
+  o: ['sync(), e depois somar os sum[i]', 'Nada: a thread 0 pode somar logo', 'Bloquear a memória durante o ciclo', 'Que cada thread some todos os sum[i]'], a: 0,
+  e: 'Uma sincronização (`sync()`) garante que **todas terminaram**. Só depois a thread 0 faz `total = total + sum[i]`.' },
+{ id: 'adv-09', t: 'mp', l: 2, les: 'a-par', calc: true, ch: 'adv-dot', step: '2/2', src: 'MAP 2 2025/26, 8.b',
+  q: 'Oito cores calculam o produto escalar de dois vetores de 8000 elementos, com 1000 elementos cada. Sistema ideal: sem misses, comunicação nem sincronização, e o tempo da agregação final é desprezável. Qual é o speedup teórico?',
+  o: ['8', '4', '1', '16'], a: 0,
+  e: 'O trabalho divide-se perfeitamente por 8 cores: speedup = **8**.' },
+{ id: 'adv-12', t: 'mp', l: 2, les: 'a-coh', src: 'Exame P2 2025/26, 7.a',
+  q: 'Num multiprocessador com memória partilhada, qual é a diferença entre coerência de cache e consistência de memória?',
+  o: ['Coerência: o valor mais recente; consistência: quando fica visível', 'Coerência: quando fica visível; consistência: o valor mais recente', 'São duas designações do mesmo mecanismo', 'A consistência só existe em sistemas com uma cache'], a: 0,
+  e: '**Coerência**: as caches veem o valor mais recente de cada bloco. **Consistência**: quando é que esses valores se tornam visíveis.' },
+{ id: 'adv-13', t: 'mp', l: 2, les: 'a-coh', src: 'Exame P2 2025/26, 7.b',
+  q: 'Num sistema snooping-based write-invalidate, o que acontece quando um processador escreve numa linha de cache partilhada?',
+  o: ['Invalida no barramento as outras cópias', 'Atualiza o valor em todas as caches', 'Nenhuma outra cache precisa de saber', 'As outras caches recebem o novo valor'], a: 0,
+  e: '**Write-invalidate**: envia um sinal no barramento e as outras cópias são invalidadas.' },
+{ id: 'adv-14', t: 'mp', l: 2, les: 'a-par', calc: true, src: 'Exame P2 2025/26, 8.a',
+  q: 'Soma de 400 números em 4 processos em message-passing, com o trabalho perfeitamente dividido. A soma de um número demora 1 µs, e a comunicação e a agregação são desprezáveis. Qual é o speedup?',
+  o: ['4', '2', '1', '8'], a: 0,
+  e: 'Cada processo faz 100 somas: 100 µs contra 400 µs. Speedup = **4**.' },
+{ id: 'adv-15', t: 'mp', l: 3, les: 'a-par', calc: true, src: 'Exame P2 2025/26, 8.b',
+  q: 'Soma de 400 números em 4 processos em message-passing. A soma de um número demora 1 µs, e a comunicação é desprezável. Um dos processos tem o dobro dos elementos dos outros. Qual é o speedup?',
+  o: ['2,5', '4', '3,2', '2'], a: 0,
+  e: 'x + x + x + 2x = 400, logo x = 80. O mais lento faz 160: speedup = 400 / 160 = **2,5**.' },
+{ id: 'adv-18', t: 'mp', l: 2, les: 'a-msg', src: 'Exame P2 2025/26, 10',
+  q: 'O que caracteriza uma Domain-Specific Architecture (DSA)?',
+  o: ['Sacrifica generalidade por eficiência num domínio', 'Executa qualquer programa com máxima eficiência', 'Maximiza o desempenho em workloads gerais', 'Só aumenta a frequência do relógio'], a: 0,
+  e: 'É desenhada para um **domínio específico** de aplicações, em troca de generalidade.' },
+{ id: 'adv-21', t: 'mp', l: 1, les: 'a-mp', src: 'MAP 2 2024/25, 5.a',
+  q: 'Dez cores idênticos, cada um com a sua cache L1, partilham a L2 e a memória primária, acedendo a estas com tempos iguais. Que tipo de multiprocessador é este?',
+  o: ['UMA', 'NUMA', 'Cluster', 'VLIW'], a: 0,
+  e: 'Memória partilhada e **tempo de acesso igual** para todos: Uniform Memory Access.' },
+{ id: 'adv-22', t: 'mp', l: 2, les: 'a-par', calc: true, ch: 'adv-sum', step: '1/2', src: 'MAP 2 2024/25, 5.b',
+  q: 'Dez threads somam os 1000 elementos de um vetor, repartidos em fatias iguais: `for (i = RANGE*Pid; i < RANGE*(Pid+1); i++)`. Qual é o valor de RANGE?',
+  o: ['100', '10', '1000', '50'], a: 0,
+  e: '1000 / 10 = **100**.' },
+{ id: 'adv-23', t: 'mp', l: 3, les: 'a-par', calc: true, ch: 'adv-sum', step: '2/2', src: 'MAP 2 2024/25, 5.c',
+  q: 'Dez threads somam 1000 elementos em fatias de 100. Cada soma demora T e a primitiva `synch` demora 11T. No fim, a thread 0 acumula as outras 9 somas parciais. Truncando às unidades, qual é o speedup em relação a um único core?',
+  o: ['8', '10', '9', '6'], a: 0,
+  e: 'Sequencial: 1000T. Paralelo: 100T + 11T + 9T = 120T. Speedup = 1000 / 120 = 8,3 → **8**.' },
+{ id: 'adv-24', t: 'mp', l: 3, les: 'a-par', src: 'MAP 2 2024/25, 5.d',
+  q: 'Dez threads fazem `sum[Pid] = sum[Pid] + A[i]`, com `sum` partilhado. Como se reduz o número de acessos à memória partilhada?',
+  o: ['Acumular num escalar local e guardar no fim', 'Acumular todas num escalar partilhado', 'Declarar sum[N] como local a cada thread', 'Não é possível reduzir esses acessos'], a: 0,
+  e: 'Uma variável local vive em registo. Só se escreve `sum[Pid] = s` no fim, uma vez por thread.',
+  w: { 2: 'Se sum fosse local, a thread 0 não conseguiria juntar as somas das outras.' } },
+{ id: 'adv-31', t: 'mp', l: 2, les: 'a-par', calc: true, src: 'MAP 2 2023/24, 7.a',
+  q: 'Quatro threads calculam as diferenças de um vetor de 100 000 elementos, com `start = SIZE*tid` e fatias iguais. Qual é o valor de SIZE?',
+  o: ['25 000', '100 000', '4', '50 000'], a: 0,
+  e: '100 000 / 4 = **25 000**.' },
+{ id: 'adv-32', t: 'mp', l: 3, les: 'a-par', src: 'MAP 2 2023/24, 7.b (adaptada)',
+  q: 'Quatro threads (tid de 0 a 3) correm `start = SIZE*tid; for (i = start; i < start+SIZE; i++) D[i] = A[i] - A[i-1];`. Que thread provoca um erro, e porquê?',
+  o: ['A thread 0: acede a A[-1]', 'A thread 3: passa do fim de A', 'Todas: o índice é partilhado', 'Nenhuma: o código está certo'], a: 0,
+  e: 'Com tid = 0, o ciclo começa em i = 0, e `A[i-1]` é **A[-1]**, fora do vetor.' },
+{ id: 'adv-36', t: 'mp', l: 1, les: 'a-mp', src: 'Exame P2 2023/24, 10',
+  q: 'O que caracteriza um multiprocessador NUMA?',
+  o: ['Memória partilhada mas fisicamente distribuída', 'Memória distribuída com troca de mensagens', 'Todos os acessos vão a uma única memória', 'Modelo de memória feito só pelo SO'], a: 0,
+  e: 'Memória **partilhada**, mas distribuída pelos nós: o acesso a memória de outro nó demora mais.' },
+{ id: 'adv-39', t: 'mp', l: 4, les: 'a-par', src: 'Exame 2 2022/23, 9',
+  q: 'Paraleliza-se `for (i=0; i<MAX; i++) a[i] = b[i] + c[i];` em 4 cores com caches locais. Opção A: `for (i=tid; i<MAX; i=i+4)`. Opção B: `for (i=tid*(MAX/4); i<(tid+1)*(MAX/4); i++)`. Qual é a mais eficiente?',
+  o: ['B: cada thread opera numa região disjunta', 'A: tem menos cálculos por iteração', 'São equivalentes, pois as zonas são disjuntas', 'Depende só da biblioteca de threads'], a: 0,
+  e: 'Na opção A, elementos vizinhos caem no mesmo bloco mas pertencem a threads diferentes: muito tráfego de coerência. Na **B**, cada thread tem a sua zona contínua.' },
+{ id: 'adv-47', t: 'mp', l: 2, les: 'a-mt', src: 'Ficha IX, ex. 2',
   q: 'Dois processadores correm duas threads e têm duas unidades funcionais. Um é fine-grained multithreaded, o outro é SMT. O que os distingue?',
   o: ['O SMT emite das duas threads no mesmo ciclo', 'O fine-grained emite das duas no mesmo ciclo', 'O SMT só troca de thread num stall longo', 'O fine-grained precisa de um core por thread'], a: 0,
   e: 'No **fine-grained**, em cada ciclo só uma thread emite, alternando a cada ciclo. No **SMT** as duas podem emitir no mesmo ciclo, por isso há menos slots desperdiçados. Trocar só em stalls longos é o coarse-grained.' },
-{ id: 'adv-48', t: 'adv', l: 3, les: 'a-mp', src: 'Ficha IX, ex. 1.2 (adaptada)',
+{ id: 'adv-48', t: 'mp', l: 3, les: 'a-coh', src: 'Ficha IX, ex. 1.2 (adaptada)',
   q: 'A, B e X começam a 0, e P1 e P2 correm ao mesmo tempo. Cada processador faz os acessos pela ordem do programa e cada escrita fica logo visível ao outro. Que valores pode X ter no fim?',
   code: 'P1: A = 1; if (B == 0) X++;\nP2: B = 1; if (A == 0) X++;',
   o: ['0 ou 1, mas nunca 2', 'Sempre 1: só um incrementa', '1 ou 2, mas nunca 0', 'Só 0: as escritas vêm primeiro'], a: 0,
   e: 'X = 2 exigia que **os dois** lessem 0. Mas quem lê por último já lê depois das duas escritas e vê um 1. Se as duas escritas vierem antes das leituras, X = 0; se um correr antes do outro, X = 1. Só sem esta garantia (uma escrita atrasada num buffer) X chega a **2**.',
   w: { 1: 'A ficha dá X = 1, mas é só uma execução possível. Se as duas escritas acontecerem antes das duas leituras, ninguém incrementa e X = 0.' } },
-{ id: 'adv-49', t: 'adv', l: 3, les: 'a-par', calc: true, src: 'Ficha IX, ex. 3.3 (adaptada)',
+{ id: 'adv-49', t: 'mp', l: 3, les: 'a-par', calc: true, src: 'Ficha IX, ex. 3.3 (adaptada)',
   q: 'Uma iteração de `a[i] = b[i]*b[i] + c[i]*c[i] + d[i]*d[i]` demora 60 ns num core: 40 ns de cálculo e 20 ns de transferências entre a cache e a memória. O ciclo divide-se por 4 cores, cada um numa fatia contínua dos vetores, e os cores partilham um único barramento para a memória. Qual é o speedup máximo?',
   o: ['3', '4', '2', '1,5'], a: 0,
   e: 'O barramento faz uma transferência de cada vez: cada iteração ocupa-o 20 ns, com 1 core ou com 4. O cálculo divide-se pelos cores e sobrepõe-se às transferências. Sai no máximo uma iteração a cada 20 ns: speedup = 60 / 20 = **3**.',
   w: { 1: '4 seria se as transferências também se dividissem, mas o barramento é um só.', 2: '60 / (20 + 10) não sobrepõe o cálculo às transferências, mas os cores calculam enquanto o barramento transfere.' } },
-{ id: 'adv-50', t: 'adv', l: 2, les: 'a-io', src: 'Ficha X, ex. 1.1',
+{ id: 'mp-01', t: 'mp', l: 2, les: 'a-par', calc: true, src: 'Slides 15 (Amdahl)',
+  q: 'Um programa faz 10 somas que só podem ser sequenciais e 10 000 somas que se dividem igualmente pelos processadores. Cada soma demora o mesmo. Qual é o speedup com 100 processadores?',
+  o: ['≈ 91', '100', '≈ 50', '≈ 9,9'], a: 0,
+  e: 'Sequencial: 10 010 somas. Com 100 processadores: 10 + 10 000 / 100 = 110. Speedup = 10 010 / 110 ≈ **91**. A parte sequencial, mesmo pequena, já tira 9 ao speedup ideal.',
+  w: { 1: '100 seria se tudo fosse paralelo; as 10 somas sequenciais não se dividem.', 3: '9,9 é o speedup com 10 processadores, não com 100.' } },
+{ id: 'mp-02', t: 'mp', l: 2, les: 'a-par', src: 'Slides 15 (scaling)',
+  q: 'Com 10 processadores, somar matrizes 10×10 dá speedup 5,5. Com 100 processadores e matrizes 100×100 o speedup sobe para 91. Como se chama este tipo de ganho?',
+  o: ['Weak scaling: o problema cresceu com P', 'Strong scaling: o problema ficou igual', 'Load balancing: o trabalho ficou igual', 'Amdahl não se aplica com muitos cores'], a: 0,
+  e: 'O speedup quase linear apareceu porque o **problema cresceu** com o número de processadores: é **weak scaling**. Strong scaling seria ganhar com o problema do mesmo tamanho, o que é mais difícil.',
+  w: { 3: 'É uma falácia dos slides: Amdahl aplica-se sempre; o speedup linear só aparece com weak scaling.' } },
+{ id: 'mp-03', t: 'mp', l: 3, les: 'a-par', calc: true, src: 'Slides 15 (load balancing)',
+  q: 'Há 10 000 somas para 100 processadores. Um deles recebe 200 somas e os outros dividem as restantes. Ignorando a sincronização, qual é o speedup?',
+  o: ['50', '100', '99', '75'], a: 0,
+  e: 'O tempo paralelo é o do processador **mais lento**: 200 somas. Speedup = 10 000 / 200 = **50**. Um só processador com o dobro do trabalho corta o speedup a meio.',
+  w: { 1: '100 seria com 100 somas para cada um.', 2: 'Os outros fazem cerca de 99 somas cada, mas todos esperam pelo das 200.' } },
+{ id: 'mp-04', t: 'mp', l: 2, les: 'a-mp', src: 'Slides 15 (redução)',
+  q: 'Numa redução em memória partilhada, cada passo faz `if (Pn < half) sum[Pn] = sum[Pn] + sum[Pn + half];` e antes de cada passo chama-se `synch()`. Para que serve o `synch()`?',
+  o: ['Esperar que todos acabem o passo anterior', 'Dar a um só processador acesso a sum[]', 'Copiar sum[] para as caches dos outros', 'Invalidar as cópias de sum[] nas caches'], a: 0,
+  e: '`synch()` é uma **barreira**: ninguém avança até todos lá chegarem. Sem ela, um processador podia ler `sum[Pn + half]` antes de o outro lá ter escrito a sua soma parcial.',
+  w: { 1: 'Isso é um lock (exclusão mútua). Aqui cada processador escreve no seu sum[Pn]; o problema é a ordem.', 3: 'Isso faz o protocolo de coerência, em hardware.' } },
+{ id: 'mp-05', t: 'mp', l: 2, les: 'a-mp', src: 'Slides 15 (sincronização)',
+  q: 'Para implementar um lock num multiprocessador, porque é preciso uma operação atómica de leitura e escrita?',
+  o: ['Para ninguém se meter entre ler e escrever', 'Para o lock não ficar guardado em cache', 'Para a escrita ir logo para a memória', 'Para o SO poder interromper o processo'], a: 0,
+  e: 'Se ler o lock (livre) e escrevê-lo (ocupado) fossem dois passos, dois processadores podiam ler "livre" ao mesmo tempo e entrar os dois. A operação **atómica** faz as duas coisas sem que outro se meta pelo meio; o árbitro do barramento decide quem ganha.' },
+{ id: 'mp-06', t: 'mp', l: 2, les: 'a-coh', src: 'Slides 15 (snooping)',
+  q: 'Um core escreve 10 vezes seguidas numa variável que outro core também tem em cache, sem que o outro a leia entretanto. Que protocolo de snooping usa menos o barramento?',
+  o: ['Write-invalidate', 'Write-update', 'Os dois usam-no o mesmo', 'Nenhum: a escrita é local'], a: 0,
+  e: '**Write-invalidate** usa o barramento só na 1.ª escrita, para invalidar a outra cópia; as 9 seguintes são locais. **Write-update** envia o valor novo em **todas** as 10 escritas.',
+  w: { 3: 'Com cópias noutras caches, pelo menos a 1.ª escrita tem de ir ao barramento.' } },
+{ id: 'mp-07', t: 'mp', l: 3, les: 'a-coh', src: 'Ficha IX, ex. 1.1.c',
+  q: 'Com snooping write-invalidate, P1 e P2 começam com caches vazias e acedem a duas palavras do mesmo bloco X. Quantos misses há no melhor e no pior caso?',
+  code: 'P1: X[0]++;  Y = X[0];  X[1] = Y + 2;\nP2: X[0] = 5;  X[1] += 2;',
+  o: ['2 no melhor caso, 5 no pior', '1 no melhor caso, 5 no pior', '2 no melhor caso, 3 no pior', '2 nos dois casos'], a: 0,
+  e: 'Melhor caso: um corre todo antes do outro, **1 miss cada** = 2. Pior caso: alternam, e cada escrita invalida a cópia do outro. Por exemplo: P1 lê X[0] (miss), P2 escreve X[0] (miss), P1 escreve X[0] (miss), P2 lê X[1] (miss), P1 lê X[0] (hit), P2 escreve X[1], P1 escreve X[1] (miss): **5**.',
+  w: { 1: 'Cada processador tem pelo menos um miss compulsório: o bloco não está na sua cache.' } },
+{ id: 'mp-08', t: 'mp', l: 3, les: 'a-mt', calc: true, src: 'Ficha IX, ex. 2.c',
+  q: 'Duas threads correm num processador SMT com 2 unidades funcionais. Cada thread tem 6 ciclos de trabalho (por exemplo, uma instrução de 3 ciclos e três de 1). Com as dependências bem escalonadas, nunca fica um slot vazio. Quantos ciclos demora?',
+  o: ['6', '8', '12', '3'], a: 0,
+  e: 'São 12 ciclos de trabalho para 2 unidades: no mínimo 12 / 2 = **6** ciclos, e como no SMT as duas threads emitem no mesmo ciclo não se perde nenhum slot.',
+  w: { 1: '8 é o que a ficha dá em fine-grained: só uma thread emite por ciclo e sobram slots vazios.', 2: '12 seria correr o trabalho todo numa só unidade.', 3: '3 seria dividir por 4 unidades.' } },
+{ id: 'mp-09', t: 'mp', l: 2, les: 'a-mt', src: 'Slides 15 (multithreading)',
+  q: 'Num processador com hardware multithreading, o que tem de existir em separado para cada thread?',
+  o: ['Banco de registos e PC', 'Caches e TLB', 'Unidades funcionais e ALU', 'Memória física e SO'], a: 0,
+  e: 'Cada thread tem o seu **estado**: registos, PC e buffers de instruções e de stores. As **caches e a TLB** são partilhadas (os miss rates podem subir), tal como as unidades funcionais, que é o que se quer aproveitar.' },
+{ id: 'mp-10', t: 'mp', l: 2, les: 'a-mt', src: 'Slides 15 (multithreading)',
+  q: 'Porque é que o coarse-grain multithreading não consegue esconder stalls curtos, como uma dependência de dados?',
+  o: ['A troca esvazia e volta a encher o pipeline', 'Só troca de thread a cada ciclo de relógio', 'Precisa de um banco de registos por stall', 'Emite de várias threads no mesmo ciclo'], a: 0,
+  e: 'Coarse-grain só troca em stalls **longos** (um miss na L2), porque cada troca obriga a esvaziar e voltar a encher o pipeline. Num stall de 1 ou 2 ciclos isso custaria mais do que esperar.',
+  w: { 1: 'Trocar a cada ciclo é o fine-grain, que esconde stalls curtos.', 3: 'Isso é o SMT.' } },
+{ id: 'mp-11', t: 'mp', l: 2, les: 'a-msg', src: 'Slides 16 (message passing)',
+  q: 'Comparado com um multiprocessador de memória partilhada coerente, qual é uma vantagem do message passing?',
+  o: ['O hardware não precisa de coerência', 'Portar código sequencial é mais fácil', 'Enviar uma mensagem custa uma soma', 'Partilham todos um espaço de endereços'], a: 0,
+  e: 'Cada nó tem memória **privada**, por isso não há cópias a manter coerentes: o hardware é mais simples, e a comunicação explícita dá menos surpresas de desempenho.',
+  w: { 1: 'É o contrário: cada comunicação tem de ser identificada à partida.', 2: 'Enviar e receber é muito mais lento do que uma soma.', 3: 'Isso é a memória partilhada; no message passing cada um tem o seu espaço.' } },
+{ id: 'mp-12', t: 'mp', l: 3, les: 'a-msg', calc: true, src: 'Slides 16 (redução)',
+  q: 'Dez nós de um cluster têm cada um uma soma parcial. Em cada passo, os nós da metade de cima enviam a soma a um da metade de baixo, que a recebe e soma. Quantos passos até o nó 0 ter o total?',
+  o: ['4', '5', '9', '3'], a: 0,
+  e: 'Cada passo reduz a metade (arredondada para cima): 10 → 5 → 3 → 2 → 1. São **4 passos**, ⌈log₂ 10⌉. Com 3 nós, um fica de fora nesse passo e junta-se no seguinte.',
+  w: { 2: '9 seria se um só nó recebesse todas as somas, uma de cada vez.', 3: 'log₂ 8 = 3, mas 10 nós precisam de mais um passo.' } },
+{ id: 'mp-13', t: 'mp', l: 3, les: 'a-net', calc: true, src: 'Slides 16 (topologias)',
+  q: 'Oito nós ligados por uma rede totalmente ligada, com links iguais. Quantos links tem a rede e quantos atravessam a bisseção?',
+  o: ['28 links, bisseção de 16', '56 links, bisseção de 16', '28 links, bisseção de 4', '8 links, bisseção de 2'], a: 0,
+  e: 'Cada par de nós tem um link: 8 × 7 / 2 = **28**. Cortando ao meio, cada um dos 4 nós de um lado liga aos 4 do outro: (8/2)² = **16**.',
+  w: { 1: '8 × 7 conta cada link duas vezes, uma em cada ponta.', 3: '8 links e bisseção 2 é o anel.' } },
+{ id: 'mp-14', t: 'mp', l: 2, les: 'a-net', src: 'Slides 16 (topologias)',
+  q: 'Um anel de N nós usa links tão rápidos como um barramento. Quanto mais rápido é do que o barramento?',
+  o: ['2 vezes no pior caso, N no melhor', 'N vezes no pior e no melhor caso', '2 vezes no pior e no melhor caso', 'Igual: só há uma transferência'], a: 0,
+  e: 'No barramento só passa uma transferência de cada vez. No anel podem passar **N** ao mesmo tempo (largura de banda total), mas cortado ao meio só **2** links cruzam o corte (bisseção): é o pior caso.' },
+]);
+
+/* --- courses/oc/questions/io.js --- */
+STUDY.questions('oc', [
+/* ===== I/O, DISKS AND DEPENDABILITY =====
+   adv-* moved here from adv.js (ids kept); io-* from slides 17-18 and problem set X. */
+{ id: 'adv-10', t: 'io', l: 1, les: 'a-io', src: 'MAP 2 2025/26, 9',
+  q: 'Num sistema de I/O, como se chama o mecanismo que transfere blocos de dados entre dispositivos e a memória sem intervenção contínua do CPU?',
+  o: ['DMA', 'Polling', 'TLB', 'Snooping'], a: 0,
+  e: '**DMA** (Direct Memory Access).' },
+{ id: 'adv-11', t: 'io', l: 1, les: 'a-io', src: 'MAP 2 2025/26, 9.b',
+  q: 'Como se chama a técnica em que o CPU verifica periodicamente o estado de um dispositivo de I/O?',
+  o: ['Polling', 'DMA', 'Interrupção', 'Snooping'], a: 0,
+  e: 'No **polling** é o CPU que vai perguntar. Na interrupção, é o dispositivo que avisa.' },
+{ id: 'adv-16', t: 'io', l: 2, les: 'a-raid', calc: true, src: 'Exame P2 2025/26, 9.a',
+  q: 'Um disco tem MTTF de 1 000 000 horas. Qual é o MTTF de um RAID 0 com 5 destes discos?',
+  o: ['200 000 horas', '1 000 000 horas', '5 000 000 horas', '500 000 horas'], a: 0,
+  e: 'RAID 0 falha se **qualquer** disco falhar: 1 000 000 / 5 = **200 000 horas**.' },
+{ id: 'adv-17', t: 'io', l: 2, les: 'a-raid', src: 'Exame P2 2025/26, 9.b',
+  q: 'Um serviço de streaming valoriza o desempenho e um serviço de cloud backup valoriza a disponibilidade. Que configuração usar em cada um?',
+  o: ['Streaming RAID 0; backup RAID 5', 'Streaming RAID 5; backup RAID 0', 'RAID 0 nos dois serviços', 'RAID 5 nos dois serviços'], a: 0,
+  e: 'RAID 0: desempenho, sem redundância. RAID 5: tolera a falha de um disco.' },
+{ id: 'adv-25', t: 'io', l: 2, les: 'a-io', src: 'Exame P2 2024/25, 7',
+  q: 'Qual destas afirmações sobre o serviço de entradas/saídas está correta?',
+  o: ['Polling é mais frequente em controladores simples', 'Interrupções são sempre preferíveis ao polling', 'Interrupções evitam a necessidade de usar DMA', 'Pipelines profundos não podem usar interrupções'], a: 0,
+  e: 'O **polling** faz sentido quando o CPU está disponível, a carga é pequena e o controlador faz coisas simples.' },
+{ id: 'adv-26', t: 'io', l: 1, les: 'a-io', src: 'Exame P2 2024/25, 8',
+  q: 'De que forma o DMA pode melhorar o desempenho de um sistema?',
+  o: ['Transfere dados sem intervenção ciclo a ciclo do CPU', 'Evita a passagem pela cache nos acessos à memória', 'Otimiza os acessos sequenciais a matrizes', 'Substitui o mecanismo de interrupções'], a: 0,
+  e: 'O CPU não tem de copiar palavra a palavra: fica livre para outras tarefas durante a transferência.' },
+{ id: 'adv-27', t: 'io', l: 3, les: 'a-dep', calc: true, src: 'Exame P2 2024/25, 9.a',
+  q: 'Um centro de dados tem 4000 discos com MTTF de 1 000 000 horas, em RAID 0. Considera que um ano tem 9000 horas. Em média, quantos discos falham por ano?',
+  o: ['36', '9', '4', '400'], a: 0,
+  e: '4000 × 9000 / 1 000 000 = **36**.' },
+{ id: 'adv-28', t: 'io', l: 2, les: 'a-raid', calc: true, src: 'Exame P2 2024/25, 9.b',
+  q: 'Há 1000 nós, cada um com 4 discos de 4 TB. Qual é a capacidade útil total em RAID 0 e em RAID 1?',
+  o: ['16 000 TB e 8 000 TB', '16 000 TB e 4 000 TB', '8 000 TB e 8 000 TB', '8 000 TB e 4 000 TB'], a: 0,
+  e: 'Total: 4000 × 4 TB = **16 000 TB** em RAID 0. O RAID 1 espelha, por isso tem metade: **8 000 TB**.' },
+{ id: 'adv-29', t: 'io', l: 2, les: 'a-io', src: 'MAP 2 2023/24, 5',
+  q: 'Sobre a gestão do sistema de I/O, qual das seguintes afirmações está correta?',
+  o: ['Nenhuma das outras está correta', 'Em portáteis usa-se tipicamente polling', 'Um processo de utilizador acede ao I/O se for o único', 'Não tem intervenção do sistema operativo'], a: 0,
+  e: 'O acesso ao I/O é mediado pelo **sistema operativo**, e o polling não é a escolha típica em portáteis, pelo consumo.' },
+{ id: 'adv-30', t: 'io', l: 3, les: 'a-dep', calc: true, src: 'MAP 2 2023/24, 6',
+  q: 'Um servidor tem 1000 discos com MTTF de 1 600 000 horas, usados 8000 horas por ano. Quantos discos se espera que falhem em 2 anos?',
+  o: ['10', '5', '20', '16'], a: 0,
+  e: '1000 × 16 000 / 1 600 000 = **10**.' },
+{ id: 'adv-33', t: 'io', l: 2, les: 'a-bus', src: 'Exame P2 2023/24, 4',
+  q: 'Nos sistemas de tempo real hard:',
+  o: ['Podem ser lentos, desde que cumpram o prazo', 'Importa a média do tempo de execução', 'O mais importante é o throughput obtido', 'Só são possíveis sem sistema operativo'], a: 0,
+  e: 'O essencial é cumprir **sempre** o prazo definido. Não interessa a média nem o throughput.' },
+{ id: 'adv-34', t: 'io', l: 2, les: 'a-disk', src: 'Exame P2 2023/24, 5',
+  q: 'Qual destes tempos não tem impacto no desempenho de um disco rígido magnético?',
+  o: ['Todos têm impacto', 'Tempo de rotação', 'Tempo de seek', 'Tempo de transferência'], a: 0,
+  e: 'Num acesso, somam-se seek, rotação, transferência e controlador: **todos** pesam.' },
+{ id: 'adv-35', t: 'io', l: 1, les: 'a-io', src: 'Exame P2 2023/24, 9',
+  q: 'O que significa a sigla DMA, num controlador de um computador?',
+  o: ['Direct Memory Access', 'Distributed Memory Access', 'Dynamic Memory Access', 'Data Multiple Access'], a: 0,
+  e: '**Direct Memory Access**: transferências entre periféricos e memória sem intervenção direta do processador.' },
+{ id: 'adv-37', t: 'io', l: 2, les: 'a-io', src: 'Exame 2 2022/23, 8.a',
+  q: 'Em que medida é que o DMA melhora o desempenho de um sistema?',
+  o: ['Transfere dados sem intervenção permanente do CPU', 'Permite ao CPU não usar as caches', 'Serializa o I/O em sistemas multicore', 'Acelera transferências entre caches e memória'], a: 0,
+  e: 'O DMA transfere entre **periféricos e memória** sem manter o processador ocupado.' },
+{ id: 'adv-38', t: 'io', l: 3, les: 'a-io', src: 'Exame 2 2022/23, 8.b',
+  q: 'Em que medida a operação do DMA pode afetar o estado da cache?',
+  o: ['Pode alterar posições de memória que estão em cache', 'Não afeta porque só fala com periféricos', 'Não afeta porque bloqueia a cache durante o DMA', 'Com write-through a coerência fica garantida'], a: 0,
+  e: 'O DMA escreve na memória: a cópia na cache pode ficar **desatualizada**, e é preciso tratar da coerência.' },
+{ id: 'adv-50', t: 'io', l: 2, les: 'a-io', src: 'Ficha X, ex. 1.1',
   q: 'Um piloto automático e um termóstato automático leem sensores. Em qual dos dois é adequado usar polling?',
   o: ['No termóstato; o piloto precisa de interrupções', 'No piloto; o termóstato precisa de interrupções', 'Em ambos, desde que o polling seja muito frequente', 'Em nenhum: o polling nunca é adequado'], a: 0,
   e: 'A temperatura muda devagar: o termóstato pode verificar de vez em quando. No piloto automático, uma mudança no voo tem de ser tratada **logo**: o sensor gera uma **interrupção**.' },
-{ id: 'adv-51', t: 'adv', l: 3, les: 'a-io', calc: true, src: 'Ficha X, ex. 3.b (adaptada)',
+{ id: 'adv-51', t: 'io', l: 3, les: 'a-bus', calc: true, src: 'Ficha X, ex. 3.b (adaptada)',
   q: 'Cada leitura de 50 KB gasta 200 000 instruções (programa e SO) num CPU de 10⁹ instruções/s. Cada disco transfere 100 MB/s em leituras sequenciais (1 KB = 10³ B, 1 MB = 10⁶ B). Em RAID 0, qual é o menor número de discos para que os discos não limitem o débito de I/O?',
   o: ['3', '2', '5', '1'], a: 0,
   e: 'CPU: 10⁹ / 200 000 = **5000** leituras/s. Cada disco: 100 MB/s / 50 KB = **2000** leituras/s. Com 2 discos (4000/s) o disco limita; com **3** (6000/s) o limite passa a ser o CPU.',
   w: { 1: '2 discos dão 4000 leituras/s, menos do que as 5000 que o CPU aguenta.' } },
-{ id: 'adv-52', t: 'adv', l: 3, les: 'a-io', calc: true, src: 'Ficha X, ex. 4.a (adaptada)',
+{ id: 'adv-52', t: 'io', l: 3, les: 'a-disk', calc: true, src: 'Ficha X, ex. 4.a (adaptada)',
   q: 'Um disco roda a 10 000 rpm, tem seek médio de 4 ms e transfere 128 MB/s (1 MB = 10⁶ B). Ignorando o controlador, quanto demora em média uma leitura aleatória de 64 KB (1 KB = 10³ B)?',
   o: ['≈ 7,5 ms', '≈ 10,5 ms', '≈ 4,5 ms', '≈ 7,0 ms'], a: 0,
   e: 'Seek: 4 ms. Rotação: uma volta dura 60 / 10 000 s = 6 ms, e em média espera-se **meia volta**, 3 ms. Transferência: 64 KB / 128 MB/s = 0,5 ms. Total ≈ **7,5 ms**.',
   w: { 1: '10,5 ms conta uma volta inteira; em média só se espera meia.', 2: '4,5 ms esquece a latência rotacional.' } },
+{ id: 'io-01', t: 'io', l: 2, les: 'a-io', src: 'Slides 17 (registos de I/O)',
+  q: 'Num sistema com memory-mapped I/O, como é que o CPU escreve no registo de comando de um controlador?',
+  o: ['Com um store para o endereço do registo', 'Com uma instrução própria de I/O', 'Pedindo ao DMA que faça a escrita', 'Pondo o valor no registo de estado'], a: 0,
+  e: 'Os registos do controlador têm **endereços no mesmo espaço da memória**: um load ou store normal chega lá, e o descodificador de endereços distingue-os. A tradução de endereços impede que um processo de utilizador lhes mexa.',
+  w: { 1: 'Instruções próprias de I/O são a outra alternativa (como no x86), sem memory-mapped I/O.' } },
+{ id: 'io-02', t: 'io', l: 3, les: 'a-io', src: 'Slides 17 (DMA e memória virtual)',
+  q: 'Um processo pede ao DMA que transfira 16 KB para um buffer contíguo na sua memória virtual, com páginas de 4 KB. Porque pode o SO ter de partir a transferência?',
+  o: ['As páginas podem não ser seguidas na RAM', 'O DMA só transfere uma palavra de cada vez', 'O DMA traduz cada endereço pela TLB', 'O buffer não pode estar em cache'], a: 0,
+  e: 'O DMA usa endereços **físicos** (senão o controlador teria de traduzir). Páginas seguidas na memória virtual podem estar espalhadas na física, por isso parte-se em pedaços do tamanho de uma página, encadeiam-se transferências, ou reservam-se páginas físicas contíguas.',
+  w: { 2: 'É precisamente para evitar isso que o DMA usa endereços físicos.' } },
+{ id: 'io-03', t: 'io', l: 3, les: 'a-io', src: 'Slides 17 (DMA e cache)',
+  q: 'A cache é write-back. O CPU alterou um bloco (dirty) e a seguir o DMA lê esse bloco da memória para o enviar para o disco. O que acontece, e como se evita?',
+  o: ['Vai o valor velho; faz-se flush antes do DMA', 'Vai o valor novo; o DMA lê da cache', 'Vai o valor velho; invalida-se depois', 'Não há problema numa cache write-back'], a: 0,
+  e: 'Num write-back o valor novo só está na **cache**: a memória tem o velho, e é esse que o DMA lê. Resolve-se fazendo **flush** dos blocos antes do DMA, ou usando zonas não cacheáveis para I/O.',
+  w: { 2: 'Invalidar depois perde o valor novo, que só estava na cache.', 3: 'É no write-back que o problema aparece: a memória fica atrasada.' } },
+{ id: 'io-04', t: 'io', l: 2, les: 'a-io', src: 'Ficha X, ex. 1.2.a',
+  q: 'Ao atender uma interrupção, o sistema guarda o registo Status e desativa as interrupções de prioridade mais baixa. Porquê?',
+  o: ['Para não interromperem esta; repô-lo atende-as depois', 'Para as perder, porque são menos importantes', 'Para o DMA poder usar o barramento entretanto', 'Para o SO poder mudar de processo logo a seguir'], a: 0,
+  e: 'As de prioridade mais baixa não devem **interromper** o tratamento da atual. O Status guardado regista as que entretanto ficaram pendentes: ao repô-lo no fim, **são atendidas**, não se perdem.' },
+{ id: 'io-05', t: 'io', l: 2, les: 'a-disk', calc: true, src: 'Slides 18 (tempo de acesso)',
+  q: 'Qual é a latência rotacional média de um disco a 7200 rpm?',
+  o: ['≈ 4,2 ms', '≈ 8,3 ms', '≈ 2,1 ms', '≈ 0,07 ms'], a: 0,
+  e: 'Uma volta: 60 / 7200 s ≈ 8,3 ms. Em média o setor está a **meia volta**: ≈ **4,2 ms**.',
+  w: { 1: '8,3 ms é uma volta inteira; em média espera-se meia.', 3: '1 / 7200 está em minutos, não em segundos.' } },
+{ id: 'io-06', t: 'io', l: 3, les: 'a-disk', calc: true, src: 'Ficha X, ex. 4.a (adaptada)',
+  q: '8 discos a 15 000 rpm, seek médio 2,9 ms e 112 MB/s fazem leituras aleatórias de 64 KB (1 KB = 10³ B, 1 MB = 10⁶ B). O CPU não limita. Quantas leituras por segundo aguenta o conjunto?',
+  o: ['≈ 1460', '≈ 14 000', '≈ 2300', '≈ 180'], a: 0,
+  e: 'Por leitura: seek 2,9 ms + meia volta 2 ms (60 / 15 000 / 2) + transferência 64 000 / 112 × 10⁶ ≈ 0,57 ms = 5,47 ms, cerca de 183 por segundo e por disco. Com 8 discos: ≈ **1460**.',
+  w: { 1: '≈ 14 000 seria em leituras sequenciais, sem seek nem rotação.', 2: 'Esqueceste a latência rotacional (2 ms).', 3: '≈ 180 é só um disco.' } },
+{ id: 'io-07', t: 'io', l: 2, les: 'a-disk', src: 'Slides 18 (flash)',
+  q: 'Num SSD, para que serve o wear leveling?',
+  o: ['Espalhar as escritas pelos blocos menos usados', 'Ler setores adiantados para a cache do disco', 'Guardar cada bloco em duas células iguais', 'Juntar as escritas pequenas num bloco grande'], a: 0,
+  e: 'Cada célula de flash só aguenta um número limitado de escritas. O **wear leveling** remapeia os dados para os blocos menos usados, para o desgaste ficar igual em todos.',
+  w: { 1: 'Isso é o prefetch da cache de um disco.' } },
+{ id: 'io-08', t: 'io', l: 3, les: 'a-dep', calc: true, src: 'Slides 18 (disponibilidade)',
+  q: 'Um servidor tem disponibilidade de 99,9 % e cada reparação demora em média 2 horas (MTTR). Qual é, aproximadamente, o MTTF?',
+  o: ['≈ 2000 h', '≈ 200 h', '≈ 20 000 h', '≈ 1000 h'], a: 0,
+  e: 'Disponibilidade = MTTF / (MTTF + MTTR). Está em baixo 0,1 % do tempo: o MTTR é 1/1000 do total, logo MTTF + 2 ≈ 2000 e MTTF ≈ **2000 h**.',
+  w: { 1: '200 h daria 99 % de disponibilidade.', 2: '20 000 h daria 99,99 %.' } },
+{ id: 'io-09', t: 'io', l: 2, les: 'a-dep', calc: true, src: 'Ficha X, ex. 2.a',
+  q: 'Os discos de um servidor têm MTTF de 1 200 000 horas e funcionam 8760 horas por ano. Qual é a taxa anual de falhas (AFR)?',
+  o: ['≈ 0,73 %', '≈ 7,3 %', '≈ 1,4 %', '≈ 0,073 %'], a: 0,
+  e: 'AFR = horas por ano / MTTF = 8760 / 1 200 000 ≈ **0,73 %**. Com 1000 discos, falham cerca de 7,3 por ano. Não quer dizer que cada disco dure 140 anos.',
+  w: { 1: '7,3 é o número de discos que falham por ano em 1000, não a percentagem.' } },
+{ id: 'io-10', t: 'io', l: 3, les: 'a-raid', src: 'Slides 18 (RAID 3 e 4)',
+  q: 'Num RAID 4 com 4 discos de dados e 1 de paridade, escreve-se um só bloco. Que acessos são precisos?',
+  o: ['2 leituras e 2 escritas, em 2 discos', '3 leituras e 2 escritas, em 5 discos', '1 leitura e 2 escritas, em 2 discos', '4 leituras e 1 escrita, em 5 discos'], a: 0,
+  e: 'Lê-se o **dado antigo** e a **paridade antiga**; paridade nova = paridade antiga ⊕ dado antigo ⊕ dado novo. Escrevem-se o dado e a paridade: **2 leituras e 2 escritas**, só em 2 discos.',
+  w: { 1: 'Isso é o RAID 3: lê os outros 3 discos de dados para recalcular a paridade.' } },
+{ id: 'io-11', t: 'io', l: 2, les: 'a-raid', src: 'Slides 18 (RAID 5)',
+  q: 'O que ganha o RAID 5 em relação ao RAID 4?',
+  o: ['A paridade não fica toda num disco', 'Aguenta a falha de dois discos', 'Perde menos capacidade com paridade', 'Lê sempre de todos os discos'], a: 0,
+  e: 'No RAID 4 **todas** as escritas passam pelo disco de paridade, que se torna um gargalo. No RAID 5 a paridade está **distribuída**: escritas em blocos diferentes podem ir em paralelo. A capacidade é a mesma (N + 1).',
+  w: { 1: 'Duas falhas é o RAID 6 (P + Q).', 2: 'Os dois gastam o equivalente a um disco com paridade.' } },
+{ id: 'io-12', t: 'io', l: 2, les: 'a-raid', calc: true, src: 'Slides 18 (RAID 6)',
+  q: 'Um RAID 6 tem 10 discos de 4 TB. Qual é a capacidade útil, e quantos discos podem falhar sem perder dados?',
+  o: ['32 TB; até 2 discos', '36 TB; até 1 disco', '20 TB; até 5 discos', '32 TB; até 1 disco'], a: 0,
+  e: 'RAID 6 usa o equivalente a **2 discos** com paridade (P + Q): (10 − 2) × 4 = **32 TB**, e aguenta **2** falhas.',
+  w: { 1: 'Isso é o RAID 5: um disco de paridade.', 2: 'Isso é o RAID 1 (espelho).' } },
+{ id: 'io-13', t: 'io', l: 2, les: 'a-ecc', calc: true, src: 'Slides 18 (distância de Hamming)',
+  q: 'Qual é a distância de Hamming entre 1011001 e 1001100?',
+  o: ['3', '4', '2', '5'], a: 0,
+  e: 'XOR: 1011001 ⊕ 1001100 = 0010101, que tem **três** 1s: distância **3**.' },
+{ id: 'io-14', t: 'io', l: 2, les: 'a-ecc', src: 'Slides 18 (correção de erros)',
+  q: 'Que distância mínima de Hamming tem de ter um código para corrigir sempre até 2 bits errados?',
+  o: ['5', '4', '3', '2'], a: 0,
+  e: 'Corrigir t erros exige **2t + 1**: com t = 2, distância **5**. Assim uma palavra com 2 erros continua mais perto da original do que de qualquer outra.',
+  w: { 1: 'Com distância 4 só se corrige ⌊3/2⌋ = 1 erro.', 3: 'Distância 2 só deteta 1 erro (como um bit de paridade).' } },
+{ id: 'io-15', t: 'io', l: 3, les: 'a-ecc', src: 'Slides 18 (Hamming 7,4)',
+  q: 'Num código de Hamming (7,4) o síndrome calcula-se assim. Ao ler uma palavra obtém-se s₂s₁s₀ = 101. Que bit está errado?',
+  code: 's2 = d3 ^ d2 ^ d1 ^ p2\ns1 = d3 ^ d1 ^ d0 ^ p1\ns0 = d2 ^ d1 ^ d0 ^ p0',
+  o: ['d₂', 'd₁', 'p₂', 'd₀'], a: 0,
+  e: 'Falham s₂ e s₀ e não s₁. O bit errado está nas equações de s₂ e s₀ mas não na de s₁: só o **d₂**.',
+  w: { 1: 'd₁ está nas três equações: daria 111.', 2: 'p₂ só está em s₂: daria 100.', 3: 'd₀ está em s₁ e s₀: daria 011.' } },
+{ id: 'io-16', t: 'io', l: 2, les: 'a-ecc', src: 'Slides 18 (bit de paridade)',
+  q: 'Uma palavra com bit de paridade par chega com um número ímpar de 1s. Porque não se pode corrigir?',
+  o: ['Não diz qual dos bits trocou', 'Só deteta erros em 2 bits', 'O bit de paridade pode ser o errado', 'Seria preciso reenviar a palavra'], a: 0,
+  e: 'A paridade só diz que **algum** bit trocou. A palavra errada está à mesma distância (1) de várias palavras válidas, uma por cada bit que pode ter trocado, por isso não há como escolher.',
+  w: { 2: 'Pode, mas não é por isso: mesmo que soubéssemos que não era ele, faltava saber qual dos outros.' } },
 ]);
 
 /* --- courses/oc/questions/exam2.js --- */
@@ -11455,6 +11808,288 @@ STUDY.questions('oc', [
   q: 'Páginas de 8 KB. Qual é a maior cache de MAPEAMENTO DIRETO que pode ser lida em paralelo com a TLB (VIPT)?',
   o: ['8 KB', '4 KB', '16 KB', '64 KB'], a: 0,
   e: 'Índice + offset da cache ≤ 13 bits (offset de página) → capacidade ≤ 2¹³ = **8 KB**.' },
+]);
+
+/* --- courses/oc/problems.js --- */
+/* ===== OC — key problems for the 2nd test: the long exam problems, solved by typing the key values =====
+   Same format as ML (README, Key problems). Never change the id of a published problem or stage: progress points at them.
+   Data comes from the exams and problem sets named in src; qs links the multiple-choice questions of the same exam. */
+const PB_P5 = 'Pipeline RISC-V de 5 andares (F, D, X, M, W), memórias de instruções e de dados separadas, e um registo pode ser lido no mesmo ciclo em que é escrito.';
+STUDY.problems('oc', [
+{ id: 'pipe-cycles', t: 'haz', skill: 'oc-cycles', title: 'Ciclos e CPI de um ciclo no pipeline', short: 'Ciclos no pipeline',
+  sub: 'Bolhas de dados e do salto, ciclos por iteração, CPI e speedup: sai em todos os testes.',
+  stages: [
+  { id: 'pipe-cycles-1', kind: 'guided', src: 'Ficha VIII, ex. 3', les: 'h-count',
+    stmt: PB_P5 + '\nPredição de saltos **perfeita**: os saltos não custam ciclos. O ciclo corre muitas vezes; conta uma iteração do fetch do `add` até ao fetch do `add` seguinte.',
+    code: 'Loop: add t1, t2, t1\n      lw  t2, 0(t1)\n      lw  t6, 16(t2)\n      slt t1, t2, t4\n      beq t1, t6, Loop',
+    sol: { t: 'Sem forwarding: 11 ciclos por iteração (CPI 2,2). Com forwarding completo: 6 (CPI 1,2), só com a bolha do load-use. Speedup ≈ 1,83.',
+      d: { pipe: [['add t1, t2, t1', 'FDXMW'], ['lw  t2, 0(t1)', '.FDXMW'], ['lw  t6, 16(t2)', '..FD-XMW'], ['slt t1, t2, t4', '...F-DXMW'], ['beq t1, t6, Loop', '.....FDXMW'], ['add t1, t2, t1', '......FDXMW']] } },
+    steps: [
+      { name: 'Bolhas add → lw', c: 'nofwd-dist', les: 'h-stall', ask: 'Primeiro **sem forwarding**. O `lw t2, 0(t1)` lê o t1 que o `add` logo antes calcula. Quantas bolhas leva?', ans: [2],
+        hints: ['Sem forwarding, quem lê o registo (em D) tem de esperar pelo W de quem o escreve. Pode ser no mesmo ciclo: escreve-se na 1.ª metade e lê-se na 2.ª.', 'Sem bolhas, o lw estaria em D um ciclo depois do add; o W do add é 3 ciclos depois do seu D.'],
+        miss: [{ v: [3], m: 'O D pode coincidir com o W: o registo é escrito na 1.ª metade do ciclo e lido na 2.ª.' }, { v: [1], m: '1 bolha chega quando há uma instrução no meio (distância 2). Aqui são seguidas.' }],
+        e: 'Seguidas e sem forwarding: o D do lw espera pelo W do add, **2 bolhas**.' },
+      { name: 'Bolhas sem forwarding', c: 'nofwd-count', les: 'h-stall', ask: 'Junta as outras dependências. Quantas bolhas tem a iteração toda, sem forwarding?', ans: [6],
+        hints: ['Vê as fontes de cada instrução: o 2.º lw usa o t2 do 1.º; o slt usa esse t2; o beq usa o t1 do slt e o t6 do 2.º lw; o add seguinte usa o t1 do slt.', 'lw → lw (seguidas): 2 bolhas. O slt está a distância 2 do 1.º lw, mas as bolhas do 2.º lw já o afastaram.', 'slt → beq (seguidas): 2 bolhas. O add seguinte lê o t1 do slt a distância 2, mas as bolhas do beq já chegam.'],
+        miss: [{ v: [8], m: 'Contaste dependências que as bolhas anteriores já resolvem: o slt ← 1.º lw e o add seguinte ← slt.' }, { v: [4], m: 'Falta uma das três dependências seguidas: add → lw, lw → lw e slt → beq.' }],
+        e: 'add → lw: 2; lw → lw: 2; slt → beq: 2. As outras já estão longe o suficiente: **6 bolhas**.' },
+      { name: 'Ciclos sem forwarding', qs: ['haz-49'], c: 'cycles-sum', les: 'h-count', ask: 'Quantos ciclos demora cada iteração, sem forwarding?', ans: [11],
+        hints: ['Com predição perfeita, ciclos = instruções + bolhas de dados.'],
+        miss: [{ v: [6], m: 'Isso são só as bolhas; soma as 5 instruções.' }],
+        e: '5 instruções + 6 bolhas = **11 ciclos**.' },
+      { name: 'CPI sem forwarding', qs: ['haz-49'], c: 'cpi', ask: 'Qual é o CPI desta iteração, sem forwarding?', ans: [2.2],
+        hints: ['CPI = ciclos / instruções.'],
+        miss: [{ v: [0.45], m: 'Isso é instruções / ciclos (o IPC). O CPI é o inverso.' }],
+        e: '11 / 5 = **2,2**.' },
+      { name: 'Ciclos com forwarding', c: 'fwd-count', les: 'h-load', ask: 'Agora com **forwarding completo**. Quantos ciclos demora cada iteração?', ans: [6],
+        hints: ['Com forwarding, entre instruções ALU não há bolhas. Sobra o load-use: um load seguido de quem usa o valor custa 1 bolha.', 'O 2.º lw usa logo o t2 do 1.º: 1 bolha. O beq recebe o t1 do slt por ALU-ALU e o t6 a tempo.'],
+        miss: [{ v: [5], m: 'O load-use (lw t2 → lw t6) custa 1 bolha mesmo com forwarding.' }, { v: [7], m: 'O beq recebe o t1 do slt por forwarding ALU-ALU: não espera. Só o load-use custa.' }],
+        e: '5 instruções + 1 bolha (load-use do 2.º lw) = **6 ciclos**, CPI 1,2.' },
+      { name: 'Speedup', qs: ['haz-50'], c: 'speedup', ask: 'Com o mesmo período de relógio, qual é o speedup do forwarding? (duas casas decimais)', ans: [1.83],
+        hints: ['Speedup = tempo antes / tempo depois. Com o mesmo período, são os ciclos.'],
+        miss: [{ v: [0.55], m: 'Invertido: speedup = antes / depois.' }],
+        e: '11 / 6 ≈ **1,83**.' },
+    ] },
+  { id: 'pipe-cycles-2', kind: 'half', src: 'MAP 2 2024/25, 3.b–c', les: 'h-count',
+    stmt: PB_P5 + ' **Não há forwarding.** Saltos resolvidos em D, sem predição nem delay slot.\nConta uma iteração intermédia, do fetch do `lw` até ao fetch do `lw` seguinte.',
+    code: 'Loop: lw   s2, 0(s5)\n      add  s1, s1, s2\n      addi s5, s5, 4\n      bne  s5, s6, Loop',
+    sol: { t: '4 instruções + 4 bolhas de dados + 1 do salto = 9 ciclos. CPI = 2,25.' },
+    steps: [
+      { name: 'Bolhas de dados', c: 'nofwd-count', les: 'h-stall', ask: 'Quantas bolhas de dados tem uma iteração?', ans: [4],
+        hints: ['O add usa o s2 do lw logo antes; o bne usa o s5 do addi logo antes. Com o salto em D, o bne lê os registos em D como as outras.', 'Seguidas e sem forwarding: 2 bolhas cada.'],
+        miss: [{ v: [2], m: 'O bne também lê registos em D: depende do addi logo antes, mais 2 bolhas.' }],
+        e: 'lw → add: 2; addi → bne: 2. Total **4**.' },
+      { name: 'Bolhas do salto', c: 'branch-d', les: 'bc-early', ask: 'Quantas bolhas custa o salto, resolvido em D e sem predição?', ans: [1],
+        hints: ['Sem predição, a instrução seguinte só é buscada quando se sabe para onde se vai.', 'Resolvido em D, o fetch seguinte espera um ciclo.'],
+        miss: [{ v: [2], m: '2 bolhas é com o salto resolvido em X.' }],
+        e: 'Salto em D sem predição: **1 bolha**.' },
+      { name: 'Ciclos por iteração', qs: ['haz-36'], c: 'cycles-sum', ask: 'Quantos ciclos demora uma iteração intermédia?', ans: [9],
+        hints: ['Ciclos = instruções + bolhas de dados + bolhas do salto.'],
+        miss: [{ v: [8], m: 'Faltou a bolha do salto.' }],
+        e: '4 + 4 + 1 = **9 ciclos**.' },
+      { name: 'CPI', qs: ['haz-37'], c: 'cpi', ask: 'Qual é o CPI?', ans: [2.25],
+        hints: ['CPI = ciclos / instruções.'],
+        miss: [{ v: [0.44], m: 'Isso é o IPC (instruções / ciclos).' }],
+        e: '9 / 4 = **2,25** (o teste pedia truncado às décimas: 2,2).' },
+    ] },
+  { id: 'pipe-cycles-3', kind: 'alone', alone: true, src: 'Exame P2 2024/25, 2.b, 2.c e 2.f', les: 'h-count',
+    stmt: PB_P5 + ' Saltos resolvidos em D, sem predição nem delay slot. Conta uma iteração intermédia.\nPrimeiro **sem forwarding**; no fim, com **forwarding completo**.',
+    code: 'Loop: lw   x1, 0(x5)\n      lw   x2, 0(x6)\n      add  x3, x1, x2\n      sw   x3, 0(x7)\n      addi x5, x5, 4\n      addi x6, x6, 4\n      addi x7, x7, 4\n      bne  x8, x7, Loop',
+    sol: { t: 'Sem forwarding: 15 ciclos (CPI 1,875). Com forwarding completo: 11.' },
+    steps: [
+      { name: 'Ciclos sem forwarding', qs: ['haz-38'], ask: 'Sem forwarding: quantos ciclos demora uma iteração intermédia?', ans: [15],
+        e: '8 instruções + 2 (lw x2 → add) + 2 (add → sw) + 2 (addi x7 → bne) + 1 (salto) = **15**.' },
+      { name: 'CPI sem forwarding', qs: ['haz-39'], ask: 'Qual é o CPI, sem forwarding?', ans: [1.875],
+        e: '15 / 8 = **1,875** (o teste pedia truncado: 1,8).' },
+      { name: 'Ciclos com forwarding', qs: ['haz-40'], ask: 'Com forwarding completo: quantos ciclos demora uma iteração intermédia?', ans: [11],
+        e: '8 instruções + 1 (load-use, lw x2 → add) + 1 (o bne lê em D o x7 do addi logo antes) + 1 (salto) = **11**.' },
+    ] },
+  { id: 'pipe-cycles-4', kind: 'alone', alone: true, src: 'MAP 2 2025/26, 3.a–c', les: 'h-count',
+    stmt: PB_P5 + ' **Forwarding completo.** Saltos resolvidos em X, sem predição. O período de relógio é 1 ns. Conta uma iteração intermédia.',
+    code: 'Loop: lw   s4, 0(s6)\n      add  s5, s5, s4\n      sw   s5, 0(s6)\n      sll  s6, s5, 4\n      bne  s2, s5, Loop',
+    sol: { t: '5 instruções + 1 bolha (lw → add) + 2 do salto = 8 ciclos; CPI 1,6; 10 iterações em 80 ns.' },
+    steps: [
+      { name: 'Ciclos por iteração', qs: ['haz-31'], ask: 'Quantos ciclos demora cada iteração?', ans: [8],
+        e: '5 instruções + 1 bolha (load-use, lw → add) + 2 bolhas (salto em X) = **8**.' },
+      { name: 'CPI', qs: ['haz-32'], ask: 'Qual é o CPI médio?', ans: [1.6],
+        e: '8 / 5 = **1,6**.' },
+      { name: 'Tempo de 10 iterações (ns)', qs: ['haz-33'], ask: 'Quanto tempo demoram 10 iterações, sem contar o enchimento do pipeline (em ns)?', ans: [80],
+        e: '10 × 8 × 1 ns = **80 ns**.' },
+    ] },
+  ] },
+
+{ id: 'vm-tables', t: 'vm', skill: 'oc-vm', title: 'Endereços e tabelas de páginas', short: 'Tabelas de páginas',
+  sub: 'Partir o endereço, contar páginas e medir as tabelas, de um e de dois níveis.',
+  stages: [
+  { id: 'vm-tables-1', kind: 'guided', src: 'Ficha VII, ex. 1', les: 'v-trans',
+    stmt: 'Processador com **endereçamento à palavra** (palavras de 16 bits). Espaço virtual de **1 M palavras**, espaço físico de **64 K palavras** e páginas de **1 K palavras**. A tabela de páginas tem um só nível e cada entrada ocupa 1 palavra.',
+    sol: { t: 'Virtual 10 | 10 e físico 6 | 10: 64 páginas físicas. O endereço 0xB34F2 usa a entrada 717. No mínimo 4 páginas carregadas: código, dois dados e a tabela.', d: { addr: [{ n: 'VPN', b: 10 }, { n: 'offset', b: 10 }] } },
+    steps: [
+      { name: 'Bits de offset', qs: ['vm-62'], c: 'vm-offset', ask: 'Quantos bits tem o offset de página?', ans: [10],
+        hints: ['O offset escolhe uma palavra dentro da página: log₂(palavras por página).', '1 K = 2¹⁰.'],
+        miss: [{ v: [11], m: 'Com endereçamento à palavra contam-se palavras, não bytes.' }],
+        e: '1 K palavras = 2¹⁰: **10 bits**.' },
+      { name: 'Bits do VPN', qs: ['vm-62'], c: 'vm-vpn', ask: 'Quantos bits tem o número de página virtual (VPN)?', ans: [10],
+        hints: ['Primeiro o endereço virtual inteiro: 1 M palavras = 2²⁰, 20 bits.', 'VPN = bits do endereço − bits de offset.'],
+        miss: [{ v: [20], m: '20 é o endereço virtual inteiro; tira-lhe os 10 do offset.' }],
+        e: '20 − 10 = **10 bits**.' },
+      { name: 'Bits do PPN', qs: ['vm-62'], c: 'vm-vpn', ask: 'E o número de página física (PPN)?', ans: [6],
+        hints: ['Endereço físico: 64 K palavras = 2¹⁶, 16 bits.', 'O offset é o mesmo do virtual.'],
+        miss: [{ v: [16], m: '16 é o endereço físico inteiro; tira-lhe os 10 do offset.' }],
+        e: '16 − 10 = **6 bits**.' },
+      { name: 'Páginas físicas', qs: ['vm-63'], c: 'vm-pages', ask: 'Quantas páginas físicas existem?', ans: [64],
+        hints: ['2^PPN, ou memória física / tamanho da página.'],
+        miss: [{ v: [1024], m: '1024 são as páginas virtuais.' }],
+        e: '2⁶ = 64 K / 1 K = **64**.' },
+      { name: 'Índice de 0xB34F2', qs: ['vm-65'], c: 'vm-split', les: 'v-trace', ask: 'Em que entrada da tabela (em decimal) está o descritor do endereço virtual 0xB34F2?', ans: [717],
+        hints: ['O índice é o VPN: os 10 bits de cima dos 20.', '0xB34F2 = 1011 0011 0100 1111 0010. Os 10 bits de cima são 1011001101.'],
+        miss: [{ v: [2868], m: '0xB34 corta 12 bits de offset; aqui o offset tem 10.' }],
+        e: '1011001101 = 0x2CD = **717**.' },
+      { name: 'Páginas mínimas', qs: ['vm-66'], c: 'vm-min', les: 'v-trace', ask: 'Um programa busca instruções entre 0x08010 e 0x0801D, lê 0x01000 e escreve 0x02000. Quantas páginas físicas têm de estar carregadas, no mínimo, para não haver page faults?', ans: [4],
+        hints: ['Vê em que páginas virtuais caem os endereços: cada página tem 1 K = 0x400 palavras.', 'As instruções cabem numa só página e os dois dados estão em páginas diferentes. Que mais tem de estar na memória?'],
+        miss: [{ v: [3], m: 'Falta a página da própria tabela de páginas.' }],
+        e: 'Código 1 + dados 2 + a tabela de páginas 1 = **4**.' },
+    ] },
+  { id: 'vm-tables-2', kind: 'half', src: 'Ficha VII, ex. 2', les: 'v-size',
+    stmt: 'Sistema **ao byte**, endereços virtuais de **32 bits**, páginas de **4 KB** e entradas da tabela (PTE) de **4 B**. Memória física de 4 GB.',
+    sol: { t: '34587 está na página 8 (offset 1819). Um nível: 4 MB por processo, 16 MB para 4. Dois níveis: 2064 KB. Cache VIPT de 8 KB: 2 vias.' },
+    steps: [
+      { name: 'Página de 34587', qs: ['vm-67'], c: 'vm-split', les: 'v-trace', ask: 'Em que página virtual está o endereço 34587 (decimal)?', ans: [8],
+        hints: ['Página = endereço / tamanho da página, arredondado para baixo.'],
+        e: '34587 / 4096 = 8,4… → **8**.' },
+      { name: 'Offset de 34587', c: 'vm-split', les: 'v-trace', ask: 'E qual é o offset?', ans: [1819],
+        hints: ['Offset = endereço − página × 4096.'],
+        e: '34587 − 8 × 4096 = **1819**.' },
+      { name: 'Tabela de 1 nível (MB)', qs: ['vm-69'], c: 'vm-size', ask: 'Com tabelas de um só nível, quanto ocupa a tabela de um processo, em MB?', ans: [4],
+        hints: ['Entradas = 2^(32 − 12) = 2²⁰.', 'Tamanho = entradas × 4 B.'],
+        miss: [{ v: [1], m: 'Esqueceste os 4 B de cada PTE.' }],
+        e: '2²⁰ × 4 B = **4 MB**, use o processo o que usar.' },
+      { name: 'Tabelas de 4 processos (MB)', qs: ['vm-69'], c: 'vm-size', ask: 'Quanto ocupam as tabelas de 4 processos, em MB?', ans: [16],
+        hints: ['Cada processo tem a sua tabela inteira.'],
+        e: '4 × 4 MB = **16 MB**.' },
+      { name: 'Dois níveis (KB)', qs: ['vm-70'], c: 'vm-multi', les: 'v-multi', ask: 'Com tabelas de 2 níveis (1024 entradas no 1.º nível) e os 4 processos a usarem, em conjunto, metade da memória física, quanto ocupam as tabelas, em KB?', ans: [2064],
+        hints: ['Cada processo tem um diretório de 1024 × 4 B = 4 KB.', 'Páginas usadas: 2 GB / 4 KB = 2¹⁹. Cada uma precisa de uma PTE de 4 B no 2.º nível.'],
+        miss: [{ v: [2048], m: 'Faltam os 4 diretórios de 4 KB.' }],
+        e: '4 × 4 KB + 2¹⁹ × 4 B = 16 KB + 2048 KB = **2064 KB**.' },
+      { name: 'Vias da cache VIPT', qs: ['vm-71'], c: 'vm-vipt', les: 'v-vipt', ask: 'Uma cache VIPT de 8 KB é acedida em paralelo com a TLB. Quantas vias precisa, no mínimo?', ans: [2],
+        hints: ['Cada via tem de caber numa página: o índice e o offset do bloco vêm do offset da página.', 'Vias ≥ capacidade / tamanho da página.'],
+        miss: [{ v: [1], m: 'Uma via de 8 KB é maior do que a página: o índice usaria bits do VPN.' }],
+        e: '8 KB / 4 KB = **2 vias**.' },
+    ] },
+  { id: 'vm-tables-3', kind: 'alone', alone: true, src: 'MAP 2 2025/26, 2', les: 'v-multi',
+    stmt: 'Sistema ao byte, endereços virtuais de **31 bits**, páginas de **2 KB**, PTEs de **2 B**. A tabela de páginas tem 2 níveis, com 10 | 10 | 11 bits, e cada tabela ocupa uma página. Um processo tem:\n100 B de código em 0x10000000;\n`int a[16]` (int de 4 B) em 0x00900000;\n`int b[1024]` em 0x00008000;\n32 B de pilha em 0x03000000.',
+    sol: { t: '5 páginas virtuais; 1 tabela de nível 1 e 4 de nível 2; 10 KB de tabelas.' },
+    steps: [
+      { name: 'Páginas virtuais usadas', qs: ['vm-37'], ask: 'Quantas páginas virtuais usa o processo?', ans: [5],
+        e: 'Código: 100 B → 1. a: 64 B → 1. b: 4096 B a começar no início de uma página → 2. Pilha: 32 B → 1. Total **5**.' },
+      { name: 'Tabelas de nível 2', qs: ['vm-38'], ask: 'Quantas tabelas de nível 2 são precisas?', ans: [4],
+        e: 'Cada tabela de nível 2 mapeia 2¹⁰ × 2 KB = 2 MB. As quatro regiões estão separadas por mais de 2 MB: **4**, mais o diretório.' },
+      { name: 'Memória das tabelas (KB)', qs: ['vm-39'], ask: 'Quanta memória ocupam as tabelas do processo, em KB?', ans: [10],
+        e: '(1 + 4) tabelas × 2 KB = **10 KB**.' },
+    ] },
+  ] },
+
+{ id: 'par-speedup', t: 'mp', skill: 'oc-par', title: 'Paralelizar um ciclo: fatias, tempo e speedup', short: 'Speedup paralelo',
+  sub: 'Dividir o trabalho, encontrar quem demora mais e medir o ganho, com sincronização e barramento.',
+  stages: [
+  { id: 'par-speedup-1', kind: 'guided', src: 'MAP 2 2024/25, 5', les: 'a-par',
+    stmt: 'Dez threads (Pid de 0 a 9) somam os **1000** elementos de um vetor em fatias iguais. Cada soma demora **T** e a primitiva `synch` demora **11T**. Depois do `synch`, a thread 0 acumula as outras 9 somas parciais.',
+    code: 'for (i = RANGE*Pid; i < RANGE*(Pid+1); i++)\n    sum[Pid] = sum[Pid] + A[i];\nsynch();',
+    sol: { t: 'RANGE = 100. 1000T num core contra 100T + 11T + 9T = 120T em paralelo: speedup ≈ 8,33.' },
+    steps: [
+      { name: 'RANGE', qs: ['adv-22'], c: 'par-range', ask: 'Qual é o valor de RANGE?', ans: [100],
+        hints: ['As fatias são iguais: N / P.'],
+        miss: [{ v: [10], m: '10 é o número de threads; RANGE é o tamanho de cada fatia.' }],
+        e: '1000 / 10 = **100**.' },
+      { name: 'Tempo num core (T)', c: 'par-seq', ask: 'Num só core, quanto demora a soma, em unidades de T?', ans: [1000],
+        hints: ['Uma soma por elemento.'],
+        e: '1000 somas = **1000T**.' },
+      { name: 'Tempo paralelo (T)', qs: ['adv-23'], c: 'par-time', ask: 'Quanto demora a versão paralela, em unidades de T?', ans: [120],
+        hints: ['As threads correm ao mesmo tempo: conta uma fatia.', 'Depois vem o synch (11T), e a thread 0 soma 9 parciais, uma de cada vez.'],
+        miss: [{ v: [111], m: 'Faltou a acumulação final: a thread 0 soma as 9 parciais das outras, 9T.' }, { v: [100], m: 'Faltam o synch (11T) e a acumulação final (9T).' }],
+        e: '100T + 11T + 9T = **120T**.' },
+      { name: 'Speedup', qs: ['adv-23'], c: 'speedup', ask: 'Qual é o speedup? (duas casas decimais)', ans: [8.33],
+        hints: ['Speedup = tempo num core / tempo paralelo.'],
+        miss: [{ v: [10], m: '10 seria o ideal; o synch e a soma final custam.' }, { v: [0.12], m: 'Invertido: speedup = antes / depois.' }],
+        e: '1000 / 120 ≈ **8,33** (o teste pedia truncado: 8).' },
+    ] },
+  { id: 'par-speedup-2', kind: 'half', src: 'Exame P2 2025/26, 8', les: 'a-par',
+    stmt: 'Somam-se **400** números em **4** processos de message passing. Somar um número demora **1 µs**; a comunicação e a agregação final são desprezáveis.',
+    sol: { t: 'Dividido por igual: speedup 4. Com um processo a ter o dobro: x = 80, o maior faz 160 µs, speedup 2,5.' },
+    steps: [
+      { name: 'Speedup equilibrado', qs: ['adv-14'], c: 'par-time', ask: 'Com o trabalho dividido por igual, qual é o speedup?', ans: [4],
+        hints: ['Cada processo faz 400 / 4 somas.'],
+        e: '400 µs contra 100 µs: **4**.' },
+      { name: 'Elementos de cada um dos outros', qs: ['adv-15'], c: 'par-balance', ask: 'Agora um processo tem o **dobro** dos elementos de cada um dos outros. Quantos elementos tem cada um dos outros três?', ans: [80],
+        hints: ['Chama x aos elementos de um processo normal: o maior tem 2x.', 'x + x + x + 2x = 400.'],
+        miss: [{ v: [100], m: 'Isso é a divisão igual. Com um a ter o dobro: 5x = 400.' }],
+        e: '5x = 400, logo x = **80**.' },
+      { name: 'Tempo paralelo (µs)', qs: ['adv-15'], c: 'par-time', ask: 'Quanto demora a versão paralela, em µs?', ans: [160],
+        hints: ['Manda o processo mais lento.'],
+        miss: [{ v: [80], m: 'Os normais acabam aos 80 µs, mas todos esperam pelo maior, com 160 elementos.' }],
+        e: 'O maior tem 2 × 80 = 160 elementos: **160 µs**.' },
+      { name: 'Speedup desequilibrado', qs: ['adv-15'], c: 'speedup', ask: 'Qual é o speedup agora?', ans: [2.5],
+        hints: ['Speedup = sequencial / paralelo.'],
+        e: '400 / 160 = **2,5**.' },
+    ] },
+  { id: 'par-speedup-3', kind: 'alone', alone: true, src: 'Ficha IX, ex. 3', les: 'a-par',
+    stmt: 'Paraleliza-se este ciclo (floats de 4 B, SIZE = 128 K) num quad-core: cada uma das 4 threads faz uma **fatia contínua** dos vetores. Cada core tem uma cache de dados com blocos de **16 B**, write-back e write-allocate. Os cores partilham **um só barramento** para a memória, e cada transferência de um bloco demora **20 ns**.\nNum só core, cada iteração demora **65 ns**.',
+    code: 'for (i = 0; i < SIZE; i++)\n    a[i] = b[i]*b[i] + c[i]*c[i] + d[i]*d[i];',
+    sol: { t: 'Ideal: 4. Hit rate 75 %. Por iteração, 1,25 blocos transferidos = 25 ns. O barramento limita o speedup a 65 / 25 = 2,6.' },
+    steps: [
+      { name: 'Speedup ideal', ask: 'Ignorando a memória, qual é o speedup esperado com 4 cores?', ans: [4],
+        e: 'Quatro fatias iguais em 4 cores: **4**.' },
+      { name: 'Hit rate (%)', ask: 'Num só core, qual é o hit rate da cache de dados, em %?', ans: [75],
+        e: 'Cada bloco tem 4 floats: em cada vetor há 1 miss a cada 4 acessos, **75 %**.' },
+      { name: 'Transferências por iteração (ns)', ask: 'Em média, quanto tempo por iteração se gasta a transferir blocos entre a cache e a memória (ns)?', ans: [25],
+        miss: [{ v: [20], m: 'Faltou a escrita de volta dos blocos de a, que ficam dirty: ¼ de bloco por iteração.' }],
+        e: 'Lê-se ¼ de bloco de cada um dos 4 vetores (1 bloco) e escreve-se de volta ¼ de bloco de a: 1,25 × 20 ns = **25 ns**, 38,5 % dos 65.' },
+      { name: 'Speedup máximo', ask: 'Tendo em conta o barramento, qual é o speedup máximo com 4 cores?', ans: [2.6],
+        miss: [{ v: [4], m: 'O cálculo divide-se pelos cores, mas o barramento faz uma transferência de cada vez.' }],
+        e: 'No máximo sai uma iteração a cada 25 ns de barramento: 65 / 25 = **2,6**.' },
+    ] },
+  ] },
+
+{ id: 'io-disks', t: 'io', skill: 'oc-io', title: 'Débito de I/O, discos e falhas', short: 'I/O e discos',
+  sub: 'Leituras por segundo do CPU e dos discos, o elo mais fraco, tempo de acesso e falhas esperadas.',
+  stages: [
+  { id: 'io-disks-1', kind: 'guided', src: 'Ficha X, ex. 3', les: 'a-bus',
+    stmt: 'Um servidor faz leituras sequenciais de **64 KB**. Cada leitura gasta **100 000** instruções do programa e **150 000** do SO, num CPU de **2 × 10⁹** instruções/s. Cada disco transfere **112 MB/s**. Usa 1 KB = 10³ B e 1 MB = 10⁶ B; o controlador RAID não limita.',
+    sol: { t: 'CPU: 8000 leituras/s. Cada disco: 1750/s. Em RAID 0 com 4 discos limitam os discos (7000/s); a partir de 5, limita o CPU.' },
+    steps: [
+      { name: 'Leituras/s do CPU', c: 'io-cpu', ask: 'Quantas leituras por segundo aguenta o CPU?', ans: [8000],
+        hints: ['Instruções por leitura: as do programa mais as do SO.', 'Leituras/s = instruções por segundo / instruções por leitura.'],
+        miss: [{ v: [20000], m: 'Contaste só as instruções do programa; o SO também gasta 150 000.' }, { v: [13333], m: 'Contaste só as do SO; soma as 100 000 do programa.' }],
+        e: '2 × 10⁹ / 250 000 = **8000**.' },
+      { name: 'Leituras/s de um disco', c: 'io-disk-seq', les: 'a-disk', ask: 'Em leituras sequenciais, quantas leituras de 64 KB por segundo faz um disco?', ans: [1750],
+        hints: ['Sequencial: não há seek nem espera pela rotação, só transferência.', '112 MB/s / 64 KB, com 1 KB = 10³ B.'],
+        miss: [{ v: [1709], m: 'Usaste 1 KB = 1024 B; o enunciado diz 10³.' }],
+        e: '112 × 10⁶ / 64 × 10³ = **1750**.' },
+      { name: 'Leituras/s com 4 discos', c: 'io-raid0', ask: 'Em RAID 0 com 4 discos, quantas leituras por segundo consegue o sistema?', ans: [7000],
+        hints: ['Em RAID 0 os discos trabalham em paralelo: somam-se.', 'Compara com o CPU: manda o elo mais fraco.'],
+        miss: [{ v: [8000], m: '4 discos dão 4 × 1750 = 7000, menos do que o CPU: os discos limitam.' }],
+        e: '4 × 1750 = 7000 < 8000: limitam os discos, **7000** leituras/s.' },
+      { name: 'Discos mínimos', c: 'io-raid0', ask: 'Quantos discos são precisos, no mínimo, para os discos deixarem de limitar?', ans: [5],
+        hints: ['n × 1750 ≥ 8000.'],
+        miss: [{ v: [4], m: '4 discos dão 7000/s: ainda menos do que o CPU.' }],
+        e: '8000 / 1750 ≈ 4,6 → **5** discos (8750/s).' },
+    ] },
+  { id: 'io-disks-2', kind: 'half', src: 'Ficha X, ex. 4', les: 'a-disk',
+    stmt: 'Um servidor de **8 cores** (cada um com 10⁹ instruções/s) faz leituras **aleatórias** de **64 KB**, sem DMA. Cada leitura gasta 200 000 instruções do programa e 100 000 do SO. Tem 8 discos de **15 000 rpm**, seek médio de **2,9 ms** e **112 MB/s**. Usa 1 KB = 10³ B e 1 MB = 10⁶ B; ignora o controlador e os barramentos.',
+    sol: { t: 'Cada leitura aleatória: 2,9 + 2 + 0,57 ≈ 5,47 ms, cerca de 183 por segundo e por disco, ≈ 1460 com 8 discos. O CPU aguenta ≈ 26 667: os discos limitam.' },
+    steps: [
+      { name: 'Latência rotacional (ms)', c: 'disk-rot', ask: 'Qual é a latência rotacional média, em ms?', ans: [2],
+        hints: ['Uma volta dura 60 / 15 000 s.', 'Em média espera-se meia volta.'],
+        miss: [{ v: [4], m: 'Isso é uma volta inteira; em média espera-se meia.' }],
+        e: '60 / 15 000 s = 4 ms por volta; meia volta = **2 ms**.' },
+      { name: 'Transferência (ms)', c: 'disk-xfer', ask: 'Quanto demora a transferir 64 KB, em ms? (duas casas decimais)', ans: [0.57],
+        hints: ['Transferência = tamanho / débito.'],
+        e: '64 × 10³ / 112 × 10⁶ s ≈ **0,57 ms**.' },
+      { name: 'Tempo por leitura (ms)', c: 'disk-access', ask: 'Quanto demora, em média, uma leitura aleatória, em ms? (duas casas decimais)', ans: [5.47],
+        hints: ['Seek + latência rotacional + transferência.'],
+        miss: [{ v: [3.47], m: 'Faltou a latência rotacional (2 ms).' }, { v: [7.47], m: 'Contaste uma volta inteira; em média é meia.' }],
+        e: '2,9 + 2 + 0,57 ≈ **5,47 ms**.' },
+      { name: 'Leituras/s dos 8 discos', c: 'io-raid0', ask: 'Quantas leituras aleatórias por segundo fazem os 8 discos juntos?', ans: [1462], tol: 10,
+        hints: ['Um disco faz 1 / (tempo por leitura) leituras por segundo.', '1 / 5,47 ms ≈ 183 por segundo.'],
+        miss: [{ v: [183], m: 'Isso é um só disco; são 8.' }, { v: [14000], m: 'Isso seria em leituras sequenciais, sem seek nem rotação.' }],
+        e: '1000 / 5,47 ≈ 183 por disco; × 8 ≈ **1460** (a ficha dá 1456).' },
+      { name: 'Leituras/s do CPU', c: 'io-cpu', ask: 'Quantas leituras por segundo aguentam os 8 cores?', ans: [26667], tol: 10,
+        hints: ['Instruções por leitura: 300 000.', '8 × 10⁹ instruções/s no total.'],
+        miss: [{ v: [3333], m: 'Isso é um só core; são 8.' }],
+        e: '8 × 10⁹ / 300 000 ≈ **26 667**: muito acima dos discos, que são o elo mais fraco.' },
+    ] },
+  { id: 'io-disks-3', kind: 'alone', alone: true, src: 'Exame P2 2024/25, 9', les: 'a-dep',
+    stmt: 'Um centro de dados tem **1000 nós**, cada um com **4 discos de 4 TB**, com MTTF de **1 000 000 horas**. Considera que um ano tem **9000 horas**.',
+    sol: { t: '4000 × 9000 / 10⁶ = 36 falhas por ano. Capacidade: 16 000 TB em RAID 0, 8000 TB em RAID 1.' },
+    steps: [
+      { name: 'Falhas por ano', qs: ['adv-27'], ask: 'Em média, quantos discos falham por ano?', ans: [36],
+        e: '4000 discos × 9000 h / 1 000 000 h = **36**.' },
+      { name: 'Capacidade em RAID 0 (TB)', qs: ['adv-28'], ask: 'Qual é a capacidade útil total em RAID 0, em TB?', ans: [16000],
+        e: '4000 × 4 TB = **16 000 TB**: o RAID 0 não gasta nada em redundância.' },
+      { name: 'Capacidade em RAID 1 (TB)', qs: ['adv-28'], ask: 'E em RAID 1, em TB?', ans: [8000],
+        e: 'O RAID 1 espelha cada disco: metade, **8000 TB**.' },
+    ] },
+  ] },
 ]);
 
 /* --- courses/oc/lab.js --- */
@@ -24444,7 +25079,39 @@ STUDY.ids("oc", ["perf-01",
 "haz-61",
 "haz-62",
 "haz-63",
-"haz-64"]);
+"haz-64",
+"mp-01",
+"mp-02",
+"mp-03",
+"mp-04",
+"mp-05",
+"mp-06",
+"mp-07",
+"mp-08",
+"mp-09",
+"mp-10",
+"mp-11",
+"mp-12",
+"mp-13",
+"mp-14",
+"io-01",
+"io-02",
+"io-03",
+"io-04",
+"io-05",
+"io-06",
+"io-07",
+"io-08",
+"io-09",
+"io-10",
+"io-11",
+"io-12",
+"io-13",
+"io-14",
+"io-15",
+"io-16",
+"pipe-30",
+"adv-53"]);
 STUDY.ids("rc", ["net-01",
 "net-02",
 "net-03",
@@ -27686,14 +28353,14 @@ function Problem() {
   const prog = `<div class="progress" aria-hidden="true">${typed.map(y => `<i class="${y.state === 'clean' ? 'ok' : y.state === 'helped' || y.state === 'revealed' ? 'sk' : y === x ? 'cur' : ''}"></i>`).join('')}</div>`;
   const head = `<div class="qhead"><button class="btn small" data-act="pbQuit" aria-label="Sair do problema">←</button><span class="badge" style="--c:${T.c}"><span class="sw"></span>${T.short}</span><span class="badge kind">${pb.review ? 'Revisão' : PB_KIND[S_.kind]}</span>${prog}<span class="mono muted">${k}/${typed.length}</span></div>`;
   const stmt = `<details class="card pb-stmt" id="pb-stmt" ${pb.stmtOpen ? 'open' : ''}><summary><span class="eyebrow">${esc(S_.src || 'Como no exame')}${S_.pts ? ` · ${pbNum(S_.pts)} valores` : ''}</span><span class="pb-stmt-t">${pb.stmtOpen ? 'Enunciado' : 'Ver enunciado'}</span></summary>
-      <p class="qtext" style="margin-top:6px">${md(S_.stmt)}</p>${S_.d ? `<div class="diagram">${renderD(S_.d)}</div>` : ''}</details>`;
+      <p class="qtext" style="margin-top:6px">${md(S_.stmt)}</p>${S_.code ? codeBlock(S_.code) : ''}${S_.d ? `<div class="diagram">${renderD(S_.d)}</div>` : ''}</details>`;
   const rows = pb.steps.slice(0, pb.i).map(pbRow).join('');   // only what comes before: a later step that is filled in would give away the answer
   return `${head}<div class="pb-lay">${stmt}<div class="pb-main">${rows ? `<div class="pb-work" aria-label="Contas feitas">${rows}</div>` : ''}${pbStep(x, k, typed.length)}</div></div>`;
 }
 function pbSheet(T, S_) {
   const head = `<div class="qhead"><button class="btn small" data-act="pbQuit" aria-label="Sair do problema">←</button><span class="badge" style="--c:${T.c}"><span class="sw"></span>${T.short}</span><span class="badge kind">${pb.review ? 'Revisão' : PB_KIND[S_.kind]}</span></div>`;
   const stmt = `<article class="card pb-stmt"><span class="eyebrow">${esc(S_.src || 'Como no exame')}${S_.pts ? ` · ${pbNum(S_.pts)} valores` : ''}</span>
-      <p class="qtext" style="margin-top:6px">${md(S_.stmt)}</p>${S_.d ? `<div class="diagram">${renderD(S_.d)}</div>` : ''}</article>`;
+      <p class="qtext" style="margin-top:6px">${md(S_.stmt)}</p>${S_.code ? codeBlock(S_.code) : ''}${S_.d ? `<div class="diagram">${renderD(S_.d)}</div>` : ''}</article>`;
   const boxes = pb.steps.map((x, j) => x.state === 'given' ? '' : `<div class="pb-res">${pbGrid(x, j)}${x.msg ? `<p class="pb-msg" role="status">${md(x.msg)}</p>` : ''}</div>`).join('');
   const all = pb.steps.filter(x => x.state !== 'given').length, left = pb.steps.filter(x => x.state === 'todo').length;
   return `${head}<div class="pb-lay">${stmt}<div class="pb-main"><article class="card pb-step" id="pbStep"><span class="eyebrow">Sem passos nem pistas, como no exame</span>

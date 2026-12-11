@@ -138,7 +138,7 @@ A lesson with no markers works as before: the whole text, then its two easiest q
 
 The top of every course's home (`src/engine/app-plan.js`). It answers "what do I do now?": mistakes in review first, then each
 exam problem type not ready yet, in the order the course teaches them (topic order, then the order of `skills`). A topic's lessons that belong to no type (APRE's Dados) come after that topic's types. Courses without `skills` go
-topic by topic and level by level. With everything ready, it offers the mock exam. Few lines, one per real piece of work:
+topic by topic and level by level. With everything ready, it offers the final review and then the mock exam. Few lines, one per real piece of work:
 
 - **Aprender e treinar:** when a type's unseen theory fits in one sitting (up to 3 lessons, about 12 minutes), its lessons and
   its questions are one task and one session. Longer theory goes first in batches, and the training waits until it is all seen.
@@ -146,6 +146,10 @@ topic by topic and level by level. With everything ready, it offers the mock exa
 - **Acabar o que está quase:** the types 1 to 3 questions from ready share one task (up to 12 questions), right after the mistakes.
 - **Left half way:** a round started from the plan and left half way shows as "Continuar: …" right after the mistakes and resumes
   where it stopped (the "Ronda a meio" strip above the plan stays too). A key problem left half done also comes right after the mistakes.
+- **Revisão final:** once every type is ready, one question of each (a past-exam one first, then the one not seen for
+  longest), topics mixed, in rounds of at most 13 (`FIN_Q`). A mistake sends its type back to the plan. Once per test:
+  when the test is past and its date changes, it starts over. In the last 2 days before the test it comes anyway, with the
+  types trained so far (6 at least). Without paper, types checked by a calculation wait. Progress is `S.fin`, in the key.
 - **New types, a few at a time:** the list holds at most 3 new types (more when the days left need it: new types left ÷ days
   left). With those done and minutes left, the next 3 come; the day ends only when its minutes do, and "Fazer mais um
   pouco" then opens more.

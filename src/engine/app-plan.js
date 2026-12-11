@@ -8,7 +8,7 @@
       questions as one task when the theory fits in one sitting ("Aprender e treinar"); otherwise the lessons first and
       the training once they are all seen; a key problem stays its own task; a topic's lessons outside every type come
       after that topic's types; a course without types (AMS) goes topic by topic, then level by level;
-   3. when everything is ready, the mock exam.
+   3. when everything is ready, the final review (Revisão final, below: one question per type), then the mock exam.
    New types come NEW_DAY at a time (more when the days left need it), so the list never jumps across many topics; with
    those done and minutes left, the next ones come. The day ends when its minutes do ("Fazer mais um pouco" then opens more).
    With the test date and the minutes per day, the work left is spread over the days left. Nothing is ever dropped: what
@@ -19,13 +19,18 @@
      lr: reading time / nominal (LES_WPS words a second), ln, pb: key-problem time / nominal, pbn } (s, n: the old single
    pace, kept only so old keys still load). Until measured, a theory question is PLAN_Q seconds and a calculation one
    the real exam's pace (exam.min / exam.n). The total adds what the list alone misses: each mistake answered right
-   TRAIN_CLEAR times more (at the student's own error rate) and one mock exam with its review. Times are ranges that
+   TRAIN_CLEAR times more (at the student's own error rate), the final review and one mock exam with its review. Times are ranges that
    start wide and narrow as samples come in.
    S.today = { d: 'YYYY-MM-DD', ms: time studied today, did: [plan keys done today] }. */
 const PLAN_UNIT = 45, PLAN_MIN = [15, 30, 45, 60], LEARN_MAX = 3;   // at most 3 lessons in one sitting
 const PLAN_Q = 40, LES_WPS = 2, ERR0 = 0.3;   // a theory question 40 s; reading 2 words a second; 30% wrong until measured
 const NEAR_MAX = 3, NEAR_Q = 12;   // types this close to ready go together in one task, up to NEAR_Q questions
 const NEW_DAY = 3;                 // new types shown at once, more only when the days left ask for it
+/* Final review: one question of every type, topics mixed, in rounds of at most FIN_Q, once per test. A ready type stays
+   ready until a mistake, so without it nothing goes back to a type finished weeks ago. It comes when every type is ready,
+   or in the last FIN_DAYS days with the types trained so far (FIN_MIN at least). A mistake sends its type back to the plan.
+   S.fin = { typeId: [when its question was answered, the test date then] }, in the progress key. */
+const FIN_Q = 13, FIN_DAYS = 2, FIN_MIN = 6;
 const todayStr = () => new Date().toLocaleDateString('sv');
 const planToday = () => { if (!S.today || S.today.d !== todayStr()) S.today = { d: todayStr(), ms: 0, did: [] }; return S.today; };
 const paceObj = () => { if (!S.pace) S.pace = { s: PLAN_UNIT, n: 0, pb: 1, pbn: 0 }; const P = S.pace;
@@ -79,6 +84,39 @@ function hoursRange(m) {
 // minutes a day as a range, rounded to 5
 function perDayRange(m) { const [a, b] = paceSpread(), l = Math.max(5, Math.round(m * a / 5) * 5); return `${l}–${Math.max(l + 5, Math.round(m * b / 5) * 5)} min`; }
 
+// a type already went through this test's final review: once that test is past and the date changes, it counts no more
+const finDone = k => { const x = (S.fin || {})[k]; return !!x && !(x[1] && x[1] < todayStr() && x[1] !== testDate()); };
+// The question that checks a type: a past-exam one first, then the one not seen for longest; one seen today proves little.
+// Never one waiting in review, which has its own task.
+function finPick(k) {
+  const now = q => { const l = peek(q.id).last; return l && daysSince(l) < 1 ? 1 : 0; };
+  return skillQs(k).filter(q => !isPending(q.id)).sort((a, b) => now(a) - now(b) || isPast(b) - isPast(a) || (peek(a.id).last || 0) - (peek(b.id).last || 0) || b.l - a.l || dayMix(a.id) - dayMix(b.id))[0] || null;
+}
+// the questions of these types, each topic spread evenly along the list
+function finList(rows) {
+  const by = {}; rows.forEach(x => { const q = finPick(x.s.id); if (q) (by[x.s.t] = by[x.s.t] || []).push(q); });
+  return Object.values(by).flatMap(a => a.sort((x, y) => dayMix(x.id) - dayMix(y.id)).map((q, j) => [(j + 0.5) / a.length, q])).sort((a, b) => a[0] - b[0] || dayMix(a[1].id) - dayMix(b[1].id)).map(x => x[1]);
+}
+// Its task, or null. extraLeft: lessons outside every type still to see, which come before it.
+// A type the review itself sent back does not hold the next round: only types not reviewed yet must be ready.
+function finTask(extraLeft, np) {
+  const rows = readySummary().rows, d = daysLeft(), full = !extraLeft && rows.every(x => x.r.state === 'ready' || finDone(x.s.id));
+  const last = d !== null && d >= 0 && d <= FIN_DAYS; if (!full && !last) return null;
+  // without calculations, a type checked by a calculation waits for paper: an easier question would prove nothing
+  const qs = finList(rows.filter(x => !finDone(x.s.id) && x.r.ok)).filter(q => !np || !q.calc);
+  if (!qs.length || (!full && qs.length < FIN_MIN)) return null;
+  const n = Math.ceil(qs.length / Math.ceil(qs.length / FIN_Q)), Q = qs.slice(0, n), rest = qs.length - n;
+  return { key: 'final:' + skillOf(Q[0]), kind: 'final', ids: Q.map(q => q.id), label: 'Revisão final',
+    why: `${full ? `${nQ(n)}, ${n === 1 ? 'do tipo que falta' : 'uma por tipo'}.` : `O teste está à porta: ${nQ(n)}, uma por cada tipo que já treinaste.`}${rest ? ` Depois, ${rest > FIN_Q ? `mais ${Math.ceil(rest / FIN_Q)} rondas` : 'outra ronda'} com ${rest === 1 ? 'o tipo que falta' : `os outros ${rest} tipos`}.` : ''}`,
+    sec: qSec(Q), fq: qSec(qs), fl: 0 };
+}
+// In its results: what goes back to the plan
+function finNote(results) {
+  const back = [...new Set(results.filter(r => !r.ok && !r.skipped).map(r => skillOf(BYID[r.id])))].filter(k => SKBYID[k]);
+  if (!results.some(r => !r.skipped)) return '';
+  return `<p class="muted" style="margin:0">${back.length ? `${back.length === 1 ? 'Volta' : 'Voltam'} ao plano: <b style="color:var(--ink)">${back.map(k => esc(SKBYID[k].label)).join('; ')}</b>.` : 'Nenhum destes tipos precisa de voltar ao plano.'}</p>`;
+}
+
 // Every task left, in order. sec: today's piece, in seconds. fl, fq: all the reading and all the questions left in it
 // (for the pace), in seconds; rep: its questions are already repeats (mistakes), so no more are added for them.
 // Without calculations (noCalcNow: "Sem papel" or "Só teoria"): the review pools already leave them out; the types
@@ -107,12 +145,12 @@ function planAll() {
   // the last days before an open-book exam: the sheet they take is worth a look and a print
   const dl = daysLeft();
   if (openBook() && SKILLS.length && dl !== null && dl >= 0 && dl <= 3) T.push({ key: 'sheet', kind: 'sheet', label: 'Rever e imprimir a tua cábula', why: `O exame é ${dl === 0 ? 'hoje e é ' : ''}com consulta.`, min: 10, fq: 0, fl: 0 });
-  const nFront = T.length;
+  const nFront = T.length; let extraLeft = false;
   if (SKILLS.length) {
     const nExams = pastList().length || pastGroups().length;
     const steps = readySummary().rows.filter(x => x.r.state !== 'ready').map(x => ({ at: skillAt(x.s), x })), TK = Object.keys(TOPICS);
     // lessons outside every type (APRE's Dados, for example) go in their topic's place, after that topic's types
-    TK.filter(k => pt.includes(k)).forEach(k => { const L = unseen(LESSONS.filter(l => l.t === k && !LES2SK[l.id]).map(l => l.id)); if (L.length) steps.push({ at: TK.indexOf(k) * 1000 + 999, k, L }); });
+    TK.filter(k => pt.includes(k)).forEach(k => { const L = unseen(LESSONS.filter(l => l.t === k && !LES2SK[l.id]).map(l => l.id)); if (L.length) { extraLeft = true; steps.push({ at: TK.indexOf(k) * 1000 + 999, k, L }); } });
     steps.sort((a, b) => a.at - b.at).forEach(st => {
       if (st.k) { const B = learnBatch(st.L), n = st.L.length;
         T.push({ key: 'learnT:' + st.k, kind: 'learn', base: st.k, w: 0, t: st.k, les: B, label: `Aprender: ${TOPICS[st.k].label || TOPICS[st.k].short}`, why: `${n === 1 ? '1 lição' : `${n} lições`} por ver${n > B.length ? `, ${B.length} de cada vez` : ''}. Não é um tipo de problema de exame.`, sec: secOf(lesSec(B)), ...lesSec(st.L) });
@@ -154,6 +192,8 @@ function planAll() {
       take.forEach(t => T.splice(T.indexOf(t), 1));
       T.splice(nFront, 0, { key: 'near:' + take[0].skill, kind: 'near', ids, label: 'Acabar o que está quase', why: `${nQ(ids.length)} de ${take.length} tipos quase prontos.`, sec: take.reduce((a, t) => a + t.fq, 0), fq: take.reduce((a, t) => a + t.fq, 0), fl: 0 });
     }
+    // a final review left half way is already in the plan, as "Continuar"
+    const fin = rs && rs.mode === 'final' ? null : finTask(extraLeft, np); if (fin) T.splice(nFront, 0, fin);
     if (!T.length && !np) T.push({ key: 'exam', kind: 'exam', label: 'Exame simulado', why: 'Todos os tipos estão prontos.', min: examCfg().min, fq: 0, fl: 0 });
   } else {
     Object.keys(TOPICS).filter(k => pt.includes(k)).forEach(k => { const L = unseen(LESSONS.filter(l => l.t === k).map(l => l.id)), B = learnBatch(L);
@@ -180,7 +220,9 @@ function planPace(T) {
   const X = examCfg(), mock = !T.some(t => t.kind === 'exam') && X && X.min ? X.min + X.n * err * EXAM_CLEAR * paceH() / 60 : 0;
   // the diagram exercises' turns still ahead that are not in the list yet (the paper turn of tomorrow, the next exercise)
   const bdAhead = Math.max(0, partSkills().reduce((a, s) => a + bdWorkLeft(s.id), 0) - T.filter(t => t.kind === 'build').reduce((a, t) => a + taskMin(t), 0));
-  const total = T.reduce((a, t) => a + work(t), 0) + mock + bdAhead;
+  // the final review, unless the plan already holds it
+  const fin = T.some(t => t.kind === 'final') || !SKILLS.length ? 0 : qSec(finList(readySummary().rows.filter(x => !finDone(x.s.id)))) * (1 + err * TRAIN_CLEAR) / 60;
+  const total = T.reduce((a, t) => a + work(t), 0) + fin + mock + bdAhead;
   if (d === null || d < 1) return { d, total, per, later: [] };
   const budget = d * per; let need = total; const later = [];
   // a base type (in no past exam) stays in its place: the types after it build on it
@@ -221,7 +263,7 @@ function planRun(i, more) {
   if (t.kind === 'resume') { sesResume(); return; }
   if (t.kind === 'review' || t.kind === 'reviewExam' || t.kind === 'exam') start(t.kind, o);
   else if (t.kind === 'learn') start('learn', Object.assign(o, { topic: t.t, les: t.les, title: t.label, k: t.train ? t.skill : undefined }));
-  else if (t.kind === 'near') start('near', Object.assign(o, { ids: t.ids }));
+  else if (t.kind === 'near' || t.kind === 'final') start(t.kind, Object.assign(o, { ids: t.ids }));
   else if (t.kind === 'skill') start('skill', Object.assign(o, { k: t.skill }));
   else if (t.kind === 'level') start('level', Object.assign(o, { level: t.level }));
   else if (t.kind === 'pb') pbStart(t.id, t.key);

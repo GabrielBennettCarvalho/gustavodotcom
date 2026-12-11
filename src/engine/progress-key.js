@@ -24,7 +24,8 @@
        varint m, m × (str id, str json)   the newer state: lessons seen, key problems, pace and today's plan
        json = { sl: { lessonId: day }, pt: { typeId: [stage, done, dueDay, { stageId: day }] }, pc: { concept: 0|1 },
                 pa: [s, n, pb, pbn], td: [date, minutes, [plan keys]], md: minutes per day,
-                pd: { partId: 'YYYY-MM-DD' } (each test's date), bd: { buildId: [stage, done, dueDay + 1, lastDay, best %] } }
+                pd: { partId: 'YYYY-MM-DD' } (each test's date), bd: { buildId: [stage, done, dueDay + 1, lastDay, best %] },
+                fn: { typeId: [day, test date then] } (final review) }
        It sits at the end so that an older copy of the app, which stops reading before it, still reads the rest.
    Columns (not rows) because similar bytes side by side compress much better. */
 window.PROGRESS_KEY = (() => {
@@ -110,6 +111,7 @@ window.PROGRESS_KEY = (() => {
     const PD = (S.settings && S.settings.partDates) || {}; if (Object.values(PD).some(Boolean)) o.pd = Object.fromEntries(Object.entries(PD).filter(x => x[1]));
     // diagram workshop (app-build.js): stage, done, next due day, last day, best score on paper
     const B = S.bld || {}; if (Object.keys(B).length) o.bd = Object.fromEntries(Object.entries(B).map(([k, b]) => [k, [b.stage | 0, b.done ? 1 : 0, b.due ? toDay(b.due) + 1 : 0, toDay(b.last), b.best | 0]]));
+    const F = S.fin || {}; if (Object.keys(F).length) o.fn = Object.fromEntries(Object.entries(F).map(([k, [at, d]]) => [k, [toDay(at), d || '']]));
     return Object.keys(o).length ? JSON.stringify(o) : '';
   }
   function extIn(j) {
@@ -122,6 +124,7 @@ window.PROGRESS_KEY = (() => {
     if (o.td) x.today = { d: o.td[0], ms: o.td[1] * 60000, did: o.td[2] || [] };
     if (o.md) x.minDay = o.md;
     if (o.pd) x.partDates = o.pd;
+    if (o.fn) x.fin = Object.fromEntries(Object.entries(o.fn).map(([k, [day, d]]) => [k, [fromDay(day), d || '']]));
     if (o.bd) x.bld = Object.fromEntries(Object.entries(o.bd).map(([k, [stage, done, due, last, best]]) => [k, { stage, done: !!done, due: due ? fromDay(due - 1) : 0, last: last ? fromDay(last) : 0, best: best || 0 }]));
     return x;
   }
@@ -209,6 +212,8 @@ window.PROGRESS_KEY = (() => {
     if (X.today) { const t = L.today; if (!t || t.d < X.today.d) L.today = X.today; else if (t.d === X.today.d) { t.ms = Math.max(t.ms, X.today.ms); X.today.did.forEach(k => { if (!t.did.includes(k)) t.did.push(k); }); } }
     if (X.minDay && (!L.settings.minDay || L.settings.minDay === 30)) L.settings.minDay = X.minDay;
     if (X.partDates) { L.settings.partDates = L.settings.partDates || {}; for (const [k, v] of Object.entries(X.partDates)) if (!L.settings.partDates[k]) L.settings.partDates[k] = v; }
+    // final review: the latest one of each type wins
+    if (X.fin) { L.fin = L.fin || {}; for (const [k, v] of Object.entries(X.fin)) if (!L.fin[k] || v[0] > L.fin[k][0] + 864e5 / 2) L.fin[k] = v; }
     // a diagram exercise: the side that worked on it last wins
     if (X.bld) { L.bld = L.bld || {}; for (const [k, b] of Object.entries(X.bld)) if (!L.bld[k] || (b.last || 0) > (L.bld[k].last || 0) + 864e5 / 2) { L.bld[k] = b; report.builds = (report.builds || 0) + 1; } }
   }

@@ -589,6 +589,7 @@ function start(mode, opts = {}) {
   if (mode === 'supp') { items = pick(suppPool(), 10).sort((a, b) => a.l - b.l).map(makeItem); title = 'Suplementares'; }
   if (mode === 'skill') { const s = SKBYID[opts.k]; if (!s) return; const R = skillRound(s); items = R.qs.map(makeItem); title = R.title; }
   if (mode === 'near') { items = (opts.ids || []).filter(id => BYID[id]).map(id => makeItem(BYID[id])); title = 'Acabar o que está quase'; }
+  if (mode === 'final') { items = (opts.ids || []).filter(id => BYID[id]).map(id => makeItem(BYID[id])); title = 'Revisão final'; }
   if (mode === 'past') {
     const g = pastGroups().find(x => x.key === opts.key); if (!g) return; title = g.key;
     items = g.qs.map(makeItem);

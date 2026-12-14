@@ -91,7 +91,7 @@ CASES.lfdUC = { kind: 'uc', w: 720, h: 470, alt: 'Teste modelo 2, Parte 2: casos
     { id: 'R07', a: 'C01', b: 'C10', tag: 'R07' }, { id: 'R05', a: 'C04', b: 'C08', tag: 'R05' }, { id: 'R09', a: 'C04', b: 'C11', tag: 'R09' },
     { id: 'R08', a: 'C08', b: 'C11', k: 'extend', lb: 'R08: ficheiro a corrigir' }, { id: 'R10', a: 'C06', b: 'C11', tag: 'R10' },
     { id: 'R13', a: 'C06', b: 'C13', tag: 'R13' }, { id: 'R14', a: 'C03', b: 'C13', tag: 'R14' }, { id: 'R15', a: 'C03', b: 'C14', tag: 'R15' },
-    { id: 'R12', a: 'C02', b: 'C12', tag: 'R12', lx: 70 }, { id: 'R11', a: 'C05', b: 'C12', tag: 'R11' }] };
+    { id: 'R12', a: 'C02', b: 'C12', tag: 'R12', lx: -95 }, { id: 'R11', a: 'C05', b: 'C12', tag: 'R11' }] };
 // Parte 3: domain model. Faults: C10 + R08 (B), R07 multiplicity (C), C08 pagamento: boolean (D), R90 Impressão–Impressora missing (E)
 CASES.lfdDM = { kind: 'cls', w: 780, h: 530, alt: 'Teste modelo 2, Parte 3: modelo de domínio', nodes: [
   { id: 'C01', lb: 'C01: Requerente', st: 'abstract', x: 30, y: 30, w: 150 },

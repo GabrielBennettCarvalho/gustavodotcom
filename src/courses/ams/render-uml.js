@@ -50,7 +50,9 @@ const UML = (() => {
   function uc(d) {
     const V = viz(d), [id, open] = svgOpen(d, 'Diagrama de casos de utilização'); let out = open;
     const N = {}; (d.nodes || []).forEach(n => { N[n.id] = n; });
-    const geo = n => n.k === 'actor' ? { cx: n.x, cy: n.y, hw: 16, hh: 26, a: 1 } : n.k === 'note' ? { cx: n.x, cy: n.y, hw: (n.w || 120) / 2, hh: (n.h || 40) / 2 } : { cx: n.x, cy: n.y, rx: (n.w || Math.max(100, Math.min(170, tw(n.lb, 10.5) * 0.62 + 44))) / 2, ry: (n.h || (String(n.lb).length > ((n.w || 150) / 7.5) ? 42 : 30)) / 2 };
+    // an actor's box runs from its head to the end of its name, so a line from below stops under the name, not on it
+    const actorBox = n => { const top = n.y - 28, bot = n.y + 32 + (wrap(n.lb, 16).length - 1) * 12.6; return { cx: n.x, cy: (top + bot) / 2, hw: 16, hh: (bot - top) / 2, a: 1 }; };
+    const geo = n => n.k === 'actor' ? actorBox(n) : n.k === 'note' ? { cx: n.x, cy: n.y, hw: (n.w || 120) / 2, hh: (n.h || 40) / 2 } : { cx: n.x, cy: n.y, rx: (n.w || Math.max(100, Math.min(170, tw(n.lb, 10.5) * 0.62 + 44))) / 2, ry: (n.h || (String(n.lb).length > ((n.w || 150) / 7.5) ? 42 : 30)) / 2 };
     const clip = (n, px, py) => { const g = geo(n); return g.rx ? clipEll(g.cx, g.cy, g.rx, g.ry, px, py) : clipRect(g.cx, g.cy, g.hw, g.hh, px, py); };
     if (d.sys) { const s = d.sys; out += `<rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" class="s f" stroke-width="1.4"/>` + T(s.x + s.w / 2, s.y + 13, s.lb, { z: 12, w: 700 }); }
     for (const e of d.edges || []) {

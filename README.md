@@ -35,6 +35,7 @@ src/
     graph-algos.js       graph lab algorithms, as animated steps: Dijkstra, distance vector (Bellman-Ford)
     graph-sound.js       small synthesized sound effects (window.SFX), mutable
     app-graph.js         graph lab player (GPLAYER) and the lab screen (view 'glab')
+    app-exams.js         mock exams done (kept to read again), which questions they take, themes to review after one
     app-build.js         diagram workshop (Oficina de diagramas): building a diagram from a statement (views 'builds', 'build')
     style.css
   courses/
@@ -124,6 +125,15 @@ A lesson with no markers works as before: the whole text, then its two easiest q
   In any session but the mock exam, a question waiting in review carries an "A rever" badge.
 - **Priority / supplementary**: in a course with `skills`, levels, mastery and the mock exam use only priority questions:
   those whose type has `seen` exams, or whose `src` names an exam. The rest go to "Suplementares". Aprender and Revisão use all.
+- **Mock exam** (`src/engine/app-exams.js`): `reserved: 'exam'` questions not seen yet come first, spread over the types
+  (one per type, the types in more past exams first); training questions only fill what is missing, so keep at least
+  3 or 4 times `exam.n` reserved ones per part. Each exam done is kept whole in `S.exams` (the last 12, on this device
+  only, not in the progress key), its questions stop counting as new, and it can be read again question by question from the results and from Revisão.
+- **Temas para rever**: each type with a mistake or a blank in a mock exam gets its own session: up to 3 lessons of the type
+  (the one of the mistake always in) with their questions, then 5 other questions of the type, never the ones of the
+  exam, which come back in "Erros de exame" (wrong or left blank). The results and the exam's page list them, and Hoje puts them before those
+  mistakes. Reaching the end of the session closes the theme (`S.themes`); done without
+  calculations, it comes back with just those when there is paper. Without `skills`, a theme is a topic.
 - **Exames anteriores**: questions grouped by the exam in their `src` ("Exame 1 2024/25, 6.b" → "Exame 1 2024/25"),
   in the exam's order. Works in every course; a `src` naming two exams is left out.
 - **Cábula**: the `sheet` of each type you got wrong at least once (or pinned), with your notes. It can be printed.
@@ -136,7 +146,7 @@ A lesson with no markers works as before: the whole text, then its two easiest q
 
 ## Today's plan (Hoje)
 
-The top of every course's home (`src/engine/app-plan.js`). It answers "what do I do now?": mistakes in review first, then each
+The top of every course's home (`src/engine/app-plan.js`). It answers "what do I do now?": mistakes in review first, the themes missed in a mock exam, then each
 exam problem type not ready yet, in the order the course teaches them (topic order, then the order of `skills`). A topic's lessons that belong to no type (APRE's Dados) come after that topic's types. Courses without `skills` go
 topic by topic and level by level. With everything ready, it offers the final review and then the mock exam. Few lines, one per real piece of work:
 

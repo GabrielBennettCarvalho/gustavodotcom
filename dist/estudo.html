@@ -784,6 +784,24 @@ mark.bd-sp{cursor:default;border:0;border-bottom:2px solid var(--good);backgroun
 .dg .hl{color:var(--accent)}
 .dg .hl .s,.dg .hl.s{stroke-width:2.2}
 
+/* mock exams already done and the themes to review (app-exams.js) */
+.theme{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;padding:10px 12px;min-width:0}
+.theme.done{opacity:.75}
+.th-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.theme .sk-main{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 220px}
+.theme .sk-meta{font-size:12.5px;color:var(--muted)}
+.th-ok{color:var(--good);font-size:13px;font-weight:600}
+.th-sum{margin-top:8px}.th-sum .lesson{margin-top:8px;font-size:14.5px}
+.th-sum summary,.th-more summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--accent);padding:4px 0}
+.th-more .skill-list{margin-top:8px}
+.ex-q{border-left:4px solid var(--line)}
+.ex-q.ok{border-left-color:var(--good)}.ex-q.ko{border-left-color:var(--bad)}
+.ex-q .qtext{margin-top:10px}.ex-q .explain{margin-top:14px}.ex-q .lesson-peek{margin-top:12px}
+.ex-q ul.opts{list-style:none;padding:0;margin-bottom:0}.ex-q .opt{cursor:default}.ex-q .opt:hover{border-color:var(--line);background:var(--panel)}
+.ex-q .opt.right:hover{border-color:var(--good);background:var(--good-bg)}.ex-q .opt.wrong:hover{border-color:var(--bad);background:var(--bad-bg)}
+.ex-tag{font-size:13px;font-weight:700;color:var(--muted)}.ex-q.ok .ex-tag{color:var(--good)}.ex-q.ko .ex-tag{color:var(--bad)}
+.ex-mine{display:block;margin-top:3px;font-size:12.5px;font-weight:600;color:var(--muted)}
+
 /* Cores dos temas do AMS */
 :root{ --t-sys:#5452C9; --t-req:#8A55C2; --t-arch:#B88A0B; --t-bpm:#2479B8; --t-bpmn:#238A5E; --t-exam:#C2410C;
   --t-uml:#0E7C86; --t-uc:#B4367A; --t-cls:#7A5A00; --t-stm:#3F6FD8; --t-seq:#5B8A1F; --t-exam2:#B4471C; }
@@ -3686,7 +3704,9 @@ const UML = (() => {
   function uc(d) {
     const V = viz(d), [id, open] = svgOpen(d, 'Diagrama de casos de utilização'); let out = open;
     const N = {}; (d.nodes || []).forEach(n => { N[n.id] = n; });
-    const geo = n => n.k === 'actor' ? { cx: n.x, cy: n.y, hw: 16, hh: 26, a: 1 } : n.k === 'note' ? { cx: n.x, cy: n.y, hw: (n.w || 120) / 2, hh: (n.h || 40) / 2 } : { cx: n.x, cy: n.y, rx: (n.w || Math.max(100, Math.min(170, tw(n.lb, 10.5) * 0.62 + 44))) / 2, ry: (n.h || (String(n.lb).length > ((n.w || 150) / 7.5) ? 42 : 30)) / 2 };
+    // an actor's box runs from its head to the end of its name, so a line from below stops under the name, not on it
+    const actorBox = n => { const top = n.y - 28, bot = n.y + 32 + (wrap(n.lb, 16).length - 1) * 12.6; return { cx: n.x, cy: (top + bot) / 2, hw: 16, hh: (bot - top) / 2, a: 1 }; };
+    const geo = n => n.k === 'actor' ? actorBox(n) : n.k === 'note' ? { cx: n.x, cy: n.y, hw: (n.w || 120) / 2, hh: (n.h || 40) / 2 } : { cx: n.x, cy: n.y, rx: (n.w || Math.max(100, Math.min(170, tw(n.lb, 10.5) * 0.62 + 44))) / 2, ry: (n.h || (String(n.lb).length > ((n.w || 150) / 7.5) ? 42 : 30)) / 2 };
     const clip = (n, px, py) => { const g = geo(n); return g.rx ? clipEll(g.cx, g.cy, g.rx, g.ry, px, py) : clipRect(g.cx, g.cy, g.hw, g.hh, px, py); };
     if (d.sys) { const s = d.sys; out += `<rect x="${s.x}" y="${s.y}" width="${s.w}" height="${s.h}" class="s f" stroke-width="1.4"/>` + T(s.x + s.w / 2, s.y + 13, s.lb, { z: 12, w: 700 }); }
     for (const e of d.edges || []) {
@@ -4072,7 +4092,7 @@ CASES.lfdUC = { kind: 'uc', w: 720, h: 470, alt: 'Teste modelo 2, Parte 2: casos
     { id: 'R07', a: 'C01', b: 'C10', tag: 'R07' }, { id: 'R05', a: 'C04', b: 'C08', tag: 'R05' }, { id: 'R09', a: 'C04', b: 'C11', tag: 'R09' },
     { id: 'R08', a: 'C08', b: 'C11', k: 'extend', lb: 'R08: ficheiro a corrigir' }, { id: 'R10', a: 'C06', b: 'C11', tag: 'R10' },
     { id: 'R13', a: 'C06', b: 'C13', tag: 'R13' }, { id: 'R14', a: 'C03', b: 'C13', tag: 'R14' }, { id: 'R15', a: 'C03', b: 'C14', tag: 'R15' },
-    { id: 'R12', a: 'C02', b: 'C12', tag: 'R12', lx: 70 }, { id: 'R11', a: 'C05', b: 'C12', tag: 'R11' }] };
+    { id: 'R12', a: 'C02', b: 'C12', tag: 'R12', lx: -95 }, { id: 'R11', a: 'C05', b: 'C12', tag: 'R11' }] };
 // Parte 3: domain model. Faults: C10 + R08 (B), R07 multiplicity (C), C08 pagamento: boolean (D), R90 Impressão–Impressora missing (E)
 CASES.lfdDM = { kind: 'cls', w: 780, h: 530, alt: 'Teste modelo 2, Parte 3: modelo de domínio', nodes: [
   { id: 'C01', lb: 'C01: Requerente', st: 'abstract', x: 30, y: 30, w: 150 },
@@ -7155,9 +7175,10 @@ STUDY.questions('ams', [
   o: FALHA, a: 2,
   e: 'Solução oficial: **C**. Só o **estudante** paga: C14 deve estar ligado ao **Estudante**. A relação existe, mas liga os elementos errados. O docente sabe da rejeição da cabimentação dentro de C13.' },
 { id: 'm2-p2-d', t: 'exam2', l: 3, ctx: LFD, les: 'exam2-faults', src: SRC + ', P2', d: UC,
-  q: 'No diagrama de casos de utilização do LFD (até à entrada em produção), que omissão aponta a solução oficial?',
-  o: ['E: R90, associação do Requerente a C11 “Avaliar pedido”', 'E: R90, «include» de C07 “Submeter pedido” em C11', 'F: C90 “Recusar pedido”, associado ao Técnico', 'F: C90 “Ser notificado de pedido pronto”, do Requerente'], a: 0,
-  e: 'Solução oficial: **E R90**. No fim da avaliação o requerente recebe a **recusa** ou, se for estudante, o **orçamento**: C11 só termina com essa comunicação, e o Requerente participa nele como ator secundário. A recusa é um desfecho de C11, não um caso próprio; “pronto” já é depois da entrada em produção, fora do viewpoint.' },
+  q: 'Diagrama de casos de utilização do LFD, até à entrada em produção. Uma das suas 4 falhas é algo que **falta**. O que falta?',
+  o: ['Ligar o Requerente a C11 “Avaliar pedido”, onde recebe a recusa ou o orçamento', 'Um «include» de C07 “Submeter pedido” em C11, porque só se avalia o que foi submetido', 'Um caso “Recusar pedido” ligado ao Técnico, porque a recusa não aparece no diagrama', 'Um caso “Ser notificado de pedido pronto”, ligado ao Requerente'], a: 0,
+  e: 'Falta **ligar o Requerente a C11 “Avaliar pedido”**. Ao avaliar, o técnico **recusa** o pedido ou faz um **orçamento**, e nos dois casos o Portal **informa o requerente**. Quem recebe algo de um caso de utilização participa nele, por isso tem de estar ligado a ele. No teste: falha **E** (relação em falta), desenhada e numerada R90.',
+  w: { 1: 'Um «include» é um comportamento que o caso base usa sempre, como um passo seu. Submeter é outro caso, feito antes e por outro ator: não é um passo de avaliar.', 2: 'Recusar acontece dentro de “Avaliar pedido”: é um dos seus resultados possíveis, tal como o orçamento. O Técnico já está ligado a C11 (R09), por isso não é preciso um caso novo.', 3: 'O aviso de pedido pronto acontece depois da entrada em produção, e este diagrama só vai até lá.' } },
 { id: 'm2-p2-e', t: 'exam2', l: 3, ctx: LFD, les: 'exam2-faults', src: SRC + ', P2', d: UC,
   q: 'No diagrama de casos de utilização do LFD, **C13: Confirmar cabimentação de pedido** NÃO conta como falha, apesar de o ERP também poder rejeitar. Porquê?',
   o: ['Tem o nome do cenário principal; rejeitar é um cenário alternativo', 'O ERP é um ator secundário, e esses não têm cenários alternativos', 'A rejeição da cabimentação está fora do âmbito do UoD', 'A rejeição já está modelada em C14, associado ao Docente'], a: 0,
@@ -7181,9 +7202,10 @@ STUDY.questions('ams', [
   o: FALHA, a: 3,
   e: 'Solução oficial: **D** (C08). O Portal **regista a data** da confirmação do pagamento: o atributo tem de ser `pagamento: Data [0..1]`. O [0..1] cobre os orçamentos ainda por pagar e os dos docentes, que não pagam. Um boolean perderia a data.' },
 { id: 'm2-p3-d', t: 'exam2', l: 3, ctx: LFD, les: 'exam2-faults', src: SRC + ', P3', d: DM,
-  q: 'No modelo de domínio do LFD, a classe **C07: Impressora** está isolada. Que falha é e como se corrige?',
-  o: ['E: R90, Impressão 0..* — 1 Impressora', 'E: R90, Material 0..* — 1 Impressora', 'B: C07 está a mais e deve sair do modelo', 'F: falta uma classe Técnico ligada a C07'], a: 0,
-  e: 'Solução oficial: **E R90** entre Impressão (0..*) e Impressora (1): o técnico atribui cada ficheiro a uma impressora, e cada impressão é feita numa só. Uma classe isolada é quase sempre o sinal de uma relação em falta. A compatibilidade com o material já está nos atributos de tipo.' },
+  q: 'Modelo de domínio do LFD. A classe **C07: Impressora** não está ligada a nenhuma outra. O que falta?',
+  o: ['Uma associação Impressão 0..* — 1 Impressora: cada impressão é feita numa', 'Uma associação Material 0..* — 1 Impressora: cada material tem a sua impressora', 'Nada: a Impressora está a mais e deve sair do modelo', 'Uma classe Técnico ligada à Impressora, porque é ele quem a escolhe'], a: 0,
+  e: 'Falta a **associação entre Impressão e Impressora**. O técnico atribui cada ficheiro a uma impressora, e cada impressão é feita numa só: Impressão 0..* — 1 Impressora. Uma classe sozinha no diagrama é quase sempre sinal de uma relação em falta. No teste: falha **E** (relação em falta), numerada R90.',
+  w: { 1: 'Um material é compatível com um **tipo** de impressora (filamento ou resina), não com uma impressora concreta, e isso já está nos atributos tipoCompatível e tipo.', 2: 'A impressora faz parte da informação a guardar: é onde cada impressão é feita. Está certa no modelo; só lhe falta a ligação.', 3: 'A preocupação deste diagrama é a informação sobre requerentes, pedidos, orçamentos e impressões: os técnicos não entram.' } },
 { id: 'm2-p3-e', t: 'exam2', l: 3, ctx: LFD, les: 'cls-aggr', src: SRC + ', P3', d: DM, a: [0, 1],
   q: 'Seleciona TODOS os elementos que estão CORRETOS no modelo de domínio do LFD.',
   o: ['R04: composição Pedido ◆— 1..* Ficheiro de Modelo', 'C01: Requerente abstrata, com Estudante e Docente', 'R07: Ficheiro de Modelo 1 — 0..1 Impressão', 'C10: Envio de Trabalho, com dataEnvio'],
@@ -7207,9 +7229,10 @@ STUDY.questions('ams', [
   o: FALHA, a: 2,
   e: 'Solução oficial: **C**. No operando [requerente é docente] quem recebe a decisão do ERP é o **docente**: X17 tem de ir para **X04: Docente**. A mensagem existe, mas liga os elementos errados.' },
 { id: 'm2-p4-d', t: 'exam2', l: 3, ctx: LFD, les: 'exam2-faults', src: SRC + ', P4', d: SD,
-  q: 'No diagrama de sequência do LFD (do orçamento à entrada em produção), que mensagem falta no operando do estudante?',
-  o: ['X90 informarConfirmação(pedido): Portal → Estudante, após X12', 'X90 pagar(código): Estudante → Portal, antes de X12', 'X90 confirmarPagamento(código): Portal → Sistema de Pagamentos', 'X90 cancelarPedido(pedido): Portal → Estudante, após 10 dias'], a: 0,
-  e: 'Solução oficial: **E X90**. O UoD diz que “o Portal **confirma ao estudante**”, o que só pode acontecer depois de receber X12. O estudante paga **no Sistema de Pagamentos**, não no Portal, e o cancelamento está fora deste viewpoint.' },
+  q: 'Diagrama de sequência do LFD (do orçamento à entrada em produção, com sucesso). Na parte do estudante falta uma mensagem. Qual?',
+  o: ['O Portal confirma ao Estudante, depois de receber o pagamento', 'O Estudante paga ao Portal, antes da confirmação do pagamento', 'O Portal pede ao Sistema de Pagamentos que confirme o pagamento', 'O Portal avisa o Estudante de que o pedido foi cancelado'], a: 0,
+  e: 'Falta a mensagem do **Portal para o Estudante a confirmar o pagamento**, logo a seguir a X12. O UoD diz que o Sistema de Pagamentos envia ao Portal uma confirmação “e o Portal **confirma ao estudante**”. No teste: falha **E** (relação em falta), desenhada como X90 informarConfirmação(pedido).',
+  w: { 1: 'O estudante paga **no Sistema de Pagamentos**, não no Portal: no diagrama, isso não passa pelo Portal.', 2: 'É o Sistema de Pagamentos que envia a confirmação ao Portal (X12) quando o estudante paga, sem que o Portal a peça.', 3: 'Este diagrama é só o caminho de sucesso: os cancelamentos ficam fora.' } },
 { id: 'm2-p4-e', t: 'exam2', l: 2, ctx: LFD, les: 'exam2-faults', src: SRC + ', P4', d: SD,
   q: 'No diagrama de sequência do LFD (viewpoint “do orçamento à entrada em produção, com sucesso”), porque NÃO se mostra o cancelamento por falta de pagamento nem a rejeição da cabimentação?',
   o: ['O viewpoint é só o sucesso; esses casos estão na máquina de estados', 'Um diagrama de sequência não pode ter mais de dois operandos', 'São eventos temporais, que a UML não sabe representar', 'São cenários do ERP, que é um ator secundário'], a: 0,
@@ -7225,13 +7248,15 @@ STUDY.questions('ams', [
   o: FALHA, a: 3,
   e: 'Solução oficial: **D**. “Em fila” e “Em impressão” são estados de **cada ficheiro**, não do pedido: num pedido com vários ficheiros, um imprime enquanto outro espera. S05 tem de ser um estado **simples**; S06, S07, S13 e T09–T11 saem com ele, numa só falha.' },
 { id: 'm2-p5-c', t: 'exam2', l: 3, ctx: LFD, les: 'exam2-faults', src: SRC + ', P5', d: SM,
-  q: 'Na máquina de estados do Pedido do LFD, o que falta à volta de **S02: Suspenso de novo ficheiro**?',
-  o: ['E: T90 de S02 para S01: submeterNovoFicheiro', 'E: T90 de S02 para S11: after(10 dias)', 'D: S02 devia ser um estado final, sem saídas', 'F: falta um estado “Corrigido” entre S02 e S01'], a: 0,
-  e: 'Solução oficial: **E T90**. Sem ela, um pedido suspenso **nunca volta** a ser avaliado. O nome do evento usa as palavras do UoD: “até o requerente **submeter um novo ficheiro**”.' },
+  q: 'Máquina de estados do Pedido do LFD. O que falta à volta de **S02: Suspenso de novo ficheiro**?',
+  o: ['Uma transição de S02 para S01: submeterNovoFicheiro', 'Uma transição de S02 para S11 Cancelado: after(10 dias)', 'Nada: S02 é um estado final, como Cancelado', 'Um estado “Ficheiro corrigido” entre S02 e S01'], a: 0,
+  e: 'Falta a **transição de S02 de volta a S01: Em avaliação**, com o evento submeterNovoFicheiro. O UoD diz que o pedido fica suspenso “**até** o requerente submeter um novo ficheiro, e **volta** depois a ser avaliado”. Sem ela, um pedido suspenso nunca mais sai de S02. No teste: falha **E** (relação em falta), numerada T90.',
+  w: { 1: 'O UoD não dá prazo para corrigir o ficheiro: os 10 dias são o prazo para pagar o orçamento.', 2: '“Suspenso **até**…” diz que o pedido sai deste estado. Um estado final é aquele onde o pedido fica para sempre.', 3: 'Não é preciso um estado novo: quando chega o novo ficheiro, o pedido volta logo a ser avaliado.' } },
 { id: 'm2-p5-d', t: 'exam2', l: 3, ctx: LFD, les: 'exam2-faults', src: SRC + ', P5', d: SM,
-  q: 'Que situação do UoD do LFD falta na máquina de estados do Pedido (omissão F)?',
-  o: ['S90 Recusado, com T91 recusarPedido / informar requerente', 'S90 Em correção, com T91 corrigirFicheiro / informar técnico', 'S90 Faturado, com T91 emitirFatura / informar requerente', 'S90 Enviado, com T91 enviarTrabalho / informar requerente'], a: 0,
-  e: 'Solução oficial: **F S90/T91**. “Se o pedido não puder ser impresso, o técnico **recusa-o** e o Portal informa o requerente.” Recusado é diferente de Cancelado: vem de uma **decisão do técnico**, não de um prazo nem da rejeição da cabimentação. Faturação e envio postal estão fora do âmbito.' },
+  q: 'Máquina de estados do Pedido do LFD. Falta um resultado possível do pedido, com o seu estado e a transição que lá chega. Qual?',
+  o: ['Recusado: recusarPedido / informar requerente, a partir de Em avaliação', 'Em correção: corrigirFicheiro / informar técnico, a partir de Suspenso', 'Faturado: emitirFatura / informar requerente, a partir de Levantado', 'Enviado: enviarTrabalho / informar requerente, a partir de Pronto'], a: 0,
+  e: 'Falta o estado **Recusado** e a transição de Em avaliação para ele, `recusarPedido / informar requerente`. O UoD diz: “Se o pedido não puder ser impresso, o técnico **recusa-o** e o Portal informa o requerente.” Recusado não é o mesmo que Cancelado: vem de uma decisão do técnico, não de um prazo nem do ERP. No teste: falha **F** (conceitos em falta), numerados S90 e T91.',
+  w: { 1: 'A correção do ficheiro já está no diagrama: é S02, Suspenso de novo ficheiro.', 2: 'A faturação está fora do âmbito, como diz o fim do UoD.', 3: 'O envio postal do trabalho está fora do âmbito: o trabalho é levantado no LFD.' } },
 { id: 'm2-p5-e', t: 'exam2', l: 2, ctx: LFD, les: 'stm-label', src: SRC + ', P5', d: SM,
   q: 'Na máquina de estados do Pedido do LFD, **T06: after(10 dias) / informar estudante** NÃO é falha. O que modela?',
   o: ['O cancelamento por falta de pagamento, por prazo', 'O tempo máximo que o técnico tem para avaliar o pedido', 'O prazo para levantar o trabalho depois de estar pronto', 'O prazo que o ERP tem para responder à cabimentação'], a: 0,
@@ -10570,6 +10595,100 @@ STUDY.questions('oc', [
   q: 'Quantas instruções RISC-V são precisas, no mínimo, para copiar 3 inteiros de um vetor para outro (sem ciclo)?',
   o: ['6', '3', '4', '9'], a: 0,
   e: 'Cada cópia é **lw + sw**: 3 × 2 = **6**.' },
+/* more reserved questions, so about three mock exams come without repeats */
+{ id: 'ocx-32', t: 'exam', l: 2, les: 'i-isa', reserved: 'exam',
+  q: 'Dois processadores de fabricantes diferentes implementam a mesma ISA. O que pode ser diferente entre eles?',
+  o: ['O CPI e a frequência do relógio', 'O número de registos que o programa vê', 'O formato binário das instruções', 'As instruções que o compilador pode usar'], a: 0,
+  e: 'A ISA fixa o que o software vê: registos, instruções e formatos. A **implementação** é livre, e é ela que decide o CPI e o relógio.' },
+{ id: 'ocx-33', t: 'exam', l: 3, les: 'i-mem', calc: true, reserved: 'exam',
+  q: 'Memória little-endian. t0 = 0x12345678. Quanto vale t1 no fim?',
+  code: 'sw   t0, 0(a0)\nlb   t1, 1(a0)',
+  o: ['0x00000056', '0x00000034', '0x00000078', '0x00000012'], a: 0,
+  e: 'Em little-endian o byte menos significativo fica no endereço mais baixo: 78, 56, 34, 12. O byte 1 é **0x56**.',
+  w: { 1: '0x34 seria com a memória big-endian.' } },
+{ id: 'ocx-34', t: 'exam', l: 2, les: 'i-mem', calc: true, reserved: 'exam',
+  q: 'O byte no endereço guardado em a0 vale 0x9C. Que valores ficam em t0 e t1?',
+  code: 'lb   t0, 0(a0)\nlbu  t1, 0(a0)',
+  o: ['t0 = 0xFFFFFF9C e t1 = 0x0000009C', 't0 = 0x0000009C e t1 = 0xFFFFFF9C', 't0 e t1 ficam com 0x0000009C', 't0 e t1 ficam com 0xFFFFFF9C'], a: 0,
+  e: '0x9C começa por 1, por isso o `lb` estende o sinal com uns. O `lbu` preenche com zeros.' },
+{ id: 'ocx-35', t: 'exam', l: 3, les: 'i-ctrl', calc: true, reserved: 'exam',
+  q: 'Qual é o valor final de t1?',
+  code: '      addi t0, x0, 20\n      addi t1, x0, 0\nLOOP: addi t0, t0, -4\n      addi t1, t1, 1\n      bge  t0, x0, LOOP',
+  o: ['6', '5', '4', '7'], a: 0,
+  e: 't0: 16, 12, 8, 4, 0, −4. Com t0 = 0 ainda salta, porque `bge` inclui a igualdade. São **6** iterações.',
+  w: { 1: '5 seria com `bne`, que sai quando t0 chega a 0.' } },
+{ id: 'ocx-36', t: 'exam', l: 2, les: 'i-ctrl', reserved: 'exam',
+  q: 'a, b e c estão em s0, s1 e s2. Como se compila `if (a == b) c = 1;`?',
+  o: ['bne s0, s1, FIM ; addi s2, x0, 1 ; FIM:', 'beq s0, s1, FIM ; addi s2, x0, 1 ; FIM:', 'bne s0, s1, FIM ; FIM: addi s2, x0, 1', 'beq s0, s1, FIM ; FIM: addi s2, x0, 1'], a: 0,
+  e: 'Salta-se por cima do corpo quando a condição é falsa, por isso o branch usa a condição **invertida**: `bne`.' },
+{ id: 'ocx-37', t: 'exam', l: 3, les: 'k-count', calc: true, reserved: 'exam',
+  q: 'Este código copia 50 inteiros. Quantas instruções executa, e quantos acessos faz à memória de dados?',
+  code: '      addi t0, x0, 50\nLOOP: lw   t1, 0(a0)\n      sw   t1, 0(a1)\n      addi a0, a0, 4\n      addi a1, a1, 4\n      addi t0, t0, -1\n      bne  t0, x0, LOOP',
+  o: ['301 instruções e 100 acessos', '301 instruções e 50 acessos', '300 instruções e 100 acessos', '351 instruções e 50 acessos'], a: 0,
+  e: '1 + 6 × 50 = **301** instruções. Cada iteração tem um `lw` e um `sw`: 2 × 50 = **100** acessos.' },
+{ id: 'ocx-38', t: 'exam', l: 3, les: 'k-fallacy', calc: true, reserved: 'exam',
+  q: 'Uma instrução nova reduz em 15% o número de instruções executadas e mantém o CPI, mas aumenta o período do relógio em 10%. Vale a pena?',
+  o: ['Sim: fica ≈ 1,07 vezes mais rápido', 'Não: fica ≈ 1,10 vezes mais lento', 'Sim: fica ≈ 1,18 vezes mais rápido', 'Não: fica ≈ 1,07 vezes mais lento'], a: 0,
+  e: 'Tempo novo = 0,85 × 1 × 1,10 = 0,935 do antigo. Speedup = 1 / 0,935 ≈ **1,07**.',
+  w: { 2: '1,18 = 1 / 0,85 esquece que o relógio ficou mais lento.' } },
+{ id: 'ocx-39', t: 'exam', l: 3, les: 'c-dm', calc: true, reserved: 'exam',
+  q: 'Cache de mapeamento direto com 4 KB e blocos de 16 B. Em que linha fica o endereço 0x00012A48?',
+  o: ['0xA4', '0x48', '0x2A', '0xA48'], a: 0,
+  e: 'Offset: 4 bits (o último dígito, 8). Linhas: 4 KB / 16 B = 256, índice de 8 bits: os dois dígitos seguintes, **0xA4**.' },
+{ id: 'ocx-40', t: 'exam', l: 3, les: 'c-dm', calc: true, reserved: 'exam',
+  q: 'Cache de mapeamento direto com 4 KB e blocos de 16 B. O bloco do endereço 0x1230 está na cache. Que acesso o expulsa?',
+  o: ['0x5230', '0x1238', '0x1240', '0x5240'], a: 0,
+  e: 'Offset de 4 bits e índice de 8 bits: a linha é 0x23. 0x5230 tem a mesma linha e outra tag, por isso **expulsa** o bloco.',
+  w: { 1: '0x1238 está no mesmo bloco: é um hit.', 2: '0x1240 vai para a linha 0x24.' } },
+{ id: 'ocx-41', t: 'exam', l: 3, les: 'c-assoc', calc: true, reserved: 'exam',
+  q: 'Uma cache totalmente associativa tem 4 blocos, substituição LRU e começa vazia. Acede-se aos blocos A, B, C, D, A, E, B. Quantos misses há?',
+  o: ['6', '5', '7', '4'], a: 0,
+  e: 'A, B, C e D: 4 misses. A: hit. E: miss, e sai o B (usado há mais tempo). B: miss outra vez. Total: **6**.',
+  w: { 1: '5 supõe que o B ainda lá estava.' } },
+{ id: 'ocx-42', t: 'exam', l: 2, les: 'c-3c', reserved: 'exam',
+  q: 'Numa cache direta quase vazia, um programa lê alternadamente x e y, que caem na mesma linha. Depois do primeiro acesso a cada um, de que tipo são os misses?',
+  o: ['Conflito', 'Capacidade', 'Compulsórios', 'Coerência'], a: 0,
+  e: 'Há muito espaço livre, mas o mapeamento obriga os dois à mesma linha: são misses de **conflito**. Com 2 vias desapareciam.' },
+{ id: 'ocx-43', t: 'exam', l: 2, les: 'cp-multi', calc: true, reserved: 'exam',
+  q: 'A L1 tem miss rate de 5% e a L2 tem miss rate local de 30%. Que percentagem de todos os acessos chega à memória principal?',
+  o: ['1,5%', '6,0%', '30%', '35%'], a: 0,
+  e: 'Miss rate global da L2 = 0,05 × 0,30 = 0,015 = **1,5%**.' },
+{ id: 'ocx-44', t: 'exam', l: 4, les: 'cp-multi', calc: true, reserved: 'exam',
+  q: 'Hit L1 = 1 ciclo, hit L2 = 12 ciclos, acesso à memória = 120 ciclos. A L1 falha em 10% dos acessos, e 2% de **todos** os acessos falham também na L2. Qual é o AMAT?',
+  o: ['4,6 ciclos', '2,4 ciclos', '3,4 ciclos', '14,2 ciclos'], a: 0,
+  e: 'Os 2% são a miss rate **global**: 1 + 0,10 × 12 + 0,02 × 120 = 1 + 1,2 + 2,4 = **4,6**.',
+  w: { 1: '2,4 usa os 2% como se fossem locais: 1 + 0,1 × (12 + 0,02 × 120).', 2: '3,4 esquece o tempo da L2.' } },
+{ id: 'ocx-45', t: 'exam', l: 3, les: 'o-rowmajor', calc: true, reserved: 'exam',
+  q: 'Um ciclo lê um vetor de int (4 B) muito maior do que a cache, de 4 em 4 elementos: a[0], a[4], a[8]… Os blocos têm 32 B. Qual é a hit rate?',
+  o: ['50%', '87,5%', '75%', '0%'], a: 0,
+  e: 'Um bloco tem 8 ints, mas só 2 são lidos: 1 miss e 1 hit. Hit rate = **50%**.',
+  w: { 1: '87,5% seria a ler todos os elementos seguidos.' } },
+{ id: 'ocx-46', t: 'exam', l: 3, les: 'o-struct', calc: true, reserved: 'exam',
+  q: 'Um vetor muito grande de `struct { int x, y, z, w; }` é percorrido só para somar os x. Blocos de 64 B. Passa-se a guardar cada campo no seu próprio vetor. Como muda a miss rate?',
+  o: ['De 25% para 6,25%', 'De 6,25% para 25%', 'De 25% para 12,5%', 'Mantém-se em 6,25%'], a: 0,
+  e: 'Antes: 4 structs por bloco, 1 miss em cada 4 leituras (25%). Depois: 16 valores de x por bloco, 1 miss em 16 (**6,25%**).' },
+{ id: 'ocx-47', t: 'exam', l: 3, les: 'o-conflict', calc: true, reserved: 'exam',
+  q: 'int x[1024], y[1024] estão seguidos em memória. A cache é direta, de 4 KB, com blocos de 16 B. O ciclo faz x[i] += y[i]. Qual é o menor vetor, declarado entre x e y, que elimina os conflitos?',
+  o: ['int pad[4];', 'int pad[1];', 'int pad[256];', 'int pad[1024];'], a: 0,
+  e: 'x ocupa 4 KB, o tamanho da cache, por isso x[i] e y[i] caem na mesma linha. Basta empurrar y um bloco: 16 B = **4 ints**.',
+  w: { 1: 'Com 4 B, x[i] e y[i] ainda ficam na mesma linha para 3 em cada 4 valores de i.', 3: '4 KB é o tamanho da cache: voltam a cair na mesma linha.' } },
+{ id: 'ocx-48', t: 'exam', l: 2, les: 'i-const', reserved: 'exam',
+  q: 'Qual destas constantes se consegue pôr num registo com um só `addi rd, x0, imm`?',
+  o: ['−2048', '2048', '−2049', '4095'], a: 0,
+  e: 'O imediato tem 12 bits com sinal: vai de **−2048** a 2047. As outras precisam de `lui` + `addi`.' },
+{ id: 'ocx-49', t: 'exam', l: 2, les: 'b-c2', calc: true, reserved: 'exam',
+  q: 'O byte 0xF6 está em complemento para 2. Que valor decimal representa?',
+  o: ['−10', '246', '−118', '−9'], a: 0,
+  e: '0xF6 = 1111 0110. Inverte e soma 1: 0000 1001 + 1 = 0000 1010 = 10. O valor é **−10**.',
+  w: { 1: '246 é a leitura sem sinal.', 3: '−9 esquece de somar 1 depois de inverter.' } },
+{ id: 'ocx-50', t: 'exam', l: 2, les: 'c-loc', reserved: 'exam',
+  q: 'Um ciclo soma todos os elementos de um vetor, por ordem. Que localidade têm as instruções do ciclo, de uma iteração para a outra, e os elementos do vetor?',
+  o: ['Instruções temporal; vetor espacial', 'Instruções espacial; vetor temporal', 'As duas têm localidade temporal', 'Nenhuma das duas tem localidade'], a: 0,
+  e: 'As mesmas instruções repetem-se em cada iteração (**temporal**). Cada elemento lê-se uma vez, mas está ao lado do anterior (**espacial**).' },
+{ id: 'ocx-51', t: 'exam', l: 3, les: 'cp-amat', calc: true, reserved: 'exam',
+  q: 'Uma cache tem hit time de 1 ciclo, miss rate de 4% e penalty de 100 ciclos. Só se pode fazer uma alteração: (i) baixar o miss rate para 3% ou (ii) baixar a penalty para 80 ciclos. Qual é melhor?',
+  o: ['(i), com AMAT de 4,0 contra 4,2', '(ii), com AMAT de 4,0 contra 4,2', '(i), com AMAT de 3,0 contra 3,2', 'São iguais, com AMAT de 4,2'], a: 0,
+  e: '(i): 1 + 0,03 × 100 = **4,0**. (ii): 1 + 0,04 × 80 = **4,2**. Ganha a (i).' },
 ]);
 
 /* --- courses/oc/questions/proc.js --- */
@@ -11657,6 +11776,7 @@ STUDY.questions('oc', [
 
 /* --- courses/oc/questions/exam2.js --- */
 const CODE_R1 = 'Loop: lw   t0, 0(a0)\n      add  t1, t1, t0\n      sw   t1, 4(a0)\n      addi a0, a0, 8\n      bne  a0, a1, Loop';
+const CODE_R2 = 'Loop: lw   t0, 0(a1)    # linha 1\n      lw   t1, 4(a1)    # linha 2\n      sub  t2, t0, t1   # linha 3\n      add  s0, s0, t2   # linha 4\n      addi a1, a1, 8    # linha 5\n      bne  a1, a2, Loop # linha 6';
 const CODE_MEM_2526 = '      addi t3, x0, 4\n      addi t0, x0, 10\n      lb   t1, 1(t3)\nLOOP: addi t1, t1, 5\n      addi t3, t1, 5\n      addi t0, t0, -1\n      bnez t0, LOOP\n      addi t1, t1, 1';
 const MEM_2526 = 'Memória endereçada ao byte, little-endian, com o conteúdo dos endereços 0x00 a 0x07 igual a 00 01 02 03 04 05 06 07. ';
 const CPU_2324 = 'Processador com instruções do tipo A (3 ciclos), B (1 ciclo), C (2 ciclos) e D (10 ciclos), e relógio de 1 ns. Um programa tem 1000 instruções: 10% do tipo A, 60% do tipo B e 30% do tipo C. ';
@@ -11795,6 +11915,199 @@ STUDY.questions('oc', [
   q: 'Oito threads somam 800 números em fatias iguais. Cada soma demora T, a sincronização 20T, e no fim a thread 0 acumula as outras 7 somas. Truncando às décimas, qual é o speedup?',
   o: ['6,2', '8,0', '6,6', '5,9'], a: 0,
   e: 'Sequencial 800T. Paralelo: 100T + 20T + 7T = 127T. 800 / 127 ≈ 6,29 → **6,2**.' },
+/* more reserved questions, so about four mock exams come without repeats: every type past tests ask has some */
+{ id: 'ocy-r23', t: 'exam2', l: 3, les: 'h-deps', reserved: 'exam',
+  q: P_NOFWD_D + 'Que dependências entre linhas consecutivas provocam bolhas neste ciclo?',
+  code: CODE_R2,
+  o: ['2 → 3, 3 → 4 e 5 → 6', '2 → 3 e 3 → 4', '1 → 2, 2 → 3 e 5 → 6', '2 → 3, 3 → 4 e 4 → 5'], a: 0,
+  e: 'O `sub` lê o t1 do `lw` (2 → 3), o `add` lê o t2 do `sub` (3 → 4) e o `bne` lê o a1 do `addi` (5 → 6). As linhas 1 e 2 só leem a1, e o `addi` não usa nada do `add`.' },
+{ id: 'ocy-r24', t: 'exam2', l: 2, les: 'h-deps', reserved: 'exam',
+  q: 'De que linhas vêm os dois valores que a linha 4 lê?',
+  code: 'add  t0, t1, t2   # linha 1\nsub  t3, t0, t4   # linha 2\nadd  t0, t5, t6   # linha 3\nor   t5, t0, t3   # linha 4',
+  o: ['t0 da linha 3 e t3 da linha 2', 't0 da linha 1 e t3 da linha 2', 't0 da linha 3 e t3 da linha 1', 't0 da linha 1 e t3 da linha 3'], a: 0,
+  e: 'Vale sempre a **última escrita antes da leitura**. A linha 3 volta a escrever t0, por isso o t0 da linha 1 já só serve à linha 2.',
+  w: { 1: 'A linha 3 escreve t0 outra vez: o valor da linha 1 já não existe.' } },
+{ id: 'ocy-r25', t: 'exam2', l: 2, les: 'h-deps', reserved: 'exam',
+  q: P5 + 'Não há forwarding. Uma instrução escreve t0 e outra, mais à frente, lê t0. Quantas instruções independentes têm de estar entre as duas para não haver bolhas?',
+  o: ['2', '1', '3', '0'], a: 0,
+  e: 'O valor é escrito em W, 3 ciclos depois do D da primeira. A segunda só pode estar em D nesse ciclo, ou seja, 3 posições à frente: **2 instruções** pelo meio.' },
+{ id: 'ocy-r26', t: 'exam2', l: 4, les: 'h-sched', reserved: 'exam',
+  q: P_FULL_X + 'Sem alterar instruções nem constantes, que mudança elimina a bolha de load-use deste ciclo?',
+  code: CODE_R2,
+  o: ['Pôr a linha 5 entre a 2 e a 3', 'Pôr a linha 4 entre a 2 e a 3', 'Pôr a linha 5 entre a 1 e a 2', 'Trocar a linha 1 com a linha 2'], a: 0,
+  e: 'O `addi` já não afeta os `lw`, que leram a1 antes dele, e separa o `lw` da linha 2 do `sub`. A bolha desaparece.',
+  w: { 1: 'O `add` lê t2, que só o `sub` calcula: o resultado ficava errado.', 2: 'O segundo `lw` passava a ler a1 já somado: endereço errado.', 3: 'O `sub` também usa t0, por isso continua colado a um `lw` de que depende.' } },
+{ id: 'ocy-r27', t: 'exam2', l: 4, les: 'h-sched', calc: true, reserved: 'exam',
+  q: P_NOFWD_D + 'Reordenou-se um ciclo, que ficou assim. Quantos ciclos demora cada iteração?',
+  code: 'Loop: lw   t0, 0(a1)\n      lw   t1, 4(a1)\n      addi a1, a1, 8\n      sub  t2, t0, t1\n      add  s0, s0, t2\n      bne  a1, a2, Loop',
+  o: ['10', '13', '9', '11'], a: 0,
+  e: '6 instruções + 1 (lw t1 → sub, com o `addi` pelo meio) + 2 (sub → add) + 1 (salto em D) = **10**. O `bne` já encontra a1 escrito.',
+  w: { 1: '13 é o custo com o `addi` colado ao `bne`.' } },
+{ id: 'ocy-r28', t: 'exam2', l: 3, les: 'h-sched', calc: true, reserved: 'exam',
+  q: 'Num ciclo, `sw t1, 8(a0)` vem antes de `addi a0, a0, 4`. Para tapar uma bolha, o compilador põe o `addi` antes do `sw`. Como tem de ficar o `sw`?',
+  o: ['sw t1, 4(a0)', 'sw t1, 12(a0)', 'sw t1, 8(a0)', 'sw t1, −4(a0)'], a: 0,
+  e: 'a0 já está 4 bytes à frente quando o `sw` executa. Para escrever no mesmo endereço, o offset desce 4: 8 − 4 = **4**.' },
+{ id: 'ocy-r29', t: 'exam2', l: 3, les: 'bc-early', calc: true, reserved: 'exam',
+  q: 'Pipeline de 5 andares sem predição, em que só os saltos causam bolhas. 20% das instruções são saltos. Passa-se a resolução dos saltos de X para D, sem mudar o período. Qual é o speedup?',
+  o: ['7/6', '2', '6/5', '6/7'], a: 0,
+  e: 'Em X: CPI = 1 + 0,2 × 2 = 1,4. Em D: CPI = 1 + 0,2 × 1 = 1,2. Speedup = 1,4 / 1,2 = **7/6**.',
+  w: { 1: 'As bolhas caem para metade, mas são só uma parte dos ciclos.' } },
+{ id: 'ocy-r30', t: 'exam2', l: 3, les: 'bc-early', calc: true, reserved: 'exam',
+  q: 'Um programa demora 300 ciclos com os saltos resolvidos em X e 250 ciclos com os saltos resolvidos em D. Resolver em D obriga a aumentar o período. Até que aumento ainda compensa?',
+  o: ['Menos de 1,2×', 'Menos de 1,5×', 'Menos de 2×', 'Menos de 1,05×'], a: 0,
+  e: 'Compensa enquanto 250 × aumento < 300, ou seja, aumento < 300 / 250 = **1,2**.' },
+{ id: 'ocy-r31', t: 'exam2', l: 3, les: 'bc-dyn', calc: true, reserved: 'exam',
+  q: 'O salto no fim de um ciclo interno executa 10 vezes de cada vez que se entra no ciclo: 9 vezes tomado e a última não tomado. Entra-se no ciclo muitas vezes. Que taxa de acerto tem um preditor de 1 bit neste salto?',
+  o: ['80%', '90%', '100%', '50%'], a: 0,
+  e: 'Erra na saída (previa tomado) e na primeira vez da entrada seguinte (previa não tomado): 2 erros em 10, **80%**.',
+  w: { 1: '90% é o preditor de 2 bits, que só erra na saída.' } },
+{ id: 'ocy-r32', t: 'exam2', l: 4, les: 'bc-delay', reserved: 'exam',
+  q: P5 + 'Forwarding completo. Saltos resolvidos em D, com delay slot de uma instrução. Que instrução deste ciclo deve ir para o delay slot, para o melhor desempenho?',
+  code: 'Loop: lw   t0, 0(s0)    # linha 1\n      add  s2, s2, t0   # linha 2\n      addi s0, s0, 4    # linha 3\n      addi s1, s1, -1   # linha 4\n      bne  s1, x0, Loop # linha 5',
+  o: ['A instrução 2 (add)', 'A instrução 3 (addi s0)', 'A instrução 4 (addi s1)', 'A instrução 1 (lw)'], a: 0,
+  e: 'O `bne` não lê s2 nem s0, por isso a 2 e a 3 são ambas válidas. Tirar o `add` de trás do `lw` elimina também a bolha de load-use: 6 ciclos por iteração, contra 7 com a 3.',
+  w: { 1: 'É válida, mas o `add` continua colado ao `lw`: fica uma bolha.', 2: 'O `bne` lê s1: tem de ver o valor já descontado.' } },
+{ id: 'ocy-r33', t: 'exam2', l: 3, les: 'bc-delay', calc: true, reserved: 'exam',
+  q: 'Num processador com delay slot de uma instrução, qual é o valor final de t0?',
+  code: '      addi t0, x0, 1\n      beq  x0, x0, L\n      addi t0, t0, 2\n      addi t0, t0, 4\nL:    addi t0, t0, 8',
+  o: ['11', '9', '15', '13'], a: 0,
+  e: 'A instrução a seguir ao salto executa sempre: 1 + 2 = 3. O +4 é saltado. No fim, 3 + 8 = **11**.',
+  w: { 1: '9 é o resultado sem delay slot.' } },
+{ id: 'ocy-r34', t: 'exam2', l: 2, les: 'a-vliw', calc: true, reserved: 'exam',
+  q: 'Num VLIW dual-issue, um ciclo com 8 instruções úteis cabe em 5 pacotes, sem bolhas. Qual é o IPC, e qual é o CPI?',
+  o: ['IPC 1,6 e CPI 0,625', 'IPC 0,625 e CPI 1,6', 'IPC 2 e CPI 0,5', 'IPC 1,25 e CPI 0,8'], a: 0,
+  e: 'Um pacote por ciclo: IPC = 8 / 5 = **1,6** e CPI = 5 / 8 = **0,625**. Os nops não contam como instruções úteis.' },
+{ id: 'ocy-r35', t: 'exam2', l: 3, les: 'a-unroll', calc: true, reserved: 'exam',
+  q: 'O corpo de um ciclo tem `lw`, `add`, `sw`, `addi` (ponteiro) e `bne`, e trata 1 elemento por iteração. É desenrolado 4 vezes, juntando os incrementos do ponteiro. Quantas instruções se executam para 100 elementos?',
+  o: ['350', '425', '500', '125'], a: 0,
+  e: 'Cada nova iteração: 4 × (lw, add, sw) + 1 addi + 1 bne = 14. São 100 / 4 = 25 iterações: 25 × 14 = **350**.',
+  w: { 1: '425 fica com um `addi` por elemento, sem os juntar.', 2: '500 é o ciclo original: 100 × 5.' } },
+{ id: 'ocy-r36', t: 'exam2', l: 4, les: 'a-vliw', calc: true, reserved: 'exam',
+  q: 'VLIW dual-issue com pacotes <ALU, load/store>. O resultado da ALU pode ser usado no pacote seguinte; o de um load, só 2 pacotes depois. Quantos pacotes são precisos, no mínimo, para este código?',
+  code: 'lw   t0, 0(a0)\naddi t1, t0, 1\nsw   t1, 0(a0)\naddi a0, a0, 4',
+  o: ['4', '2', '3', '5'], a: 0,
+  e: 'A cadeia lw → addi → sw manda: `lw` no pacote 1, `addi t1` no 3 e `sw` no 4. O `addi a0` cabe num dos outros pacotes. Total: **4**.',
+  w: { 2: '3 esquece que o valor do `lw` só serve 2 pacotes depois.' } },
+{ id: 'ocy-r37', t: 'exam2', l: 3, les: 'a-mp', reserved: 'exam',
+  q: 'Duas threads fazem `total = total + parcial` sobre a mesma variável partilhada, sem lock. No início total = 0, e as parcelas são 5 e 7. Que valores pode total ter no fim?',
+  o: ['5, 7 ou 12', 'Sempre 12', '0 ou 12', '5 ou 7, nunca 12'], a: 0,
+  e: 'Se uma acabar antes de a outra ler, dá 12. Se as duas lerem 0, a última a escrever apaga a outra: **5 ou 7**. É por isso que é preciso um lock.' },
+{ id: 'ocy-r38', t: 'exam2', l: 2, les: 'a-mp', calc: true, reserved: 'exam',
+  q: 'Num multiprocessador NUMA, um acesso à memória local demora 80 ns e um acesso à memória remota 200 ns. 90% dos acessos são locais. Qual é o tempo médio de acesso?',
+  o: ['92 ns', '140 ns', '188 ns', '100 ns'], a: 0,
+  e: '0,9 × 80 + 0,1 × 200 = 72 + 20 = **92 ns**. Em NUMA compensa pôr os dados perto de quem os usa.',
+  w: { 1: '140 ns é a média simples, sem pesar pelos acessos.', 2: '188 ns troca as percentagens.' } },
+{ id: 'ocy-r39', t: 'exam2', l: 2, les: 'a-coh', reserved: 'exam',
+  q: 'Snooping com write-invalidate. Os cores 1 e 2 têm X = 0 nas suas caches. O core 1 escreve X = 1 e, a seguir, o core 2 lê X. O que acontece na leitura?',
+  o: ['Miss, e lê o valor 1', 'Hit, e lê o valor 0', 'Hit, e lê o valor 1', 'Miss, e lê o valor 0'], a: 0,
+  e: 'A escrita invalidou a cópia do core 2: a leitura dá **miss** e vai buscar o valor mais recente, **1**.',
+  w: { 2: 'Isso seria write-update: a cópia do core 2 era atualizada.' } },
+{ id: 'ocy-r40', t: 'exam2', l: 3, les: 'a-coh', reserved: 'exam',
+  q: 'Duas threads, em cores diferentes, incrementam muitas vezes sum[0] e sum[1], uma cada. As duas posições estão no mesmo bloco de cache, com write-invalidate. O que acontece?',
+  o: ['O bloco salta entre caches, com muitos misses', 'Nada de especial: cada thread usa a sua posição', 'O resultado fica errado, porque falta um lock', 'O barramento só é usado na primeira escrita'], a: 0,
+  e: 'A coerência trabalha ao **bloco**. Cada escrita invalida o bloco inteiro na outra cache, mesmo com posições diferentes (falsa partilha). O resultado está certo, mas é lento.' },
+{ id: 'ocy-r41', t: 'exam2', l: 3, les: 'a-coh', calc: true, reserved: 'exam',
+  q: 'Snooping com write-invalidate. X está nas caches dos cores A e B. O A escreve X 5 vezes seguidas, depois o B lê X uma vez, e o A escreve X mais 3 vezes. Quantas invalidações vão ao barramento?',
+  o: ['2', '8', '1', '3'], a: 0,
+  e: 'Só a primeira escrita de cada série encontra uma cópia em B: 1 na primeira série e 1 depois de o B voltar a ler. Total: **2**.',
+  w: { 1: '8 seria write-update: todas as escritas vão ao barramento.' } },
+{ id: 'ocy-r42', t: 'exam2', l: 3, les: 'a-par', calc: true, reserved: 'exam',
+  q: 'Um trabalho divide-se por 8 processadores, sem custos de comunicação. Um deles fica com 20% do trabalho, e os outros 7 repartem o resto por igual. Qual é o speedup?',
+  o: ['5', '8', '6,4', '4'], a: 0,
+  e: 'Manda o mais lento: os outros têm cerca de 11% cada, mas o primeiro tem 20%. Speedup = 1 / 0,2 = **5**.' },
+{ id: 'ocy-r43', t: 'exam2', l: 4, les: 'a-par', calc: true, reserved: 'exam',
+  q: 'Quer-se um speedup de 8 com 16 processadores. Qual é, no máximo, a fração sequencial do programa?',
+  o: ['≈ 6,7%', '≈ 12,5%', '≈ 50%', '≈ 0,8%'], a: 0,
+  e: 'Com s sequencial: s + (1 − s)/16 = 1/8. Logo 15s/16 = 1/16 e s = 1/15 ≈ **6,7%**.',
+  w: { 1: '12,5% = 1/8 esquece o tempo da parte paralela.' } },
+{ id: 'ocy-r44', t: 'exam2', l: 2, les: 'a-mt', reserved: 'exam',
+  q: 'Um processador só troca de thread quando a atual falha na cache L2 e vai ficar parada muito tempo. Que tipo de multithreading é este?',
+  o: ['Coarse-grain', 'Fine-grain', 'Simultaneous (SMT)', 'Superescalar'], a: 0,
+  e: 'Trocar só em stalls longos é **coarse-grain**. Fine-grain troca a cada ciclo, e SMT emite de várias threads no mesmo ciclo.' },
+{ id: 'ocy-r45', t: 'exam2', l: 3, les: 'a-io', calc: true, reserved: 'exam',
+  q: 'Um dispositivo entrega 8 MB/s (1 MB = 10⁶ B). Cada interrupção transfere 16 B e gasta 500 ciclos de um CPU a 2 GHz. Que fração do tempo do CPU vai para este dispositivo?',
+  o: ['12,5%', '25%', '1,25%', '50%'], a: 0,
+  e: '8 × 10⁶ / 16 = 500 000 interrupções/s. × 500 ciclos = 2,5 × 10⁸ ciclos/s. Em 2 × 10⁹, são **12,5%**. Com DMA haveria uma só interrupção por bloco.' },
+{ id: 'ocy-r46', t: 'exam2', l: 3, les: 'a-io', calc: true, reserved: 'exam',
+  q: 'Um CPU a 1 GHz consulta um rato por polling 100 vezes por segundo. Cada consulta gasta 500 ciclos. Que fração do tempo do CPU se gasta?',
+  o: ['0,005%', '0,0005%', '0,05%', '0,5%'], a: 0,
+  e: '100 × 500 = 50 000 ciclos por segundo. 50 000 / 10⁹ = 0,00005 = **0,005%**. Para dispositivos lentos, o polling quase não pesa.' },
+{ id: 'ocy-r47', t: 'exam2', l: 2, les: 'a-bus', calc: true, reserved: 'exam',
+  q: 'Num servidor, o CPU aguenta 5000 leituras/s, o barramento 4500 leituras/s e cada disco 600 leituras/s. Há 6 discos a trabalhar em paralelo. Quantas leituras por segundo faz o sistema, e o que o limita?',
+  o: ['3600, limitado pelos discos', '4500, limitado pelo barramento', '5000, limitado pelo CPU', '600, limitado por cada disco'], a: 0,
+  e: 'Discos: 6 × 600 = 3600. É o menor dos três, por isso manda: **3600 leituras/s**.' },
+{ id: 'ocy-r48', t: 'exam2', l: 3, les: 'a-io', reserved: 'exam',
+  q: 'O DMA escreve na memória um bloco vindo do disco. Alguns desses endereços têm cópias limpas na cache do CPU. O que é preciso para o programa ler os dados novos?',
+  o: ['Invalidar essas linhas da cache', 'Escrever essas linhas na memória', 'Nada: o DMA atualiza a cache', 'Invalidar as entradas da TLB'], a: 0,
+  e: 'O DMA mexe na memória sem passar pela cache, que fica com valores antigos. **Invalidar** as linhas obriga a próxima leitura a ir à memória.',
+  w: { 1: 'Isso punha os valores antigos por cima dos novos.' } },
+{ id: 'ocy-r49', t: 'exam2', l: 3, les: 'a-disk', calc: true, reserved: 'exam',
+  q: 'Um disco roda a 6000 rpm, tem seek médio de 6 ms e transfere 100 MB/s (1 MB = 10⁶ B). Ignorando o controlador, quanto demora em média uma leitura aleatória de 500 KB (1 KB = 10³ B)?',
+  o: ['16 ms', '21 ms', '11 ms', '10 ms'], a: 0,
+  e: 'Uma volta: 60 / 6000 = 10 ms, meia volta 5 ms. Transferência: 500 KB / 100 MB/s = 5 ms. 6 + 5 + 5 = **16 ms**.',
+  w: { 1: '21 ms conta uma volta inteira em vez de meia.', 2: '11 ms esquece a transferência ou a rotação.' } },
+{ id: 'ocy-r50', t: 'exam2', l: 3, les: 'a-disk', calc: true, reserved: 'exam',
+  q: 'Num disco, uma leitura de 500 KB gasta em média 6 ms de seek, 5 ms de latência rotacional e 5 ms de transferência. Quanto demora ler 10 blocos de 500 KB seguidos no disco, pela ordem?',
+  o: ['61 ms', '160 ms', '50 ms', '110 ms'], a: 0,
+  e: 'Em leitura sequencial, o seek e a rotação pagam-se uma só vez: 6 + 5 + 10 × 5 = **61 ms**.',
+  w: { 1: '160 ms é para 10 leituras aleatórias.' } },
+{ id: 'ocy-r51', t: 'exam2', l: 3, les: 'a-raid', calc: true, reserved: 'exam',
+  q: 'Um RAID 5 com 4 discos guarda, numa faixa, os blocos 1010, 0110 e um terceiro que se perdeu, mais a paridade 1111. Qual era o bloco perdido?',
+  o: ['0011', '1100', '1001', '0101'], a: 0,
+  e: 'A paridade é o XOR dos dados. O bloco perdido é o XOR de tudo o que resta: 1010 ⊕ 0110 = 1100, e 1100 ⊕ 1111 = **0011**.',
+  w: { 1: '1100 é só o XOR dos dois dados: falta a paridade.' } },
+{ id: 'ocy-r52', t: 'exam2', l: 4, les: 'v-multi', calc: true, reserved: 'exam',
+  q: 'Endereços virtuais de 32 bits, páginas de 4 KB, PTEs de 4 B e tabela de 2 níveis (10 | 10 | 12 bits). Um processo usa os primeiros 12 MB do espaço e uma página em 0xFFFFF000. Quanto ocupam as suas tabelas de páginas?',
+  o: ['20 KB', '16 KB', '8 KB', '4 MB'], a: 0,
+  e: 'Cada tabela de nível 2 cobre 4 MB: 3 para os 12 MB e 1 para o topo. Com a de nível 1 são 5 tabelas de 4 KB: **20 KB**.',
+  w: { 1: '16 KB esquece a tabela de nível 1.', 3: '4 MB é a tabela de um só nível.' } },
+{ id: 'ocy-r53', t: 'exam2', l: 3, les: 'v-multi', calc: true, reserved: 'exam',
+  q: 'Tabela de páginas com 3 níveis, toda em memória. Um `lw` falha na TLB, e não há caches. Quantos acessos à memória faz a leitura do dado, contando a tradução?',
+  o: ['4', '3', '2', '6'], a: 0,
+  e: 'Um acesso por nível (3) e mais um para o dado: **4**. Com hit na TLB seria só 1.' },
+{ id: 'ocy-r54', t: 'exam2', l: 3, les: 'v-vipt', calc: true, reserved: 'exam',
+  q: 'Páginas de 4 KB. Qual é a maior cache L1 de 8 vias com índice virtual e tag física (VIPT) que pode ser lida em paralelo com a TLB?',
+  o: ['32 KB', '4 KB', '64 KB', '16 KB'], a: 0,
+  e: 'Cada via tem, no máximo, o tamanho de uma página, para o índice caber no offset. 8 × 4 KB = **32 KB**.' },
+{ id: 'ocy-r55', t: 'exam2', l: 3, les: 'v-trace', calc: true, reserved: 'exam',
+  q: 'Páginas de 4 KB. A TLB é totalmente associativa, tem 2 entradas com substituição LRU e começa vazia. Um programa acede, por ordem, a 0x1004, 0x2008, 0x1FFC, 0x3000 e 0x2010. Quantos misses há na TLB?',
+  o: ['4', '3', '5', '2'], a: 0,
+  e: 'Páginas: 1, 2, 1, 3, 2. Miss, miss, hit, miss (sai a 2, usada há mais tempo), miss. Total: **4 misses**.',
+  w: { 1: '3 seria com FIFO, em que sai a página 1. Com LRU, o 0x1FFC voltou a usá-la e sai a 2.' } },
+{ id: 'ocy-r56', t: 'exam2', l: 2, les: 'v-trace', reserved: 'exam',
+  q: 'Páginas de 4 KB e a tabela de páginas abaixo. Qual destes endereços virtuais provoca um page fault?',
+  d: { tbl: { h: ['Pág. virtual', 'Valid', 'Pág. física'], r: [['0', '1', '5'], ['1', '0', 'disco'], ['2', '1', '9'], ['3', '1', '11']] } },
+  o: ['0x1ABC', '0x0FFF', '0x2100', '0x3001'], a: 0,
+  e: 'Os últimos 3 dígitos são o offset, o primeiro é a página. 0x1ABC está na página **1**, com Valid = 0: page fault.' },
+{ id: 'ocy-r57', t: 'exam2', l: 3, les: 'v-trace', calc: true, reserved: 'exam',
+  q: 'Páginas de 4096 B. A página virtual 2 está na página física 7. Qual é o endereço físico do endereço virtual 10 000 (decimal)?',
+  o: ['30 480', '28 672', '38 672', '17 000'], a: 0,
+  e: '10 000 / 4096 = 2, com resto 10 000 − 8192 = 1808. Físico = 7 × 4096 + 1808 = 28 672 + 1808 = **30 480**.',
+  w: { 1: '28 672 é o início da página física: falta o offset.' } },
+{ id: 'ocy-r58', t: 'exam2', l: 2, les: 'pr-ctl', reserved: 'exam',
+  q: 'Que valores têm os sinais de controlo durante um `sw t0, 8(s0)`?',
+  o: ['RegWrite = 0, MemWrite = 1, ALUSrc = imediato', 'RegWrite = 1, MemWrite = 1, ALUSrc = imediato', 'RegWrite = 0, MemWrite = 1, ALUSrc = registo', 'RegWrite = 1, MemWrite = 0, ALUSrc = imediato'], a: 0,
+  e: 'O `sw` escreve na memória e em nenhum registo. A ALU soma s0 com o **imediato** 8 para formar o endereço.',
+  w: { 3: 'Esses são os sinais de um `lw`.' } },
+{ id: 'ocy-r59', t: 'exam2', l: 2, les: 'pr-dp', reserved: 'exam',
+  q: 'Num pipeline de 5 andares (F, D, X, M, W), em que andar é que a instrução `add t0, t1, t2` não faz trabalho útil?',
+  o: ['M', 'X', 'W', 'D'], a: 0,
+  e: 'O `add` lê os registos em D, soma em X e escreve t0 em W. Não acede à memória de dados, por isso **M** só o deixa passar.' },
+{ id: 'ocy-r60', t: 'exam2', l: 3, les: 'pi-time', calc: true, reserved: 'exam',
+  q: 'Um pipeline tem andares de 200, 150, 300, 250 e 100 ps. Divide-se o andar de 300 ps em dois de 150 ps. Em condições ideais e com muitas instruções, qual é o speedup?',
+  o: ['1,2', '2,0', '1,5', '1,0'], a: 0,
+  e: 'O período passa de 300 ps para o novo máximo, 250 ps. Speedup = 300 / 250 = **1,2**.',
+  w: { 1: '2,0 supõe que o período passa a 150 ps, mas o andar de 250 ps não deixa.' } },
+{ id: 'ocy-r61', t: 'exam2', l: 4, les: 'pi-haz', calc: true, reserved: 'exam',
+  q: 'Pipeline de 5 andares, sem dependências, em que 40% das instruções são loads e stores. A versão A tem uma só memória. A versão B tem memórias separadas para código e dados, mas um período 10% maior. Qual é mais rápida?',
+  o: ['B, ≈ 1,27 vezes', 'B, ≈ 1,40 vezes', 'A, ≈ 1,10 vezes', 'A, ≈ 1,27 vezes'], a: 0,
+  e: 'A: CPI 1 + 0,4 = 1,4 com período 1. B: CPI 1 com período 1,1. Speedup de B = 1,4 / 1,1 ≈ **1,27**.' },
+{ id: 'ocy-r62', t: 'exam2', l: 4, les: 'h-count', calc: true, reserved: 'exam',
+  q: P5 + 'Forwarding completo. Saltos resolvidos em D, sem predição nem delay slot. Quantos ciclos demora cada iteração deste ciclo?',
+  code: CODE_R2,
+  o: ['9', '8', '7', '10'], a: 0,
+  e: '6 instruções + 1 (lw → sub) + 1 (o `bne` lê em D o a1 do `addi` anterior) + 1 (salto em D) = **9**.',
+  w: { 1: '8 esquece que o salto em D precisa do a1 um ciclo mais cedo.' } },
 /* ===== Estilo do teste: memória virtual (2.º teste) ===== */
 { id: 'ocx-20', t: 'exam2', l: 3, les: 'v-size', calc: true, reserved: 'exam',
   q: 'Endereço virtual de 32 bits, páginas de 8 KB, PTE de 4 B. Tamanho da tabela de páginas de um nível?',
@@ -25111,7 +25424,67 @@ STUDY.ids("oc", ["perf-01",
 "io-15",
 "io-16",
 "pipe-30",
-"adv-53"]);
+"adv-53",
+"ocx-32",
+"ocx-33",
+"ocx-34",
+"ocx-35",
+"ocx-36",
+"ocx-37",
+"ocx-38",
+"ocx-39",
+"ocx-40",
+"ocx-41",
+"ocx-42",
+"ocx-43",
+"ocx-44",
+"ocx-45",
+"ocx-46",
+"ocx-47",
+"ocx-48",
+"ocx-49",
+"ocx-50",
+"ocx-51",
+"ocy-r23",
+"ocy-r24",
+"ocy-r25",
+"ocy-r26",
+"ocy-r27",
+"ocy-r28",
+"ocy-r29",
+"ocy-r30",
+"ocy-r31",
+"ocy-r32",
+"ocy-r33",
+"ocy-r34",
+"ocy-r35",
+"ocy-r36",
+"ocy-r37",
+"ocy-r38",
+"ocy-r39",
+"ocy-r40",
+"ocy-r41",
+"ocy-r42",
+"ocy-r43",
+"ocy-r44",
+"ocy-r45",
+"ocy-r46",
+"ocy-r47",
+"ocy-r48",
+"ocy-r49",
+"ocy-r50",
+"ocy-r51",
+"ocy-r52",
+"ocy-r53",
+"ocy-r54",
+"ocy-r55",
+"ocy-r56",
+"ocy-r57",
+"ocy-r58",
+"ocy-r59",
+"ocy-r60",
+"ocy-r61",
+"ocy-r62"]);
 STUDY.ids("rc", ["net-01",
 "net-02",
 "net-03",
@@ -27666,7 +28039,7 @@ applyTheme();
 
 /* ---------- state ----------
    G holds everything; S points at the open course's slice (G.c[id]). */
-const blank = (topics = {}) => ({ stats: {}, notes: {}, xp: 0, skipped: {}, pins: {}, settings: { topics: Object.keys(topics), known: Object.keys(topics), unlockAll: false, testDate: '', calcMode: 'all', part: 'all', minDay: 30 }, rounds: 0, sessions: [], route: {}, prob: { t: {}, con: {} }, today: { d: '', ms: 0, did: [] }, pace: { s: 45, n: 0, pb: 1, pbn: 0 }, seenL: {} });
+const blank = (topics = {}) => ({ stats: {}, notes: {}, xp: 0, skipped: {}, pins: {}, settings: { topics: Object.keys(topics), known: Object.keys(topics), unlockAll: false, testDate: '', calcMode: 'all', part: 'all', minDay: 30 }, rounds: 0, sessions: [], exams: [], themes: {}, route: {}, prob: { t: {}, con: {} }, today: { d: '', ms: 0, did: [] }, pace: { s: 45, n: 0, pb: 1, pbn: 0 }, seenL: {} });
 let G = ls.get(LS_KEY);
 if (!G || G.v !== 2) G = { v: 2, cur: null, c: {}, updatedAt: 0 };
 // Progress from the AMS-only version (same browser, same origin): merged once, even if this
@@ -27861,7 +28234,7 @@ function unlocked(level) {
 function topLevel() { let t = 1; for (const L of LEVELS) if (unlocked(L.n)) t = L.n; return t; }
 const reviewPool = () => basePool().filter(q => peek(q.id).w > 0 && peek(q.id).box < TRAIN_CLEAR).sort((a, b) => peek(a.id).box - peek(b.id).box || peek(a.id).last - peek(b.id).last);
 const examReviewPool = () => BANK.filter(q => inTopics(q) && peek(q.id).ew > 0 && peek(q.id).eb < EXAM_CLEAR).sort((a, b) => peek(a.id).eb - peek(b.id).eb || peek(a.id).last - peek(b.id).last);
-const freshReserved = () => BANK.filter(q => inTopics(q) && isReserved(q) && fresh(q));
+const freshReserved = () => { const asked = examAsked(); return BANK.filter(q => inTopics(q) && isReserved(q) && fresh(q) && !asked.has(q.id)); };
 // skipped questions wait here (ignoring "Só teoria": you skipped them to do later with paper)
 const skippedPool = () => BANK.filter(q => S.skipped && S.skipped[q.id] && activeTopics().includes(q.t)).sort((a, b) => S.skipped[a.id] - S.skipped[b.id]);
 function pick(pool, n) { // unseen first, then weakest, randomized within bands
@@ -27883,7 +28256,7 @@ function renderView() {
   fxClose();
   if (view.name !== 'build' && bdCtl) { bdCtl.destroy(); bdCtl = null; }   // leaving a diagram exercise keeps it where it stopped
   const v = C || view.name === 'sync' ? view.name : 'courses';
-  const html = v === 'courses' ? Courses() : v === 'home' ? Home() : v === 'quiz' ? Quiz() : v === 'lesson' ? LessonScreen() : v === 'results' ? Results() : v === 'library' ? Library() : v === 'reader' ? Reader() : v === 'bank' ? Bank() : v === 'notes' ? Notes() : v === 'learnpick' ? LearnPick() : v === 'reviewpick' ? ReviewPick() : v === 'routepick' ? RoutePick() : v === 'brief' ? BriefScreen() : v === 'sync' ? Sync() : v === 'ready' ? Ready() : v === 'past' ? Past() : v === 'sheet' ? Sheet() : v === 'formulas' ? Formulas() : v === 'recap' ? Recap() : v === 'prob' ? ProblemPick() : v === 'problem' ? Problem() : v === 'glab' ? GraphLab() : v === 'builds' ? BuildList() : v === 'build' ? BuildScreen() : Home();
+  const html = v === 'courses' ? Courses() : v === 'home' ? Home() : v === 'quiz' ? Quiz() : v === 'lesson' ? LessonScreen() : v === 'results' ? Results() : v === 'library' ? Library() : v === 'reader' ? Reader() : v === 'bank' ? Bank() : v === 'notes' ? Notes() : v === 'learnpick' ? LearnPick() : v === 'reviewpick' ? ReviewPick() : v === 'examreview' ? ExamReview() : v === 'routepick' ? RoutePick() : v === 'brief' ? BriefScreen() : v === 'sync' ? Sync() : v === 'ready' ? Ready() : v === 'past' ? Past() : v === 'sheet' ? Sheet() : v === 'formulas' ? Formulas() : v === 'recap' ? Recap() : v === 'prob' ? ProblemPick() : v === 'problem' ? Problem() : v === 'glab' ? GraphLab() : v === 'builds' ? BuildList() : v === 'build' ? BuildScreen() : Home();
   document.documentElement.dataset.course = C && v !== 'courses' && v !== 'sync' ? C.id : '';
   $app.classList.toggle('wide', WIDE_VIEWS.includes(v));   // side-by-side screens get the room a wide window has
   $app.innerHTML = Top() + html;
@@ -27952,7 +28325,7 @@ function Home() {
       <span class="bar"><span style="width:${Math.round(m.pct * 100)}%"></span></span></button>`; }).join('');
   const std = [
     ['learn', 'Aprender', 'Teoria em pequenos cartões, cada um seguido de perguntas sobre ele. Começa por aqui.', `${LESSONS.filter(l => pt.includes(l.t)).length} lições`, glyph('book')],
-    ['review', 'Revisão', 'Volta às perguntas que falhaste (treino e exame simulado) e às que saltaste.', rp || nSk ? [rp ? `${rp} por rever` : '', nSk ? `${nSk} saltada${nSk === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ') : 'nada por rever ainda', glyph('loop')],
+    ['review', 'Revisão', 'Volta às perguntas que falhaste, às que saltaste e aos exames simulados que já fizeste.', rp || nSk ? [rp ? `${rp} por rever` : '', nSk ? `${nSk} saltada${nSk === 1 ? '' : 's'}` : ''].filter(Boolean).join(' · ') : 'nada por rever ainda', glyph('loop')],
     ['exam', 'Exame simulado', X.desc || `${X.n} perguntas, ${X.min} minutos, sem feedback até ao fim.${X.penalty ? ' Cotação real: resposta errada desconta, saltar deixa em branco.' : ''} Usa primeiro perguntas que não aparecem nos outros modos.`, nFresh ? `${nFresh} perguntas inéditas reservadas` : 'condições de teste', glyph('clock')],
     ['library', 'Biblioteca de teoria', 'Todas as lições, por tema, para leres de seguida.', `${pt.filter(k => LESSONS.some(l => l.t === k)).length} temas`, glyph('list')],
   ];
@@ -28084,17 +28457,17 @@ function ReviewPick() {
   return `<div class="qhead"><button class="btn small" data-act="home" aria-label="Voltar ao início">←</button><span class="eyebrow">Revisão</span></div>
   <div class="modes">
     <button class="mode" data-act="startReview" data-k="review" ${a ? '' : 'disabled'}><h3>${glyph('loop')}Erros de treino</h3><p>Perguntas que falhaste nos níveis, em Aprender e nas secções da cadeira. Saem quando as acertares ${TRAIN_CLEAR} vezes seguidas.</p><span class="meta">${a ? `${a} por rever` : 'nada por rever'}</span></button>
-    <button class="mode" data-act="startReview" data-k="reviewExam" ${b ? '' : 'disabled'}><h3>${glyph('flag')}Erros de exame</h3><p>O que falhaste em condições de teste. Saem quando as acertares ${EXAM_CLEAR} vezes seguidas aqui.</p><span class="meta">${b ? `${b} por rever` : 'nada por rever'}</span></button>
+    <button class="mode" data-act="startReview" data-k="reviewExam" ${b ? '' : 'disabled'}><h3>${glyph('flag')}Erros de exame</h3><p>O que falhaste ou deixaste em branco no exame simulado. Saem quando as acertares ${EXAM_CLEAR} vezes seguidas aqui.</p><span class="meta">${b ? `${b} por rever` : 'nada por rever'}</span></button>
     <button class="mode" data-act="startReview" data-k="skipped" ${c ? '' : 'disabled'}><h3>${glyph('skip')}Saltadas</h3><p>As perguntas que saltaste. Pega em papel e caneta e tenta agora. Saem da lista quando lhes responderes.</p><span class="meta">${c ? `${c} à espera` : 'nenhuma saltada'}</span></button>
-  </div>`;
+  </div>${ExamHistory()}`;
 }
 
 /* ---------- sessions ---------- */
 function makeItem(q) { const n = q.o.length; const order = q.fixed ? [...Array(n).keys()] : shuffle([...Array(n).keys()]); return { kind: 'q', id: q.id, order }; }
 function buildExam() {
-  // 1) unseen reserved questions; 2) fill with the usual level mix from training; 3) reserved ones already seen
+  // 1) unseen reserved questions, spread over the exam types (app-exams.js); 2) fill with the usual level mix from training; 3) reserved ones already seen
   const EXAM_N = examCfg().n;
-  let qs = shuffle(freshReserved()).slice(0, EXAM_N);
+  let qs = examSpread(freshReserved(), EXAM_N);
   const used = new Set(qs.map(q => q.id));
   if (qs.length < EXAM_N) {
     const tp = trainPool().filter(q => !used.has(q.id)); const by = (l, n) => pick(tp.filter(q => q.l === l), n);
@@ -28162,6 +28535,7 @@ function start(mode, opts = {}) {
   if (mode === 'exam') { items = buildExam().map(makeItem); title = 'Exame simulado'; timeLimit = examCfg().min * 60; }
   if (mode === 'supp') { items = pick(suppPool(), 10).sort((a, b) => a.l - b.l).map(makeItem); title = 'Suplementares'; }
   if (mode === 'skill') { const s = SKBYID[opts.k]; if (!s) return; const R = skillRound(s); items = R.qs.map(makeItem); title = R.title; }
+  if (mode === 'theme') { items = themeItems(opts.theme); title = `Rever o tema: ${themeName(opts.theme.key)}`; }
   if (mode === 'near') { items = (opts.ids || []).filter(id => BYID[id]).map(id => makeItem(BYID[id])); title = 'Acabar o que está quase'; }
   if (mode === 'final') { items = (opts.ids || []).filter(id => BYID[id]).map(id => makeItem(BYID[id])); title = 'Revisão final'; }
   if (mode === 'past') {
@@ -28184,7 +28558,7 @@ function start(mode, opts = {}) {
   if (!items.length) { toast(noCalcNow() ? 'O que falta aqui precisa de contas. Desliga "Sem papel" quando tiveres papel.' : 'Não há perguntas para estes filtros.'); return; }
   // flag the questions waiting in review, so the student knows which one they are fixing (never in the mock exam)
   if (mode !== 'exam') items.forEach(it => { if (it.kind === 'q' && isPending(it.id)) it.rev = true; });
-  ses = { mode, title, items, i: 0, planKey: opts.planKey || null, results: [], picked: new Set(), answered: false, xp: 0, timeLimit, startedAt: Date.now(), itemAt: Date.now(), level: opts.level, stop: opts.stop, nextWasOpen: !!opts.level && opts.level < LEVELS.length && unlocked(opts.level + 1), topic: opts.topic, skill: mode === 'skill' || (mode === 'learn' && opts.k) ? opts.k : null, examGrading: mode === 'reviewExam' || !!opts.examGrading, ended: false };
+  ses = { mode, title, items, i: 0, planKey: opts.planKey || null, results: [], picked: new Set(), answered: false, xp: 0, timeLimit, startedAt: Date.now(), itemAt: Date.now(), level: opts.level, stop: opts.stop, nextWasOpen: !!opts.level && opts.level < LEVELS.length && unlocked(opts.level + 1), topic: opts.topic, skill: mode === 'skill' || (mode === 'learn' && opts.k) ? opts.k : null, examGrading: mode === 'reviewExam' || !!opts.examGrading, theme: mode === 'theme' ? opts.theme.key : null, ended: false };
   if (timeLimit) startTimer();
   sesKeep(); go(viewOf(items[0]));
 }
@@ -28441,7 +28815,8 @@ document.addEventListener('keydown', ev => {
 /* ---------- TODAY'S PLAN ("Hoje") ----------
    One answer to "what do I do now?", for every course. The app lists the work left, in the order the course teaches it,
    and fills today with it:
-   1. mistakes waiting in review (fixed while fresh), then a round from the plan left half way ("Continuar: …", which
+   1. mistakes waiting in review (fixed while fresh), the themes missed in the last mock exams (app-exams.js: theory and
+      other questions of the theme, before the missed questions themselves), then a round from the plan left half way ("Continuar: …", which
       resumes it and stands for its type's task), a key problem left half way, and the types one to NEAR_MAX questions
       from ready, together in one task;
    2. per exam problem type not ready yet, in course order (topic order, then C.skills order): its theory and its
@@ -28566,6 +28941,7 @@ function planAll() {
   const T = [], rv = reviewPool().length, re = examReviewPool().length, pt = partTopics(), np = noCalcNow();
   // a mistake leaves the review after TRAIN_CLEAR right answers in a row: that is its work left
   if (rv) { const P = reviewPool(); T.push({ key: 'review', kind: 'review', label: `Rever ${rv} erro${rv === 1 ? '' : 's'}`, why: '', sec: qSec(P.slice(0, 12)), fq: qSec(P) * TRAIN_CLEAR, fl: 0, rep: true }); }
+  openThemes().forEach(x => { const w = themeWork(x); T.push({ key: themeKey(x), kind: 'theme', theme: x.key, d: x.d, label: `Rever o tema: ${themeName(x.key)}`, why: themeWhy(x), sec: secOf(w), ...w }); });
   if (re) { const P = examReviewPool(); T.push({ key: 'reviewExam', kind: 'reviewExam', label: `Rever ${re} erro${re === 1 ? '' : 's'} do exame simulado`, why: `Saem quando os acertares ${EXAM_CLEAR} vezes seguidas.`, sec: qSec(P.slice(0, 12)), fq: qSec(P) * EXAM_CLEAR, fl: 0, rep: true }); }
   const unseen = ids => ids.filter(id => LBYID[id] && !(S.seenL || {})[id]);
   // a key problem left half done comes right after the mistakes: finishing it costs less than starting anything else
@@ -28579,8 +28955,8 @@ function planAll() {
   // a round started from the plan and left half way comes back as itself (its type's task may have changed meanwhile:
   // with the lessons seen, "Aprender e treinar" becomes "Treinar"), so it is resumed and never started over
   const K = sesSaved(), rs = K && K.planKey ? K : null;
-  if (rs) { const nq = rs.items.filter(x => x.kind === 'q').length, done = rs.results.length;
-    T.push({ key: rs.planKey, kind: 'resume', skill: rs.skill || null, w: 1e9, rnew: rs.planKey.startsWith('learn') ? rs.skill || rs.planKey : null, label: `Continuar: ${rs.title.replace(/^(Aprender e treinar|Aprender|Treinar): /, '')}`,
+  if (rs) { const nq = rs.items.filter(x => x.kind === 'q').length, done = rs.results.length; const th = rs.theme ? T.findIndex(t => t.kind === 'theme') : -1, at = th < 0 ? T.length : th;   // a theme left half way comes before the other themes
+    T.splice(at, 0, { key: rs.planKey, kind: 'resume', skill: rs.skill || null, w: 1e9, rnew: rs.planKey.startsWith('learn') ? rs.skill || rs.planKey : null, label: `Continuar: ${rs.title.replace(/^(Aprender e treinar|Aprender|Treinar|Rever o tema): /, '')}`,
       why: `Ficou a meio: ${done} de ${nQ(nq)} feita${done === 1 ? '' : 's'}. Continuas onde paraste.`, sec: rs.items.slice(rs.i).reduce((a, x) => a + (x.kind === 'q' ? qSec([BYID[x.id]]) : x.kind === 'lesson' && LBYID[x.id] ? cardNominal(LBYID[x.id], x.card) * paceL() : 0), 0), fq: 0, fl: 0 }); }
   // the last days before an open-book exam: the sheet they take is worth a look and a print
   const dl = daysLeft();
@@ -28704,6 +29080,7 @@ function planRun(i, more) {
   if (t.kind === 'review' || t.kind === 'reviewExam' || t.kind === 'exam') start(t.kind, o);
   else if (t.kind === 'learn') start('learn', Object.assign(o, { topic: t.t, les: t.les, title: t.label, k: t.train ? t.skill : undefined }));
   else if (t.kind === 'near' || t.kind === 'final') start(t.kind, Object.assign(o, { ids: t.ids }));
+  else if (t.kind === 'theme') themeStart(t.theme, t.d);
   else if (t.kind === 'skill') start('skill', Object.assign(o, { k: t.skill }));
   else if (t.kind === 'level') start('level', Object.assign(o, { level: t.level }));
   else if (t.kind === 'pb') pbStart(t.id, t.key);
@@ -29767,6 +30144,151 @@ document.addEventListener('click', ev => {
   }
 });
 
+/* ---------- MOCK EXAMS: which questions, the ones already done, and the themes to review ----------
+   - Choice (examSpread): reserved questions, spread over the exam problem types. One per type, the types that came up
+     in more past exams first, then a second round, so one mock exam never asks the same thing four times.
+   - Done (S.exams, newest last, EX_KEEP at most): the whole exam is kept, as it was asked, to be read again question by
+     question. Local only, like S.sessions: it is not in the progress key.
+     { d: end time, part, n, g: grade, r: grade without the penalty, ms, q: [[id, option order, picked, state]] }
+     state: EX_KO wrong, EX_OK right, EX_BLANK left blank, EX_LATE never reached (time ran out or handed in early).
+   - Themes: a mistake rarely comes alone, so each one sends its whole theme to review: the theory (the lesson of the
+     mistake first) and questions of the theme other than the ones of the exam. Those come back apart, in "Erros de exame",
+     the wrong ones and the ones left blank.
+     A theme is the question's exam type ('k:<skill>') or, without one, the topic of its lesson ('t:<topic>').
+     It is open while the last mock exam that asked it has a mistake in it and it was not reviewed since (S.themes[key]).
+     Reviewed without calculations ("Sem papel", "Só teoria") a theme that has some is only half done (S.themes[key + ':np']):
+     it leaves the plan until there is paper, and then comes back with just its calculations. */
+const EX_KEEP = 12, EX_KO = 0, EX_OK = 1, EX_BLANK = 2, EX_LATE = 3;
+const TH_LES = 3, TH_Q = 5, TH_SHOW = 4;   // lessons and questions in one theme session; themes listed before "ver mais"
+
+const themeOf = q => { const k = skillOf(q); if (k && SKBYID[k]) return 'k:' + k; const L = LBYID[q.les]; return 't:' + (L && TOPICS[L.t] ? L.t : q.t); };
+const themeSkill = key => key.startsWith('k:') ? SKBYID[key.slice(2)] : null;
+const themeTopic = key => { const s = themeSkill(key); return s ? s.t : key.slice(2); };
+const themeName = key => { const s = themeSkill(key), T = TOPICS[themeTopic(key)]; return s ? s.label : T ? T.label || T.short : ''; };
+
+// n questions spread over the types: a random order where a type seen in more past exams tends to come first
+function examSpread(qs, n) {
+  if (!SKILLS.length) return shuffle(qs).slice(0, n);
+  const by = {}; shuffle(qs).forEach(q => { const k = themeOf(q); (by[k] = by[k] || []).push(q); });
+  const w = k => { const s = themeSkill(k); return Math.max(1, ((s && s.seen) || []).length); };
+  const order = Object.keys(by).map(k => [-Math.log(1 - Math.random()) / w(k), k]).sort((a, b) => a[0] - b[0]).map(x => by[x[1]]);
+  const out = []; for (let r = 0; out.length < n && order.some(a => a[r]); r++) order.forEach(a => { if (a[r] && out.length < n) out.push(a[r]); });
+  return out;
+}
+
+/* ---------- keeping a finished mock exam ---------- */
+// asked in an exam that is kept: its page shows the answers, so these are not new any more, even if left blank or never reached
+const examAsked = () => new Set((S.exams || []).flatMap(rec => rec.q.map(x => x[0])));
+function examKeep() {
+  if (!ses.results.length) return;   // handed in without a look: nothing to review, and its questions stay new
+  ses.results.filter(r => r.skipped).forEach(r => { const s = st(r.id); s.ew++; s.eb = 0; s.last = Date.now(); });   // a blank goes to "Erros de exame" too
+  const rec = { d: Date.now(), part: S.settings.part, n: ses.items.length, g: ses.grade, r: ses.rawGrade, ms: Date.now() - ses.startedAt,
+    q: ses.items.map(it => { const r = ses.results.find(x => x.item === it); return [it.id, it.order, r ? r.picked || [] : [], !r ? EX_LATE : r.skipped ? EX_BLANK : r.ok ? EX_OK : EX_KO]; }) };
+  S.exams = [...(S.exams || []), rec].slice(-EX_KEEP);
+  ses.rec = rec.d;
+}
+// an exam by its end time; questions that no longer exist (a removed pack) are left out
+const examRec = d => (S.exams || []).find(x => x.d === d) || null;
+const examQs = rec => rec.q.filter(x => BYID[x[0]]);
+const examCount = (rec, s) => rec.q.filter(x => x[3] === s).length;
+const examDate = d => new Date(d).toLocaleDateString('pt-PT', { day: 'numeric', month: 'long' }) + ', ' + new Date(d).toLocaleTimeString('pt-PT', { hour: '2-digit', minute: '2-digit' });
+const examPartName = rec => { const p = (C.parts || []).find(x => x.id === rec.part); return p ? p.label : ''; };
+
+/* ---------- themes ---------- */
+// the themes of one exam with a mistake or a blank: [{ key, miss, n, les: lessons of the mistakes }], the heaviest first
+function examThemes(rec) {
+  const by = {};
+  examQs(rec).forEach(([id, , , s]) => { if (s === EX_LATE) return; const q = BYID[id], key = themeOf(q), x = by[key] = by[key] || { key, d: rec.d, miss: 0, n: 0, les: [], ids: [] };
+    x.n++; x.ids.push(id); if (s !== EX_OK) { x.miss++; if (q.les && LBYID[q.les] && !x.les.includes(q.les)) x.les.push(q.les); } });
+  const w = x => { const s = themeSkill(x.key); return x.miss * Math.max(1, ((s && s.seen) || []).length); };
+  return Object.values(by).filter(x => x.miss && (themeLes(x).length || themePool(x).length)).sort((a, b) => w(b) - w(a));
+}
+const themeDone = (key, d) => ((S.themes || {})[key] || 0) > d;
+const themeHalf = (key, d) => !themeDone(key, d) && themeDone(key + ':np', d);   // only the calculations are left
+// the plan's name for a session: the exam in it, so a theme missed again the same day is a new task
+const themeKey = x => `theme:${x.key}:${x.d}${noCalcNow() ? ':np' : ''}`;
+// a session that reached its end. Its plan key says which exam, and whether it was made without calculations: then the theme
+// stays half done if it has any to do (with none left, it would come back empty)
+function themeFinish() {
+  const m = String(ses.planKey).match(/:(\d+)(:np)?$/) || [], rec = examRec(+m[1]), x = m[2] && rec && examThemes(rec).find(y => y.key === ses.theme);
+  const half = !!x && withPaper(() => themePool(x).some(q => q.calc));
+  if (!S.themes) S.themes = {}; S.themes[ses.theme + (half ? ':np' : '')] = Date.now();
+}
+// what is still to review, over the exams kept: only the last exam that asked a theme counts for it
+function openThemes() {
+  const pt = partTopics(), seen = new Set(), out = [];
+  [...(S.exams || [])].reverse().forEach(rec => {
+    examThemes(rec).forEach(x => { if (!seen.has(x.key) && !themeDone(x.key, rec.d) && !(noCalcNow() && themeHalf(x.key, rec.d)) && pt.includes(themeTopic(x.key)) && TOPICS[themeTopic(x.key)]) out.push(x); });
+    examQs(rec).forEach(x => { if (x[3] !== EX_LATE) seen.add(themeOf(BYID[x[0]])); });
+  });
+  return out;
+}
+// the lessons of a theme session: the ones of the mistakes, then the rest of the type; and the questions it can use
+const themeLes = x => { const s = themeSkill(x.key); return [...new Set([...x.les, ...((s && s.les) || [])])].filter(id => LBYID[id]).slice(0, TH_LES).sort((a, b) => LESSONS.indexOf(LBYID[a]) - LESSONS.indexOf(LBYID[b])); };
+function themePool(x) {
+  const s = themeSkill(x.key), les = themeLes(x);
+  const qs = s ? skillQs(s.id) : basePool().filter(q => themeOf(q) === x.key && (!les.length || les.includes(q.les)));
+  // a step of a long problem stays with its problem
+  return qs.filter(q => shown(q) && !q.ch && !x.ids.includes(q.id) && (!themeHalf(x.key, x.d) || q.calc));
+}
+function themeItems(x) {
+  const items = themeHalf(x.key, x.d) ? [] : themeLes(x).flatMap(id => learnItems(LBYID[id])).filter(it => it.kind !== 'q' || (shown(BYID[it.id]) && !x.ids.includes(it.id)));
+  const used = new Set(items.filter(it => it.kind === 'q').map(it => it.id));
+  return items.concat(pick(themePool(x).filter(q => !used.has(q.id)), TH_Q).sort((a, b) => a.l - b.l).map(makeItem));
+}
+// for the plan: reading and questions, in seconds
+const themeWork = x => { const w = lesSec(themeHalf(x.key, x.d) ? [] : themeLes(x)); return { fl: w.fl, fq: w.fq + qSec(themePool(x).slice(0, TH_Q)) }; };
+const themeWhy = x => themeHalf(x.key, x.d) ? 'Já viste a teoria. Faltam as contas.' : `Por acertar no exame simulado: ${x.miss} de ${x.n}.`;
+function themeStart(key, d) {
+  const rec = d && examRec(d), x = (rec ? examThemes(rec) : openThemes()).find(t => t.key === key);
+  if (!x) { toast('Este tema já não está por rever.'); return; }
+  const planKey = themeKey(x), K = sesSaved(); if (K && K.planKey === planKey) { sesResume(); return; }   // left half way: never start it over
+  start('theme', { theme: x, planKey });
+}
+
+/* ---------- screens ---------- */
+// The themes of an exam, as rows: what was missed, the summary of the type folded, and the button to review it
+function ThemeList(rec, quiet) {   // quiet: the screen already has its main button
+  const T = examThemes(rec); if (!T.length) return '';
+  const todo = T.filter(x => !themeDone(x.key, rec.d)), first = todo[0], rows = [...todo, ...T.filter(x => themeDone(x.key, rec.d))];
+  const row = x => { const s = themeSkill(x.key), done = themeDone(x.key, rec.d), half = themeHalf(x.key, rec.d), nl = half ? 0 : themeLes(x).length;
+    return `<div class="theme${done ? ' done' : ''}" style="--c:${TOPICS[themeTopic(x.key)].c}"><div class="th-top"><div class="sk-main"><b>${esc(themeName(x.key))}</b><span class="sk-meta">por acertar: ${x.miss} de ${x.n}${s && (s.seen || []).length ? ` · saiu em ${s.seen.length} exame${s.seen.length === 1 ? '' : 's'}` : ''}${half ? ' · teoria vista, faltam as contas' : nl ? ` · ${nL(nl)} e outras perguntas` : ''}</span></div>
+      ${done ? '<span class="th-ok">✓ revisto</span>' : ''}<button class="btn small${x === first && !quiet ? ' primary' : ''}" data-act="themeGo" data-k="${esc(x.key)}" data-d="${rec.d}">${done ? 'Rever outra vez' : 'Rever tema'}</button></div>
+      ${s && s.sheet ? `<details class="th-sum"><summary>Resumo do tema</summary><div class="lesson">${fxify(s.sheet)}</div></details>` : ''}</div>`; };
+  return `<div class="section"><div class="section-h"><h2>Temas para rever</h2></div>
+    <p class="muted" style="font-size:13.5px;margin:0">Cada um traz a teoria do tema todo e outras perguntas sobre ele, não só a que falhaste. Estão pela ordem que mais pesa no exame.</p>
+    <div class="skill-list">${rows.slice(0, TH_SHOW).map(row).join('')}</div>
+    ${rows.length > TH_SHOW ? `<details class="th-more"><summary>Ver mais ${rows.length - TH_SHOW === 1 ? '1 tema' : `${rows.length - TH_SHOW} temas`}</summary><div class="skill-list">${rows.slice(TH_SHOW).map(row).join('')}</div></details>` : ''}</div>`;
+}
+// The exams already done, newest first (inside Revisão)
+function ExamHistory() {
+  const E = [...(S.exams || [])].reverse(); if (!E.length) return '';
+  return `<div class="section"><div class="section-h"><h2>Exames simulados feitos</h2></div><div class="lesson-list">${E.map(rec => { const c = s => examCount(rec, s), nb = c(EX_BLANK) + c(EX_LATE);
+    return `<button class="lesson-item" style="--c:var(--accent)" data-act="examOpen" data-d="${rec.d}"><span class="sw"></span><span class="lt">${examDate(rec.d)}<span class="muted" style="font-weight:400;font-size:12.5px;display:block">${examPartName(rec) ? `${esc(examPartName(rec))} · ` : ''}${c(EX_OK)} certas, ${c(EX_KO)} erradas, ${nb} em branco</span></span><span class="lc">${rec.g.toFixed(1)} / 20</span></button>`; }).join('')}</div></div>`;
+}
+// One exam, whole: every question as it was asked, the student's answer, the right one and why
+const EX_TAG = { [EX_KO]: ['ko', 'Errada'], [EX_OK]: ['ok', 'Certa'], [EX_BLANK]: ['bl', 'Em branco'], [EX_LATE]: ['bl', 'Não chegaste a ela'] };
+function ExamReview() {
+  const rec = examRec(view.d); if (!rec) return ReviewPick();
+  const all = rec.q.map((x, i) => ({ x, i })).filter(o => BYID[o.x[0]]), miss = all.filter(o => o.x[3] !== EX_OK), only = !!view.miss && miss.length;
+  const card = ({ x: [id, order, picked, s], i }) => { const q = BYID[id], T = TOPICS[q.t], L = q.les && LBYID[q.les], right = Array.isArray(q.a) ? q.a : [q.a], tag = EX_TAG[s], key = themeOf(q);
+    const opts = order.filter(oi => q.o[oi] !== undefined).map((oi, pos) => { const mine = picked.includes(oi), ok = right.includes(oi);
+      return `<li class="opt ${ok ? 'right' : mine ? 'wrong' : ''}"><span class="k">${pos + 1}</span><span class="txt">${md(q.o[oi])}${mine || ok ? `<span class="ex-mine">${mine ? ok ? 'A tua resposta, certa' : 'A tua resposta' : 'Resposta certa'}</span>` : ''}</span></li>`; }).join('');
+    const why = picked.filter(oi => !right.includes(oi) && q.w && q.w[oi]).map(oi => `<p class="why-wrong"><b>Porque não “${md(q.o[oi])}”:</b> ${md(q.w[oi])}</p>`).join('');
+    return `<article class="card ex-q ${tag[0]}"><div class="row"><span class="mono muted">${i + 1}/${rec.n}</span><span class="badge" style="--c:${T.c}"><span class="sw"></span>${esc(themeSkill(key) ? TOPICS[themeTopic(key)].short : T.short)}</span><span class="spacer"></span><span class="ex-tag">${tag[1]}</span></div>
+      <p class="qtext">${md(q.q)}</p>
+      ${q.ctx && LBYID[q.ctx] ? `<details class="lesson-peek"><summary>Ler o caso: ${esc(LBYID[q.ctx].title)}</summary><div class="lbody lesson">${lessonBody(LBYID[q.ctx])}</div></details>` : ''}
+      ${q.code ? codeBlock(q.code) : ''}${q.d ? `<div class="diagram">${renderD(q.d)}</div>` : ''}
+      <ul class="opts">${opts}</ul>
+      <p class="explain">${md(q.e)}</p>${why}
+      ${L ? `<details class="lesson-peek"><summary>Teoria: ${esc(L.title)}</summary><div class="lbody lesson">${lessonBody(L, q.card)}</div></details>` : ''}</article>`; };
+  return `<div class="qhead"><button class="btn small" data-act="mode" data-k="review" aria-label="Voltar à Revisão">←</button><span class="eyebrow">Exame simulado · ${examDate(rec.d)}</span></div>
+    <article class="card stack"><div><div class="score-big">${rec.g.toFixed(1)}</div><p class="muted">valores em 20 · ${examCount(rec, EX_OK)} certas em ${rec.n}${rec.r > rec.g ? ` · sem o desconto dos erros: ${rec.r.toFixed(1)}` : ''}</p></div></article>
+    ${ThemeList(rec)}
+    <div class="section"><div class="section-h"><h2>O exame todo</h2><span class="spacer"></span>${miss.length && miss.length < all.length ? `<span class="seg" role="group" aria-label="Que perguntas mostrar"><button data-act="examOnly" data-k="" aria-pressed="${!only}">Todas <span class="mono">${all.length}</span></button><button data-act="examOnly" data-k="1" aria-pressed="${!!only}">Por acertar <span class="mono">${miss.length}</span></button></span>` : ''}</div>
+    ${(only ? miss : all).map(card).join('')}</div>`;
+}
+
 let tick = null;
 function startTimer() { clearInterval(tick); tick = setInterval(() => { if (!ses || ses.ended) { clearInterval(tick); return; } const left = ses.timeLimit - Math.floor((Date.now() - ses.startedAt) / 1000); const el = document.getElementById('timer'); if (el) { el.textContent = fmt(Math.max(0, left)); el.classList.toggle('hot', left <= 120); } if (left <= 0) finish(); }, 250); }
 const fmt = s => `${Math.floor(s / 60)}:${String(s % 60).padStart(2, '0')}`;
@@ -29894,7 +30416,7 @@ const SES_KEEP = 3 * 864e5;
 function sesKeep() {
   if (!ses || ses.ended || ses.mode === 'exam') return;
   S.sesCur = { mode: ses.mode, title: ses.title, items: ses.items, i: ses.i, answered: ses.answered, results: ses.results, xp: ses.xp, planKey: ses.planKey,
-    level: ses.level, stop: ses.stop, topic: ses.topic, skill: ses.skill, examGrading: ses.examGrading, t0: ses.startedAt, at: Date.now() };
+    level: ses.level, stop: ses.stop, topic: ses.topic, skill: ses.skill, theme: ses.theme, examGrading: ses.examGrading, t0: ses.startedAt, at: Date.now() };
   save();
 }
 const sesSaved = () => { const K = S.sesCur; return K && Date.now() - K.at < SES_KEEP && K.items.every(x => x.kind !== 'q' || BYID[x.id]) ? K : null; };
@@ -29902,7 +30424,7 @@ function sesResume() {
   const K = sesSaved(); if (!K) { S.sesCur = null; save(); renderView(); return; }
   clearInterval(tick);
   ses = { mode: K.mode, title: K.title, items: K.items, i: K.i, results: K.results, xp: K.xp || 0, planKey: K.planKey, level: K.level, stop: K.stop, topic: K.topic,
-    skill: K.skill, examGrading: K.examGrading, picked: new Set(), answered: false, timeLimit: 0, startedAt: Date.now() - Math.max(0, K.at - K.t0), itemAt: Date.now(), nextWasOpen: false, ended: false };
+    skill: K.skill, theme: K.theme, examGrading: K.examGrading, picked: new Set(), answered: false, timeLimit: 0, startedAt: Date.now() - Math.max(0, K.at - K.t0), itemAt: Date.now(), nextWasOpen: false, ended: false };
   if (K.answered) { if (ses.i >= ses.items.length - 1) { finish(); return; } ses.i++; }
   sesKeep(); go(viewOf(curItem()));
 }
@@ -29918,7 +30440,8 @@ function finish() {
     // real grading: a wrong answer costs 1/(number of options), or a fixed fraction (exam: { penalty: 1/3 }); blank is 0
     const cost = q => typeof X.penalty === 'number' ? X.penalty : 1 / q.o.length;
     const pen = X.penalty ? ses.results.filter(r => !r.ok && !r.skipped).reduce((a, r) => a + cost(BYID[r.id]), 0) : 0;
-    ses.penalty = pen; ses.grade = Math.max(0, Math.round((ok - pen) / tot * 200) / 10); ses.rawGrade = Math.round(ok / tot * 200) / 10; const g = ses.results.filter(r => r.ok).reduce((a, r) => a + XP[BYID[r.id].l], 0); S.xp += g; ses.xp = g; }
+    ses.penalty = pen; ses.grade = Math.max(0, Math.round((ok - pen) / tot * 200) / 10); ses.rawGrade = Math.round(ok / tot * 200) / 10; const g = ses.results.filter(r => r.ok).reduce((a, r) => a + XP[BYID[r.id].l], 0); S.xp += g; ses.xp = g; examKeep(); }
+  if (ses.mode === 'theme' && ses.theme && ses.i >= ses.items.length - 1) themeFinish();   // to the end: the theme is reviewed
   if (ses.mode === 'route' && ses.stop) { if (!S.route) S.route = {}; S.route[ses.stop] = Date.now(); }
   S.rounds++; S.sessions.push({ m: ses.mode, d: Date.now(), n: ses.results.length, ok: ses.results.filter(r => r.ok).length }); if (S.sessions.length > 400) S.sessions = S.sessions.slice(-400);
   { const nl = new Set(ses.items.slice(0, ses.i + 1).filter(x => x.kind === 'lesson').map(x => x.id)).size, key = ses.planKey || (ses.mode === 'skill' ? 'skill:' + ses.skill : ses.mode === 'level' ? 'level:' + ses.level : ses.mode === 'route' ? 'route:' + ses.stop : ses.mode) + (!ses.planKey && noCalcNow() && ['skill', 'level', 'review', 'reviewExam'].includes(ses.mode) ? ':np' : '');   // as the plan names it without paper
@@ -29955,8 +30478,9 @@ function Results() {
       ${nowUnlocked ? `<p class="key" style="margin:0">Nível ${lvl + 1} desbloqueado. O token avançou.</p>` : ''}
       ${ses.skill && SKBYID[ses.skill] ? (r_ => `<p class="muted" style="margin:0">${esc(SKBYID[ses.skill].label)}: <b style="color:var(--ink)">${STATE[r_.state] ? STATE[r_.state][1] : ''}</b> · ${r_.done}/${r_.need} perguntas${r_.pend ? `, ${r_.pend} por rever` : ''}.</p>`)(readiness(ses.skill)) : ''}
       ${ses.mode === 'final' ? finNote(r) : ''}
-      <div class="row">${planNextBtn(!!ses.planKey)}${wrong.length ? `<button class="btn${ses.planKey ? '' : ' primary'}" data-act="retryWrong">${wrong.length === 1 ? 'Repetir a errada' : `Repetir as ${wrong.length} erradas`}</button>` : ''}${skipped.length ? `<button class="btn${wrong.length || ses.planKey ? '' : ' primary'}" data-act="retrySkipped">${skipped.length === 1 ? `Tentar a ${ses.mode === 'exam' ? 'que ficou em branco' : 'saltada'} agora` : `Tentar as ${skipped.length} ${ses.mode === 'exam' ? 'em branco' : 'saltadas'} agora`}</button>` : ''}${ses.mode === 'route' ? routeNextBtn() : ''}${lvl ? `<button class="btn" data-act="level" data-n="${nowUnlocked ? lvl + 1 : lvl}">${nowUnlocked ? `Ir para o nível ${lvl + 1}` : `Outra ronda do nível ${lvl}`}</button>` : ''}${ses.skill ? `<button class="btn" data-act="skill" data-k="${esc(ses.skill)}">Outra ronda deste tipo</button><button class="btn" data-act="mode" data-k="ready">Checklist</button>` : ''}<button class="btn" data-act="home">Início</button></div>
+      <div class="row">${ses.rec ? `<button class="btn${ses.planKey ? '' : ' primary'}" data-act="examOpen" data-d="${ses.rec}">Rever o exame todo</button>` : ''}${planNextBtn(!!ses.planKey)}${wrong.length ? `<button class="btn${ses.planKey || ses.rec ? '' : ' primary'}" data-act="retryWrong">${wrong.length === 1 ? 'Repetir a errada' : `Repetir as ${wrong.length} erradas`}</button>` : ''}${skipped.length ? `<button class="btn${wrong.length || ses.planKey || ses.rec ? '' : ' primary'}" data-act="retrySkipped">${skipped.length === 1 ? `Tentar a ${ses.mode === 'exam' ? 'que ficou em branco' : 'saltada'} agora` : `Tentar as ${skipped.length} ${ses.mode === 'exam' ? 'em branco' : 'saltadas'} agora`}</button>` : ''}${ses.mode === 'route' ? routeNextBtn() : ''}${lvl ? `<button class="btn" data-act="level" data-n="${nowUnlocked ? lvl + 1 : lvl}">${nowUnlocked ? `Ir para o nível ${lvl + 1}` : `Outra ronda do nível ${lvl}`}</button>` : ''}${ses.skill ? `<button class="btn" data-act="skill" data-k="${esc(ses.skill)}">Outra ronda deste tipo</button><button class="btn" data-act="mode" data-k="ready">Checklist</button>` : ''}<button class="btn" data-act="home">Início</button></div>
     </article>
+    ${ses.rec && examRec(ses.rec) ? ThemeList(examRec(ses.rec), true) : ''}
     ${wrong.length ? `<div class="section"><h2>O que falhaste, explicado</h2>${list}</div>` : `<div class="section"><p class="muted">Sem erros nesta ronda.</p></div>`}`;
 }
 
@@ -30220,7 +30744,7 @@ document.addEventListener('click', async ev => {
     case 'sync': go('sync'); break;
     case 'theme': cycleTheme(); renderView(); break;
     case 'skip': skip(); break;
-    case 'retrySkipped': { const ids = ses.results.filter(r => r.skipped).map(r => r.id); start('retry', { ids }); if (ses) ses.title = 'Saltadas · com papel e caneta'; break; }
+    case 'retrySkipped': { const ids = ses.results.filter(r => r.skipped).map(r => r.id); start('retry', { ids, examGrading: ses.mode === 'exam' || ses.examGrading }); if (ses) ses.title = 'Saltadas · com papel e caneta'; break; }
     case 'copyKey': if (view.keyText) copyText(view.keyText, 'keyBox'); break;
     case 'shareKey': if (view.keyText) navigator.share(onWeb ? { title: 'Estudo IST', text: 'O meu progresso no Estudo IST', url: view.keyText } : { title: 'Estudo IST', text: view.keyText }).catch(() => {}); break;
     case 'readKey': readKey(document.getElementById('pasteBox').value); break;
@@ -30229,6 +30753,9 @@ document.addEventListener('click', async ev => {
     case 'openC': if (openCourse(b.dataset.id)) { save(); go('home'); } break;
     case 'extra': start('extra', { extra: b.dataset.k }); break;
     case 'startReview': start(b.dataset.k); break;
+    case 'examOpen': go('examreview', { d: +b.dataset.d }); break;
+    case 'examOnly': view.miss = !!b.dataset.k; renderView(); break;
+    case 'themeGo': themeStart(b.dataset.k, +b.dataset.d); break;
     case 'topic': { const k = b.dataset.k; const set = new Set(S.settings.topics); set.has(k) ? set.delete(k) : set.add(k); if (!partTopics().some(t => set.has(t))) { toast('Tem de ficar pelo menos um tema.'); return; } S.settings.topics = Object.keys(TOPICS).filter(t => set.has(t)); save(); renderView(); break; }
     case 'calcMode': S.settings.calcMode = b.dataset.k; setNoPaper(false); save(); renderView(); break;
     // the button shows "no calculations now", whichever turned it on; off turns both off

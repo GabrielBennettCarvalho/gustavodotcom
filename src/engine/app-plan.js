@@ -1,7 +1,8 @@
 /* ---------- TODAY'S PLAN ("Hoje") ----------
    One answer to "what do I do now?", for every course. The app lists the work left, in the order the course teaches it,
    and fills today with it:
-   1. mistakes waiting in review (fixed while fresh), then a round from the plan left half way ("Continuar: …", which
+   1. mistakes waiting in review (fixed while fresh), the themes missed in the last mock exams (app-exams.js: theory and
+      other questions of the theme, before the missed questions themselves), then a round from the plan left half way ("Continuar: …", which
       resumes it and stands for its type's task), a key problem left half way, and the types one to NEAR_MAX questions
       from ready, together in one task;
    2. per exam problem type not ready yet, in course order (topic order, then C.skills order): its theory and its
@@ -126,6 +127,7 @@ function planAll() {
   const T = [], rv = reviewPool().length, re = examReviewPool().length, pt = partTopics(), np = noCalcNow();
   // a mistake leaves the review after TRAIN_CLEAR right answers in a row: that is its work left
   if (rv) { const P = reviewPool(); T.push({ key: 'review', kind: 'review', label: `Rever ${rv} erro${rv === 1 ? '' : 's'}`, why: '', sec: qSec(P.slice(0, 12)), fq: qSec(P) * TRAIN_CLEAR, fl: 0, rep: true }); }
+  openThemes().forEach(x => { const w = themeWork(x); T.push({ key: themeKey(x), kind: 'theme', theme: x.key, d: x.d, label: `Rever o tema: ${themeName(x.key)}`, why: themeWhy(x), sec: secOf(w), ...w }); });
   if (re) { const P = examReviewPool(); T.push({ key: 'reviewExam', kind: 'reviewExam', label: `Rever ${re} erro${re === 1 ? '' : 's'} do exame simulado`, why: `Saem quando os acertares ${EXAM_CLEAR} vezes seguidas.`, sec: qSec(P.slice(0, 12)), fq: qSec(P) * EXAM_CLEAR, fl: 0, rep: true }); }
   const unseen = ids => ids.filter(id => LBYID[id] && !(S.seenL || {})[id]);
   // a key problem left half done comes right after the mistakes: finishing it costs less than starting anything else
@@ -139,8 +141,8 @@ function planAll() {
   // a round started from the plan and left half way comes back as itself (its type's task may have changed meanwhile:
   // with the lessons seen, "Aprender e treinar" becomes "Treinar"), so it is resumed and never started over
   const K = sesSaved(), rs = K && K.planKey ? K : null;
-  if (rs) { const nq = rs.items.filter(x => x.kind === 'q').length, done = rs.results.length;
-    T.push({ key: rs.planKey, kind: 'resume', skill: rs.skill || null, w: 1e9, rnew: rs.planKey.startsWith('learn') ? rs.skill || rs.planKey : null, label: `Continuar: ${rs.title.replace(/^(Aprender e treinar|Aprender|Treinar): /, '')}`,
+  if (rs) { const nq = rs.items.filter(x => x.kind === 'q').length, done = rs.results.length; const th = rs.theme ? T.findIndex(t => t.kind === 'theme') : -1, at = th < 0 ? T.length : th;   // a theme left half way comes before the other themes
+    T.splice(at, 0, { key: rs.planKey, kind: 'resume', skill: rs.skill || null, w: 1e9, rnew: rs.planKey.startsWith('learn') ? rs.skill || rs.planKey : null, label: `Continuar: ${rs.title.replace(/^(Aprender e treinar|Aprender|Treinar|Rever o tema): /, '')}`,
       why: `Ficou a meio: ${done} de ${nQ(nq)} feita${done === 1 ? '' : 's'}. Continuas onde paraste.`, sec: rs.items.slice(rs.i).reduce((a, x) => a + (x.kind === 'q' ? qSec([BYID[x.id]]) : x.kind === 'lesson' && LBYID[x.id] ? cardNominal(LBYID[x.id], x.card) * paceL() : 0), 0), fq: 0, fl: 0 }); }
   // the last days before an open-book exam: the sheet they take is worth a look and a print
   const dl = daysLeft();
@@ -264,6 +266,7 @@ function planRun(i, more) {
   if (t.kind === 'review' || t.kind === 'reviewExam' || t.kind === 'exam') start(t.kind, o);
   else if (t.kind === 'learn') start('learn', Object.assign(o, { topic: t.t, les: t.les, title: t.label, k: t.train ? t.skill : undefined }));
   else if (t.kind === 'near' || t.kind === 'final') start(t.kind, Object.assign(o, { ids: t.ids }));
+  else if (t.kind === 'theme') themeStart(t.theme, t.d);
   else if (t.kind === 'skill') start('skill', Object.assign(o, { k: t.skill }));
   else if (t.kind === 'level') start('level', Object.assign(o, { level: t.level }));
   else if (t.kind === 'pb') pbStart(t.id, t.key);

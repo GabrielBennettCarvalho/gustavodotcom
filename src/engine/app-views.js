@@ -125,7 +125,7 @@ const SES_KEEP = 3 * 864e5;
 function sesKeep() {
   if (!ses || ses.ended || ses.mode === 'exam') return;
   S.sesCur = { mode: ses.mode, title: ses.title, items: ses.items, i: ses.i, answered: ses.answered, results: ses.results, xp: ses.xp, planKey: ses.planKey,
-    level: ses.level, stop: ses.stop, topic: ses.topic, skill: ses.skill, examGrading: ses.examGrading, t0: ses.startedAt, at: Date.now() };
+    level: ses.level, stop: ses.stop, topic: ses.topic, skill: ses.skill, theme: ses.theme, examGrading: ses.examGrading, t0: ses.startedAt, at: Date.now() };
   save();
 }
 const sesSaved = () => { const K = S.sesCur; return K && Date.now() - K.at < SES_KEEP && K.items.every(x => x.kind !== 'q' || BYID[x.id]) ? K : null; };
@@ -133,7 +133,7 @@ function sesResume() {
   const K = sesSaved(); if (!K) { S.sesCur = null; save(); renderView(); return; }
   clearInterval(tick);
   ses = { mode: K.mode, title: K.title, items: K.items, i: K.i, results: K.results, xp: K.xp || 0, planKey: K.planKey, level: K.level, stop: K.stop, topic: K.topic,
-    skill: K.skill, examGrading: K.examGrading, picked: new Set(), answered: false, timeLimit: 0, startedAt: Date.now() - Math.max(0, K.at - K.t0), itemAt: Date.now(), nextWasOpen: false, ended: false };
+    skill: K.skill, theme: K.theme, examGrading: K.examGrading, picked: new Set(), answered: false, timeLimit: 0, startedAt: Date.now() - Math.max(0, K.at - K.t0), itemAt: Date.now(), nextWasOpen: false, ended: false };
   if (K.answered) { if (ses.i >= ses.items.length - 1) { finish(); return; } ses.i++; }
   sesKeep(); go(viewOf(curItem()));
 }
@@ -149,7 +149,8 @@ function finish() {
     // real grading: a wrong answer costs 1/(number of options), or a fixed fraction (exam: { penalty: 1/3 }); blank is 0
     const cost = q => typeof X.penalty === 'number' ? X.penalty : 1 / q.o.length;
     const pen = X.penalty ? ses.results.filter(r => !r.ok && !r.skipped).reduce((a, r) => a + cost(BYID[r.id]), 0) : 0;
-    ses.penalty = pen; ses.grade = Math.max(0, Math.round((ok - pen) / tot * 200) / 10); ses.rawGrade = Math.round(ok / tot * 200) / 10; const g = ses.results.filter(r => r.ok).reduce((a, r) => a + XP[BYID[r.id].l], 0); S.xp += g; ses.xp = g; }
+    ses.penalty = pen; ses.grade = Math.max(0, Math.round((ok - pen) / tot * 200) / 10); ses.rawGrade = Math.round(ok / tot * 200) / 10; const g = ses.results.filter(r => r.ok).reduce((a, r) => a + XP[BYID[r.id].l], 0); S.xp += g; ses.xp = g; examKeep(); }
+  if (ses.mode === 'theme' && ses.theme && ses.i >= ses.items.length - 1) themeFinish();   // to the end: the theme is reviewed
   if (ses.mode === 'route' && ses.stop) { if (!S.route) S.route = {}; S.route[ses.stop] = Date.now(); }
   S.rounds++; S.sessions.push({ m: ses.mode, d: Date.now(), n: ses.results.length, ok: ses.results.filter(r => r.ok).length }); if (S.sessions.length > 400) S.sessions = S.sessions.slice(-400);
   { const nl = new Set(ses.items.slice(0, ses.i + 1).filter(x => x.kind === 'lesson').map(x => x.id)).size, key = ses.planKey || (ses.mode === 'skill' ? 'skill:' + ses.skill : ses.mode === 'level' ? 'level:' + ses.level : ses.mode === 'route' ? 'route:' + ses.stop : ses.mode) + (!ses.planKey && noCalcNow() && ['skill', 'level', 'review', 'reviewExam'].includes(ses.mode) ? ':np' : '');   // as the plan names it without paper
@@ -186,8 +187,9 @@ function Results() {
       ${nowUnlocked ? `<p class="key" style="margin:0">Nível ${lvl + 1} desbloqueado. O token avançou.</p>` : ''}
       ${ses.skill && SKBYID[ses.skill] ? (r_ => `<p class="muted" style="margin:0">${esc(SKBYID[ses.skill].label)}: <b style="color:var(--ink)">${STATE[r_.state] ? STATE[r_.state][1] : ''}</b> · ${r_.done}/${r_.need} perguntas${r_.pend ? `, ${r_.pend} por rever` : ''}.</p>`)(readiness(ses.skill)) : ''}
       ${ses.mode === 'final' ? finNote(r) : ''}
-      <div class="row">${planNextBtn(!!ses.planKey)}${wrong.length ? `<button class="btn${ses.planKey ? '' : ' primary'}" data-act="retryWrong">${wrong.length === 1 ? 'Repetir a errada' : `Repetir as ${wrong.length} erradas`}</button>` : ''}${skipped.length ? `<button class="btn${wrong.length || ses.planKey ? '' : ' primary'}" data-act="retrySkipped">${skipped.length === 1 ? `Tentar a ${ses.mode === 'exam' ? 'que ficou em branco' : 'saltada'} agora` : `Tentar as ${skipped.length} ${ses.mode === 'exam' ? 'em branco' : 'saltadas'} agora`}</button>` : ''}${ses.mode === 'route' ? routeNextBtn() : ''}${lvl ? `<button class="btn" data-act="level" data-n="${nowUnlocked ? lvl + 1 : lvl}">${nowUnlocked ? `Ir para o nível ${lvl + 1}` : `Outra ronda do nível ${lvl}`}</button>` : ''}${ses.skill ? `<button class="btn" data-act="skill" data-k="${esc(ses.skill)}">Outra ronda deste tipo</button><button class="btn" data-act="mode" data-k="ready">Checklist</button>` : ''}<button class="btn" data-act="home">Início</button></div>
+      <div class="row">${ses.rec ? `<button class="btn${ses.planKey ? '' : ' primary'}" data-act="examOpen" data-d="${ses.rec}">Rever o exame todo</button>` : ''}${planNextBtn(!!ses.planKey)}${wrong.length ? `<button class="btn${ses.planKey || ses.rec ? '' : ' primary'}" data-act="retryWrong">${wrong.length === 1 ? 'Repetir a errada' : `Repetir as ${wrong.length} erradas`}</button>` : ''}${skipped.length ? `<button class="btn${wrong.length || ses.planKey || ses.rec ? '' : ' primary'}" data-act="retrySkipped">${skipped.length === 1 ? `Tentar a ${ses.mode === 'exam' ? 'que ficou em branco' : 'saltada'} agora` : `Tentar as ${skipped.length} ${ses.mode === 'exam' ? 'em branco' : 'saltadas'} agora`}</button>` : ''}${ses.mode === 'route' ? routeNextBtn() : ''}${lvl ? `<button class="btn" data-act="level" data-n="${nowUnlocked ? lvl + 1 : lvl}">${nowUnlocked ? `Ir para o nível ${lvl + 1}` : `Outra ronda do nível ${lvl}`}</button>` : ''}${ses.skill ? `<button class="btn" data-act="skill" data-k="${esc(ses.skill)}">Outra ronda deste tipo</button><button class="btn" data-act="mode" data-k="ready">Checklist</button>` : ''}<button class="btn" data-act="home">Início</button></div>
     </article>
+    ${ses.rec && examRec(ses.rec) ? ThemeList(examRec(ses.rec), true) : ''}
     ${wrong.length ? `<div class="section"><h2>O que falhaste, explicado</h2>${list}</div>` : `<div class="section"><p class="muted">Sem erros nesta ronda.</p></div>`}`;
 }
 
@@ -451,7 +453,7 @@ document.addEventListener('click', async ev => {
     case 'sync': go('sync'); break;
     case 'theme': cycleTheme(); renderView(); break;
     case 'skip': skip(); break;
-    case 'retrySkipped': { const ids = ses.results.filter(r => r.skipped).map(r => r.id); start('retry', { ids }); if (ses) ses.title = 'Saltadas · com papel e caneta'; break; }
+    case 'retrySkipped': { const ids = ses.results.filter(r => r.skipped).map(r => r.id); start('retry', { ids, examGrading: ses.mode === 'exam' || ses.examGrading }); if (ses) ses.title = 'Saltadas · com papel e caneta'; break; }
     case 'copyKey': if (view.keyText) copyText(view.keyText, 'keyBox'); break;
     case 'shareKey': if (view.keyText) navigator.share(onWeb ? { title: 'Estudo IST', text: 'O meu progresso no Estudo IST', url: view.keyText } : { title: 'Estudo IST', text: view.keyText }).catch(() => {}); break;
     case 'readKey': readKey(document.getElementById('pasteBox').value); break;
@@ -460,6 +462,9 @@ document.addEventListener('click', async ev => {
     case 'openC': if (openCourse(b.dataset.id)) { save(); go('home'); } break;
     case 'extra': start('extra', { extra: b.dataset.k }); break;
     case 'startReview': start(b.dataset.k); break;
+    case 'examOpen': go('examreview', { d: +b.dataset.d }); break;
+    case 'examOnly': view.miss = !!b.dataset.k; renderView(); break;
+    case 'themeGo': themeStart(b.dataset.k, +b.dataset.d); break;
     case 'topic': { const k = b.dataset.k; const set = new Set(S.settings.topics); set.has(k) ? set.delete(k) : set.add(k); if (!partTopics().some(t => set.has(t))) { toast('Tem de ficar pelo menos um tema.'); return; } S.settings.topics = Object.keys(TOPICS).filter(t => set.has(t)); save(); renderView(); break; }
     case 'calcMode': S.settings.calcMode = b.dataset.k; setNoPaper(false); save(); renderView(); break;
     // the button shows "no calculations now", whichever turned it on; off turns both off

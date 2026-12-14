@@ -25,6 +25,7 @@ Full field reference and layout are in README.md. Read it only when you need a d
 - `src/engine/calc.js` + `app-calc.js`: the calculator (maths and natural display; the panel). README, Calculator.
 - `src/engine/app-build.js`: Oficina de diagramas, diagrams built from a statement in three turns (README, Diagram workshop).
   Content: `STUDY.builds` in `src/courses/<id>/builds.js`; AMS draws UML with `src/courses/ams/render-uml.js`.
+- `src/engine/app-exams.js`: mock exams done (`S.exams`), how they pick reserved questions, and the themes to review after one.
 - `src/engine/graph*.js` + `app-graph.js`: graph labs, animated algorithms with a problem generator (README, Graph labs).
   Content: `STUDY.labs` in `src/courses/<id>/lab.js`.
 - `src/engine/progress-key.js`: the cross-device progress key. Its format is versioned: change it with care.

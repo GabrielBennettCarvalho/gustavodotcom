@@ -777,3 +777,21 @@ mark.bd-sp{cursor:default;border:0;border-bottom:2px solid var(--good);backgroun
 .dg [data-el]{cursor:pointer}
 .dg .hl{color:var(--accent)}
 .dg .hl .s,.dg .hl.s{stroke-width:2.2}
+
+/* mock exams already done and the themes to review (app-exams.js) */
+.theme{background:var(--panel);border:1px solid var(--line);border-left:4px solid var(--c);border-radius:10px;padding:10px 12px;min-width:0}
+.theme.done{opacity:.75}
+.th-top{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.theme .sk-main{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1 1 220px}
+.theme .sk-meta{font-size:12.5px;color:var(--muted)}
+.th-ok{color:var(--good);font-size:13px;font-weight:600}
+.th-sum{margin-top:8px}.th-sum .lesson{margin-top:8px;font-size:14.5px}
+.th-sum summary,.th-more summary{cursor:pointer;font-size:13.5px;font-weight:600;color:var(--accent);padding:4px 0}
+.th-more .skill-list{margin-top:8px}
+.ex-q{border-left:4px solid var(--line)}
+.ex-q.ok{border-left-color:var(--good)}.ex-q.ko{border-left-color:var(--bad)}
+.ex-q .qtext{margin-top:10px}.ex-q .explain{margin-top:14px}.ex-q .lesson-peek{margin-top:12px}
+.ex-q ul.opts{list-style:none;padding:0;margin-bottom:0}.ex-q .opt{cursor:default}.ex-q .opt:hover{border-color:var(--line);background:var(--panel)}
+.ex-q .opt.right:hover{border-color:var(--good);background:var(--good-bg)}.ex-q .opt.wrong:hover{border-color:var(--bad);background:var(--bad-bg)}
+.ex-tag{font-size:13px;font-weight:700;color:var(--muted)}.ex-q.ok .ex-tag{color:var(--good)}.ex-q.ko .ex-tag{color:var(--bad)}
+.ex-mine{display:block;margin-top:3px;font-size:12.5px;font-weight:600;color:var(--muted)}

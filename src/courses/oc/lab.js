@@ -14,7 +14,7 @@
    A branch resolved in stage S fetches the target the cycle after S. A loop's iteration runs from its first fetch to
    the next iteration's first fetch; a piece without a branch, from the first F to the last W.
    Problem: { title, stmt, lines: ['lw t1, 0(t0)', ...], cfg: { fwd: 'full' | 'none' | ['AA', ...], br: 'D' | 'X',
-   consts: bool, alias: bool } }. The lab plugs into the engine's lab screen through `mount` (app-graph.js). */
+   consts: bool, alias: bool } }. The lab plugs into the engine's lab screen through `mount` (ui/parts/player.js). */
 // the engine's helpers live in its own scope: the lab escapes its own text
 const ocEsc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const OCPIPE = (() => {
@@ -380,10 +380,10 @@ function ocReorderFromQuestion(q) {
 
 STUDY.labs('oc', [{
   id: 'reorder', title: 'Reordenar no pipeline', icon: 'route',
-  desc: 'Arrasta as linhas do código para tirar bolhas e carrega em Verificar: vês se a ordem é válida, os ciclos e o diagrama do pipeline. Com pistas e 3 tentativas.',
+  desc: 'Arrasta as linhas para tirar bolhas.',
   meta: 'load-use · dependências · offsets',
-  mount: ocReorderMount, exBtn: '▶ Reordenar este exemplo', practiceBtn: 'Praticar com um troço novo',
-  fromQuestion: ocReorderFromQuestion, padBtn: '⋮⋮ Reordenar este código aqui',
+  mount: ocReorderMount, exBtn: 'Reordenar este exemplo', practiceBtn: 'Praticar com um troço novo',
+  fromQuestion: ocReorderFromQuestion, padBtn: 'Reordenar este código',
   les: { 'h-sched': { ex: 'aula', kind: 'line' } },
   kinds: [
     { id: 'line', label: 'Troço sem saltos', make: (GR, r) => ocReorderMake(GR, r, false) },

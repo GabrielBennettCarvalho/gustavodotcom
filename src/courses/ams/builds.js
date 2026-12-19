@@ -1,4 +1,4 @@
-/* ===== 2nd test: diagram workshop (Oficina de diagramas, src/engine/app-build.js) =====
+/* ===== 2nd test: diagram workshop (Oficina de diagramas, src/engine/app/builds.js) =====
    One exercise per diagram the past tests ask for, built decision by decision from the statement.
    The required ones (no "extra") make their exam type ready only when done on paper. */
 (() => {

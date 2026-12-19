@@ -1,6 +1,6 @@
 /* ===== UML renderer: use case, class, state machine and sequence diagrams -> SVG =====
    d.kind: 'uc' | 'cls' | 'stm' | 'seq'. Coordinates are explicit (uc, cls, stm) or automatic (seq), so a diagram looks the
-   same whole or in parts. For the diagram workshop (app-build.js):
+   same whole or in parts. For the diagram workshop (app/builds.js):
    - d.only: the ids drawn so far (absent = everything); d.hi: the ids just added, drawn in the accent colour;
    - every piece is a <g data-el="id">, so tapping it shows the sentence it comes from;
    - sub-pieces: 'Class:a' (its attributes or literals), 'edge:m' (multiplicities and roles of an association).

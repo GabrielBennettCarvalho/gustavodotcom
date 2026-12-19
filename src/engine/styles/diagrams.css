@@ -1,0 +1,20 @@
+/* Diagrams keep a light sheet in both themes, so their colours are fixed */
+.dg{color:var(--sheet-ink);font-family:var(--f-body)}
+.dg .s{stroke:currentColor;fill:none;stroke-linejoin:round;stroke-linecap:round}
+.dg .thin{stroke-width:1.1}
+.dg .f{fill:var(--sheet)}
+.dg .f2{fill:color-mix(in srgb,var(--sheet) 92%,#8aa0c0)}
+.dg .fi{fill:currentColor;stroke:currentColor}
+.dg .fo{fill:var(--sheet);stroke:currentColor;stroke-width:1.3}
+.dg .inv{fill:none;stroke:var(--sheet);stroke-width:1.2}
+.dg .dash{stroke-dasharray:4 3}
+.dg .tx{fill:currentColor}
+.dg .lbl{paint-order:stroke;stroke:var(--sheet);stroke-width:3px}
+.dg .tagc{fill:#E4632A}
+.dg .tagt{fill:#fff}
+.dg .a-bus{fill:#FFF5B8}.dg .a-app{fill:#C9EDF8}.dg .a-tech{fill:#D3F1C6}.dg .a-mot{fill:#E3D9F5}.dg .a-strat{fill:#F7DFC4}.dg .a-com{fill:#ECEEF2}.dg .a-impl{fill:#FBE0E4}
+
+
+.dg [data-el]{cursor:pointer}
+.dg .hl{color:#0078AB}
+.dg .hl .s,.dg .hl.s{stroke-width:2.2}

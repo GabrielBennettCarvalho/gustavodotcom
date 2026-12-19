@@ -1,5 +1,5 @@
 /* ===== GRIND MODE: generated exercises, by exam type =====
-   Each generator receives R (src/engine/grind.js: seeded random numbers and number formatting) and returns one exercise.
+   Each generator receives R (src/engine/lib/grind.js: seeded random numbers and number formatting) and returns one exercise.
    Short on purpose: one idea each, only the result that matters is asked, and no arithmetic that just repeats (one
    input and the bias, two examples at most). Numbers are drawn until the sums come out clean. The build runs every
    generator with hundreds of seeds (tools/validate.js). "miss" are known mistakes, each with its own explanation; the

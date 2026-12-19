@@ -163,7 +163,7 @@ STUDY.course({
     {
       id: 'chains',
       title: 'Problemas de exame, por partes',
-      desc: 'Os problemas grandes das Partes II e III (atrasos, sub-redes, vetor-distância, TCP) partidos em passos, pela ordem em que os resolves no papel.',
+      desc: 'Atrasos, sub-redes, vetor-distância e TCP, passo a passo.',
       icon: 'flag',
       meta: ({ pool }) => `${new Set(pool.filter(q => q.ch).map(q => q.ch)).size} problemas`,
       questions: ({ pool, peek }) => {
@@ -176,7 +176,7 @@ STUDY.course({
     {
       id: 'stlab',
       title: 'Diagramas espaço-tempo',
-      desc: 'Só perguntas com o diagrama desenhado: pacotes a atravessar encaminhadores, handshakes, ACKs perdidos. Aprende a ler (e a desenhar) o que o exame pede sempre.',
+      desc: 'Atrasos, handshakes e ACKs perdidos.',
       icon: 'clock',
       meta: ({ pool }) => `${pool.filter(q => q.d && q.d.st).length} diagramas`,
       questions: ({ pool, pick, topLevel }) =>

@@ -5,7 +5,7 @@ const DV_TOPO = { topo: { n: { X: [200, 10], W: [20, 190], Y: [380, 190], Z: [20
 const DV_TOPO_FAIL = { topo: Object.assign({}, DV_TOPO.topo, { x: ['X-W'] }) };
 // slides T04, "Mudanças no custo da ligação": good news travel fast, bad news (4 → 60) count to infinity (also in lab.js)
 const LAB_XYZ = { n: { x: [40, 170], y: [200, 30], z: [360, 170] }, e: [['x', 'y', 4], ['y', 'z', 1], ['x', 'z', 50]] };
-// "Ver a resolução animada" in the feedback (graph lab player, src/engine/app-graph.js)
+// "Ver a resolução animada" in the feedback (graph lab player, src/engine/ui/parts/player.js)
 const LS_ANIM = { title: 'Dijkstra a partir de u', algo: 'dijkstra', g: LS_TOPO.topo, p: { src: 'u' } };
 const DV_ANIM = { title: 'Vetor-distância até W', algo: 'dv', g: DV_TOPO.topo, p: { dest: 'W' } };
 const DV_ANIM_FAIL = { title: 'A ligação X–W falha', algo: 'dv', g: DV_TOPO.topo, p: { dest: 'W', start: 'stable', change: { a: 'X', b: 'W', c: null } } };

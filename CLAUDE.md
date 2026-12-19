@@ -18,22 +18,20 @@ Full field reference and layout are in README.md. Read it only when you need a d
 
 ## Where things are
 
-- `src/engine/app-core.js`: state, settings, filters (`shown`, `trainPool`, `mastery`, `unlocked`), Home screen, sessions.
-- `src/engine/app-views.js`: quiz, feedback, results, library, bank/import, sync screen, all event handlers.
-- `src/engine/app-plan.js`: Hoje, the plan at the top of every course home (README explains how it picks tasks).
-- `src/engine/app-problems.js`: Problemas-chave, typed exam problems (README has the fields). Content: `src/courses/<id>/problems.js`.
-- `src/engine/calc.js` + `app-calc.js`: the calculator (maths and natural display; the panel). README, Calculator.
-- `src/engine/app-build.js`: Oficina de diagramas, diagrams built from a statement in three turns (README, Diagram workshop).
-  Content: `STUDY.builds` in `src/courses/<id>/builds.js`; AMS draws UML with `src/courses/ams/render-uml.js`.
-- `src/engine/app-grind.js` + `grind.js`: Grind Mode, endless generated exercises under an exam type (README, Grind Mode).
-  Content: `STUDY.grinds` in `src/courses/<id>/grind*.js`. New types go there; keep them short (one idea, one result asked,
-  no repeated arithmetic), with clean numbers and real mistakes in `miss`.
-- `src/engine/app-open.js`: Perguntas abertas, written questions the student marks (README, Open questions).
-  Content: `STUDY.opens` in `src/courses/<id>/open.js`.
-- `src/engine/app-exams.js`: mock exams done (`S.exams`), how they pick reserved questions, and the themes to review after one.
-- `src/engine/graph*.js` + `app-graph.js`: graph labs, animated algorithms with a problem generator (README, Graph labs).
-  Content: `STUDY.labs` in `src/courses/<id>/lab.js`.
-- `src/engine/progress-key.js`: the cross-device progress key. Its format is versioned: change it with care.
+The engine is ES modules in layers, dependencies inwards only: `main.js → ui/shell → ui/screens → ui/parts → ui/kit → app → domain`.
+The build refuses an import that points outwards, a circle, a missing import, or `domain/`/`app/` touching the page (README, Architecture).
+
+- `src/engine/domain/`: rules with no state (constants, past exams, what "ready" needs, typed answers).
+- `src/engine/app/`: state and use cases. `store.js` state and the open course; `scope.js` parts, topics, theory/calculations; `catalog.js` pools,
+  levels, mistakes; `session.js` rounds; `plan.js` + `pace.js` Hoje; `daily.js` warm-up; `readiness.js`; `exams.js` mock exams and themes;
+  `problems.js`, `builds.js`, `open.js`, `grind.js`; `transfer.js` the key and imported packs. Never HTML here; the outside goes through `ports.js`.
+- `src/engine/ui/screens/`: one file per screen, with its template and its actions (`on({...})`). New screen: add it to `ui/shell/router.js`.
+- `src/engine/ui/kit/page.js`: `page()` and `focus()`, the two frames, plus buttons and rows. `ui/kit/line.js`: the progress line.
+- `src/engine/ui/parts/`: cheat sheet, calculator, graph player, diagram builder and other pieces shared by screens.
+- `src/engine/styles/tokens.css`: every colour, light and dark (Técnico's manual). One blue button per screen.
+- `src/engine/lib/`: standalone globals (`calc.js`, `grind.js`, `graph*.js`, `progress-key.js`: its format is versioned, change it with care).
+- Content: key problems `problems.js`, diagram exercises `builds.js` (AMS draws UML with `render-uml.js`), Grind Mode `grind.js` (prefer clean
+  numbers and real mistakes in `miss`), open questions `open.js`, graph labs `lab.js`, all in `src/courses/<id>/`.
 - `src/courses/<id>/course.js`: topics, levels, map, exam rules, extras. `render.js` draws that course's `d` diagrams.
 - `src/courses/<id>/questions/<topic>.js` and `lessons/*.js`. New files must be added to `src/manifest.json`.
 
@@ -71,5 +69,6 @@ Full field reference and layout are in README.md. Read it only when you need a d
 
 - Look things up with grep before reading. Question files are long, so read only the range you need.
 - Adding questions: open the last ~20 lines of the topic file to copy the style and see the highest id.
+- Interface text: say what to do or what is true, then stop. No advice, no explaining the app, no "·" between facts.
 - Engine change: keep it generic, because every course uses it. Course-only behaviour goes in `course.js` extras or CSS
   scoped by `:root[data-course="<id>"]`.

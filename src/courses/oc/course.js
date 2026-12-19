@@ -190,7 +190,7 @@ STUDY.course({
     // Cram round for the week before a test: hard questions of the chosen part, mistakes first, topics interleaved.
     id: 'ultra',
     title: 'Modo Intensivo Especial Ultra Mega Pro',
-    desc: '20 perguntas difíceis (níveis 3 e 4) da matéria escolhida, com os temas todos misturados. Primeiro as que já erraste, depois as de exame que ainda não viste. Sem rede.',
+    desc: '20 perguntas difíceis, com os temas misturados.',
     icon: 'flag',
     hide: ({ pool }) => pool.filter(q => q.l >= 3).length < 10,
     meta: ({ pool, peek }) => { const hard = pool.filter(q => q.l >= 3), bad = hard.filter(q => { const s = peek(q.id); return s.w + s.ew > 0 && s.box < 2; }).length;

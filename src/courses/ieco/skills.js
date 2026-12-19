@@ -7,7 +7,7 @@ const keys = les => les.map(id => { const L = STUDY.courses.ieco.lessons.find(l 
 const S = (id, t, les, label, seen) => Object.assign({ id, t, les, label, sheet: keys(les) }, seen ? { seen } : { core: true });
 STUDY.course({
   id: 'ieco',
-  typesLate: true,   // mock exams done before this file existed have their themes under the topic (app-exams.js)
+  typesLate: true,   // mock exams done before this file existed have their themes under the topic (app/exams.js)
   skills: [
     /* 1. Mercados e papel do Governo */
     S('ie-market', 'mkt', ['m-econ', 'm-market', 'm-firms', 'm-limits'], 'Economia de mercado e o que é uma empresa'),

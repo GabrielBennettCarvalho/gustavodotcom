@@ -3,24 +3,24 @@
   "vendor": [
     "vendor/qrcode.js"
   ],
-  "engine": [
-    "engine/registry.js",
-    "engine/progress-key.js",
-    "engine/calc.js",
-    "engine/grind.js",
-    "engine/graph.js",
-    "engine/graph-algos.js",
-    "engine/graph-sound.js",
-    "engine/app-core.js",
-    "engine/app-problems.js",
-    "engine/app-plan.js",
-    "engine/app-grind.js",
-    "engine/app-calc.js",
-    "engine/app-graph.js",
-    "engine/app-build.js",
-    "engine/app-exams.js",
-    "engine/app-open.js",
-    "engine/app-views.js"
+  "libs": [
+    "engine/lib/registry.js",
+    "engine/lib/progress-key.js",
+    "engine/lib/calc.js",
+    "engine/lib/grind.js",
+    "engine/lib/graph.js",
+    "engine/lib/graph-algos.js",
+    "engine/lib/graph-sound.js"
+  ],
+  "entry": "engine/main.js",
+  "styles": [
+    "engine/styles/tokens.css",
+    "engine/styles/base.css",
+    "engine/styles/screens.css",
+    "engine/styles/diagrams.css",
+    "engine/styles/calculator.css",
+    "engine/styles/lab.css",
+    "engine/styles/workshop.css"
   ],
   "courses": {
     "ams": {

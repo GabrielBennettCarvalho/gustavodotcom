@@ -4,7 +4,7 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const [, , contentFile, coursesDir] = process.argv;
 const ctx = { console }; ctx.window = ctx; vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(contentFile, 'utf8'), ctx);
-vm.runInContext(fs.readFileSync(path.join(coursesDir, '..', 'engine', 'grind.js'), 'utf8'), ctx); const GR = ctx.GRIND;   // the generators' maths
+vm.runInContext(fs.readFileSync(path.join(coursesDir, '..', 'engine', 'lib', 'grind.js'), 'utf8'), ctx); const GR = ctx.GRIND;   // the generators' maths
 const GRIND_SEEDS = 400; const REG = ctx.STUDY; let errs = 0; const err = m => { console.error('ERROR ' + m); errs++; };
 for (const id of REG.order) {
   const c = REG.courses[id];
@@ -100,7 +100,7 @@ for (const id of REG.order) {
     const usedBase = new Set([...used].map(x => String(x).split(':')[0]));
     const loose = [...pieces].filter(x => !usedBase.has(x) && !used.has(x)); if (loose.length && !b.loose) console.log(`WARN ${btag}: pieces no part adds: ${loose.join(', ')}`);
   }
-  // open questions (app-open.js): a statement, a worked answer and what is marked
+  // open questions (app/open.js): a statement, a worked answer and what is marked
   const opIds = new Set();
   for (const o of c.opens || []) {
     const t = `${id}/open ${o.id}`; if (!o.id || opIds.has(o.id)) err(`${t}: needs a unique id`); opIds.add(o.id);

@@ -6,7 +6,7 @@ STUDY.course({
     title: 'Percurso do exame',
     desc: 'O exame grupo a grupo, do 1 (ficheiros) ao 7 (memória): o que sai sempre, a teoria com analogias e exemplos, e exercícios no estilo do exame.',
     heading: 'O exame de SO, grupo a grupo',
-    intro: 'Os exames de 2022/23 a 2025/26 têm sempre os mesmos 7 grupos, pela mesma ordem. Cada paragem diz-te o que esse grupo costuma pedir, ensina a matéria com exemplos e analogias e acaba com uma ronda como no exame.',
+    intro: 'Desde 2022/23 são sempre os mesmos 7 grupos, pela mesma ordem.',
     stops: [
 { id: 'g1', part: 'Grupo 1', title: 'Sistemas de ficheiros', pts: '≈ 3 valores', topics: ['fs'], drill: 6,
   sum: 'Caminhos com . e .., descritores partilhados por dup, redireção, inodes e a conta dos blocos do ext3.',

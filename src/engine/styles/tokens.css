@@ -1,0 +1,27 @@
+/* Colours and type. The base comes from Técnico's 2026 graphic manual: blue #009DE0, slate #46555F, light grey #D2D3D4,
+   and Source Sans, the typeface it gives to the whole school. The logo is never drawn here: the manual does not allow it.
+   The blue means one thing only, "where you are and what comes next": one blue button per screen.
+   --line-*: the states of the line (ui/kit/line.js). Every text colour passes 4.5:1 on --paper and on --soft. */
+:root{
+  --paper:#FFFFFF; --soft:#F3F6F7; --line:#DBE1E4; --edge:#84929A; --ink:#1D262B; --muted:#46555F;
+  --accent:#009DE0; --accent-ink:#06222F; --link:#00699A; --tint:#E5F5FC;
+  --todo:#D2D3D4; --training:#8D9CA5; --ready:#46555F;
+  --good:#1B6E49; --good-bg:#E8F3ED; --bad:#A63A17; --bad-bg:#FBEEE8;
+  --token:#B86E00; --sheet:#F3F6F7; --sheet-ink:#1D262B; --sheet-line:#DBE1E4; --dot:rgba(29,38,43,.07); --lift:0 8px 28px rgba(29,38,43,.18);
+  --panel:var(--paper); --panel-2:var(--soft); --shadow:none;
+  --f-body:"Source Sans 3","Segoe UI",system-ui,sans-serif; --f-display:var(--f-body); --f-read:var(--f-body); --f-mono:var(--f-body);
+  --f-code:"Source Code Pro",Consolas,ui-monospace,monospace;
+  --r:6px; --R:10px; --pad:clamp(20px,5vw,64px); color-scheme:light;
+}
+:root[data-theme="dark"]{
+  --paper:#151B1F; --soft:#1D252A; --line:#2E393F; --edge:#71818A; --ink:#EDF1F3; --muted:#A9B5BC;
+  --link:#5CC3EE; --tint:#10303F; --todo:#36434A; --training:#71818A; --ready:#D2D3D4;
+  --good:#6CCB9F; --good-bg:#1B322A; --bad:#F2977A; --bad-bg:#3B251D;
+  --token:#F0B35A; --sheet:#E9EDEF; --sheet-line:#C7CFD3; --dot:rgba(237,241,243,.06); --lift:0 8px 28px rgba(0,0,0,.5); color-scheme:dark;
+}
+@media (prefers-color-scheme:dark){:root:not([data-theme]){
+  --paper:#151B1F; --soft:#1D252A; --line:#2E393F; --edge:#71818A; --ink:#EDF1F3; --muted:#A9B5BC;
+  --link:#5CC3EE; --tint:#10303F; --todo:#36434A; --training:#71818A; --ready:#D2D3D4;
+  --good:#6CCB9F; --good-bg:#1B322A; --bad:#F2977A; --bad-bg:#3B251D;
+  --token:#F0B35A; --sheet:#E9EDEF; --sheet-line:#C7CFD3; --dot:rgba(237,241,243,.06); --lift:0 8px 28px rgba(0,0,0,.5); color-scheme:dark;
+}}

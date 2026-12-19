@@ -22,23 +22,17 @@ Every push to `main` runs the same build on GitHub Actions and publishes the sit
 ```
 src/
   manifest.json          courses included and the order of their files
-  engine/                shared by every course
-    registry.js          STUDY.course / .lessons / .questions / .ids
-    progress-key.js      the "other device" key: encode, decode, merge
-    calc.js              calculator maths: parser, exact fractions, natural-display HTML (window.CALC)
-    app-core.js          state, course menu, course home, sessions, mock exam
-    app-problems.js      Problemas-chave: typed exam problems, stage by stage
-    app-plan.js          Hoje: the plan at the top of every course home
-    app-calc.js          the calculator panel and its corner button
-    app-views.js         quiz, results, library, question bank, other device, events
-    graph.js             graph lab core (window.GRAPH): graphs, seeded random generator, algorithm registry
-    graph-algos.js       graph lab algorithms, as animated steps: Dijkstra, distance vector (Bellman-Ford)
-    graph-sound.js       small synthesized sound effects (window.SFX), mutable
-    app-graph.js         graph lab player (GPLAYER) and the lab screen (view 'glab')
-    app-open.js          Perguntas abertas: written questions the student marks with a worked answer
-    app-exams.js         mock exams done (kept to read again), which questions they take, themes to review after one
-    app-build.js         diagram workshop (Oficina de diagramas): building a diagram from a statement (views 'builds', 'build')
-    style.css
+  engine/                shared by every course, in layers (see Architecture)
+    main.js              the composition root: plugs the browser into the application and starts it
+    domain/              the rules, with no state: constants, dates, questions, typed answers
+    app/                 the state and what the student can do with it: store, session, plan, readiness, exams, problems…
+      ports.js           what app/ needs from outside (storage, screen), as plain functions
+    ui/kit/              small pieces: text, icons, page and focus frames, the progress line, actions
+    ui/parts/            pieces several screens use: cheat sheet, calculator, graph player, diagram builder…
+    ui/screens/          one file per screen
+    ui/shell/            top bar, router, the page's click and key listeners
+    styles/              tokens (colours, type), base (buttons, rows, frames), screens, and one file per tool
+    lib/                 standalone libraries, each a global: registry (STUDY), progress-key, calc, grind, graph
   courses/
     ams/
       course.js          name, topics, colours, parts (1.º and 2.º teste), skills, glossary, extras (diagram detective)
@@ -63,7 +57,37 @@ src/
                          skills.js: exam types; open.js: open questions; questions/mock.js: only for the mock exam)
   vendor/qrcode.js       QR code generator (MIT, Kazuhiko Arase)
 tools/validate.js        content checks, used by build.py
+tools/bundle.js          joins the engine's modules into one script and checks the direction of every import
+tools/test-core.js       studies every course with no page, to keep domain/ and app/ free of the browser
 ```
+
+## Architecture
+
+The engine is made of ES modules in layers, and **dependencies point inwards**: a module imports from its own layer or from one
+further in, never from one further out, and never in a circle.
+
+```
+main.js → ui/shell → ui/screens → ui/parts → ui/kit → app → domain
+```
+
+- `domain/` and `app/` know nothing about the page. When a use case needs the outside (save, draw, show a message) it calls a
+  port (`app/ports.js`), and `main.js` decides what answers it. `tools/test-core.js` plugs in plain objects instead.
+- A screen registers what its buttons do with `on({ name(data) {…} })` (`ui/kit/actions.js`) and names the action in `data-act`.
+  There is one click listener for the page (`ui/shell/events.js`) and no central list of actions.
+- A new screen: one file in `ui/screens/`, one line in `ui/shell/router.js`. Use `page()` for a screen to browse and `focus()` for
+  one to work in (`ui/kit/page.js`); the second keeps the next step at the bottom of the window.
+- The build stops when an import points outwards, when modules import each other in a circle, when a name is used without being
+  imported or is declared twice, when `domain/` or `app/` touches the page, or when a file is never imported (`tools/bundle.js`).
+
+### Look
+
+Colours and type come from Técnico's graphic manual (January 2026): blue `#009DE0`, slate `#46555F`, light grey `#D2D3D4`, Source
+Sans. All of it is in `styles/tokens.css`, light and dark. The logo is not used. Two rules hold the design together:
+
+- the blue means "where you are and what comes next", so a screen has at most one blue button;
+- progress is always the same line (`ui/kit/line.js`): questions of a round, cards of a lesson, exam types.
+
+Interface text says what to do or what is true and stops there: no advice, no explaining the app, no "·" between facts.
 
 ## Adding content to a course
 
@@ -98,7 +122,7 @@ A lesson with no markers works as before: the whole text, then its two easiest q
 
 1. `src/courses/<id>/course.js` with `STUDY.course({ id, code, name, year, semester, tagline, topics: {…} })`.
 2. Optional: `render` (draws the `d` field) and `extras` (sections only this course has; see AMS).
-   Also optional (see OC): `levels` (with `tag`/`sub` shown on the level map), `map` (level map title, `link: 'bus'`,
+   Also optional (see OC): `levels` (with `tag`/`sub`), `map` (no longer drawn: the levels are in Matéria; `link: 'bus'`,
    `start`/`end` icons, legend), `exam: { n, min, penalty: 'options' }` (mock exam size, minutes and real grading where a
    wrong answer costs 1/number of options; `book: true` for an open-book exam, see Cábula), `verdict: { ok, ko }` (tags such as HIT/MISS), `logo` (SVG for the top bar).
    Course-only CSS can be scoped with `:root[data-course="<id>"]`.
@@ -127,7 +151,7 @@ A lesson with no markers works as before: the whole text, then its two easiest q
   In any session but the mock exam, a question waiting in review carries an "A rever" badge.
 - **Priority / supplementary**: in a course with `skills`, levels, mastery and the mock exam use only priority questions:
   those whose type has `seen` exams, or whose `src` names an exam. The rest go to "Suplementares". Aprender and Revisão use all.
-- **Mock exam** (`src/engine/app-exams.js`): `reserved: 'exam'` questions not seen yet come first, spread over the types
+- **Mock exam** (`src/engine/app/exams.js`): `reserved: 'exam'` questions not seen yet come first, spread over the types
   (one per type, the types in more past exams first); training questions only fill what is missing, so keep at least
   3 or 4 times `exam.n` reserved ones per part. Each exam done is kept whole in `S.exams` (the last 12, on this device
   only, not in the progress key), its questions stop counting as new, and it can be read again question by question from the results and from Revisão.
@@ -141,7 +165,7 @@ A lesson with no markers works as before: the whole text, then its two easiest q
   in the explanation. Every step of a past problem needs its own `src`: without it the step is not asked by the checklist (the build warns).
 - **Cábula**: the `sheet` of each type you got wrong at least once (or pinned), with your notes. It can be printed.
   In an open-book course (`exam.book`, APRE today) it is also used while solving, as the real sheet would be:
-  - practice questions (not Aprender) and each step of a key problem have a "Cábula" fold with that type's entry
+  - practice questions (not Aprender) and each step of a key problem have a "Cábula" button that opens that type's entry at the side
     (the step's own lesson decides the type); opening it is free and never counts as a hint;
   - the mock exam has a "Cábula" button: the student's own sheet (or every type while they have none), with the timer running;
   - after a wrong answer the note box asks "o que te faltou?", and the note lands in that type's entry;
@@ -149,7 +173,7 @@ A lesson with no markers works as before: the whole text, then its two easiest q
 
 ## Today's plan (Hoje)
 
-The top of every course's home (`src/engine/app-plan.js`). It answers "what do I do now?": mistakes in review first, the themes missed in a mock exam, then each
+The top of every course's home (`src/engine/app/plan.js`). It answers "what do I do now?": mistakes in review first, the themes missed in a mock exam, then each
 exam problem type not ready yet, in the order the course teaches them (topic order, then the order of `skills`). A topic's lessons that belong to no type (APRE's Dados) come after that topic's types. Courses without `skills` go
 topic by topic and level by level. With everything ready, it offers the final review and then the mock exam. The mock exam also opens the
 plan in the last 3 days (`MOCK_DAYS`), ready or not, unless one was done in the last two weeks or fewer than 6 types were trained. Few lines, one per real piece of work:
@@ -159,7 +183,7 @@ plan in the last 3 days (`MOCK_DAYS`), ready or not, unless one was done in the 
   A key problem stays a task of its own; one begun on another day carries on right after the mistakes, until it is solved alone.
 - **Acabar o que está quase:** the types 1 to 3 questions from ready share one task (up to 12 questions), right after the mistakes.
 - **Left half way:** a round started from the plan and left half way shows as "Continuar: …" right after the mistakes and resumes
-  where it stopped (the "Ronda a meio" strip above the plan stays too). A key problem left half done also comes right after the mistakes.
+  where it stopped (on the home it comes before everything else). A key problem left half done also comes right after the mistakes.
 - **Revisão final:** once every type is ready, one question of each (a past-exam one first, then the one not seen for
   longest), topics mixed, in rounds of at most 13 (`FIN_Q`). A mistake sends its type back to the plan. Once per test:
   when the test is past and its date changes, it starts over. In the last 2 days before the test it comes anyway, with the
@@ -179,8 +203,8 @@ plan in the last 3 days (`MOCK_DAYS`), ready or not, unless one was done in the 
   student's own error rate, 30% until 20 answers) and one mock exam with its review.
 - **Times:** shown as ranges, the total and the minutes per day too. They start wide and narrow once 10 answers are timed.
 - **Today:** time studied and tasks done today are in `S.today`; lessons seen are in `S.seenL`. Both travel in the progress key.
-- **Explorar:** everything else on the home (levels, topics, modes, past exams, settings) is folded under it.
-- **Daily review** (`app-plan.js`, end of file): two optional strips on the plan card, never in the plan list, never in
+- **The rest of the course** is in three other sections: Matéria (lessons, rounds by level and topic, labs, formulas), Exame (checklist, mock exam, past exams, key problems, cheat sheet) and Revisão (mistakes, themes, exams done, notes).
+- **Daily review** (`src/engine/app/daily.js`): two optional rows on the home, never in the plan list, never in
   the pace, never shown as a debt ("Hoje não" hides one for the day). **Aquecimento**: at most 3 questions answered
   right on earlier days and due again by their box (1, 3, 7, 14, 30 days), least known first, no `calc`, `ch` or `code`
   questions. **Fechar o dia** (once something was done today): at most 5 things from today, the key line of today's
@@ -205,7 +229,7 @@ and so is text inside a formula, a link or `code`. Matching is case-sensitive an
 
 ## Open questions (Perguntas abertas)
 
-For exams with written questions (`src/engine/app-open.js`; content in `STUDY.opens(id, [...])`, see `src/courses/ieco/open.js`).
+For exams with written questions (`src/engine/app/open.js`; content in `STUDY.opens(id, [...])`, see `src/courses/ieco/open.js`).
 Each has `id, t, skill, title, src, pts, min, calc, q`, an optional table (`tbl: { h, r }`) and diagram (`d`), the worked
 answer (`m`, with `dm`) and `rub`, the points that are marked. The student writes here or on paper, opens the answer and ticks
 what theirs had; with 60% of the points it is done and stays done, below that it comes back on another day. The plan brings one a day at most,
@@ -218,7 +242,7 @@ the points when only some of the choice is right (zero with only wrong ones or w
 
 ## Key problems (Problemas-chave)
 
-The big exam problems, solved by typing the key values (`src/engine/app-problems.js`; content in `STUDY.problems`, see
+The big exam problems, solved by typing the key values (`src/engine/app/problems.js`; content in `STUDY.problems`, see
 `src/courses/ml/problems.js`). A type has stages: `guided`, `half`, `alone` (`alone: true`: no hints). Each stage is a whole problem:
 `{ id, kind, src, pts, stmt, code, d, sol, les, steps }` (`code`: a code block under the statement), and each step `{ name, ask, ans, show, c, qs, hints, miss, also, e, les }`.
 `sol` is the stage's final result, `{ t, d }` (text and a diagram such as the finished tree), shown on the end screen.
@@ -245,7 +269,7 @@ The end screen also folds out the whole worked solution, every step with its lin
 ## Grind Mode
 
 Endless practice under an exam type: every exercise is generated, the student types the result, and another follows
-(`src/engine/app-grind.js` is the screen, `src/engine/grind.js` the maths; content in `STUDY.grinds`, see `src/courses/ml/grind.js`).
+(`src/engine/app/grind.js` is the screen, `src/engine/lib/grind.js` the maths; content in `STUDY.grinds`, see `src/courses/ml/grind.js`).
 It is optional: it never counts for a type to be *pronto* and is never a task of the plan.
 
 - APRE has one for each of the 15 exam types with calculations: `grind.js` (gradient descent and the shared helpers), `grind-trees.js` (trees,
@@ -269,7 +293,7 @@ It is optional: it never counts for a type to be *pronto* and is never a task of
 ## Diagram workshop (Oficina de diagramas)
 
 For exams that ask to *draw* a diagram from a statement (AMS 2nd test: use cases, class, state machine, sequence). Engine
-`src/engine/app-build.js`, content `STUDY.builds(id, [...])` (AMS: `src/courses/ams/builds.js`). The method, "do texto ao
+`src/engine/app/builds.js`, content `STUDY.builds(id, [...])` (AMS: `src/courses/ams/builds.js`). The method, "do texto ao
 diagrama", is three turns spaced in days:
 
 1. **Construir** (stage 0): the statement is read decision by decision. Each part is one decision and the diagram grows
@@ -304,7 +328,7 @@ the code with the current line lit, an explanation per step and the tables as th
 "Tu fazes" stops before each step that has a question (tap a node, or type numbers) and keeps a score. Sound effects
 are synthesized (no files) and can be muted.
 
-- Algorithms live in `src/engine/graph-algos.js`, generic: `GRAPH.algo({ id, name, code, run(g, p) => steps })`. A step
+- Algorithms live in `src/engine/lib/graph-algos.js`, generic: `GRAPH.algo({ id, name, code, run(g, p) => steps })`. A step
   is a full snapshot (format at the top of `graph.js`): node and edge classes, badges, arrows, packets, tables, sound,
   and an optional `ask` for practice. New algorithm (BFS, Prim, …) = one more `GRAPH.algo`, no player changes.
 - A course registers labs in its own file with `STUDY.labs(id, [{ id, title, desc, meta, icon, kinds, examples }])`.
@@ -339,7 +363,7 @@ A question with code can open the lab right on that code, before answering, to w
 `lab: { id: 'reorder', cfg: { fwd, br, consts }, from, to }` (lines `from`..`to` of `code`, 0-based, end excluded; all
 by default; the original line numbers show when the code has "# linha n"). "⋮⋮ Reordenar este código aqui" turns the
 code into the lab; it stays open, with its order, after the answer. Not in the mock exam. Engine side: a lab with
-`fromQuestion(q)` and `padBtn` (app-graph.js).
+`fromQuestion(q)` and `padBtn` (ui/parts/player.js).
 
 ## Skip, Tudo / Só teoria / Só contas, and theme
 
@@ -362,7 +386,7 @@ code into the lab; it stays open, with its order, after the answer. Not in the m
 
 ## Calculator
 
-A round button in the corner of every course screen opens a calculator panel (a bottom sheet on a phone).
+A button in the bar of every course screen opens a calculator panel (a bottom sheet on a phone).
 Definições → Calculadora turns the button on or off per course (`settings.calc`; by default on where the course has
 `calc: true` questions, so off in AMS). The setting does not travel in the progress key.
 
@@ -396,12 +420,12 @@ Definições → Calculadora turns the button on or off per course (`settings.ca
 
 Progress lives in the browser (`localStorage`). Every answer is saved as it is given. A round left half way (back to
 the start, the formulas, a closed tab) is also kept, in `S.sesCur` for 3 days and on this device only: the course home
-shows "Ronda a meio" with Continuar / Descartar (not for the mock exam, which has a clock).
+opens on it, with Continuar / Descartar (not for the mock exam, which has a clock).
 
 The **Outro dispositivo** screen packs it into a key
 (link + QR on the site, text in the local file) that another device merges in; nothing is ever overwritten.
 Besides the answers, notes, XP and test date, it carries the lessons seen, the key problems, the diagram exercises, the points of the open questions, each test's date, the pace and today's plan,
-in a block at the end that older copies of the app skip. Format details are at the top of `src/engine/progress-key.js`.
+in a block at the end that older copies of the app skip. Format details are at the top of `src/engine/lib/progress-key.js`.
 
 ## Rules that must not be broken
 

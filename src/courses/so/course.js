@@ -43,7 +43,7 @@ STUDY.course({
     {
       id: 'out',
       title: 'Prever o output',
-      desc: 'Programas com fork, exec, wait, threads, dup e pipes: o que aparece no ecrã (ou no ficheiro)? Desenha a árvore de processos antes de responder.',
+      desc: 'Programas com fork, exec, wait, threads, dup e pipes.',
       icon: 'list',
       meta: ({ pool }) => `${pool.filter(q => q.ex === 'out').length} programas`,
       questions: ({ pool, pick, topLevel }) => pick(pool.filter(q => q.ex === 'out' && q.l <= Math.max(topLevel(), 3)), 10).sort((a, b) => a.l - b.l),
@@ -51,7 +51,7 @@ STUDY.course({
     {
       id: 'boxes',
       title: 'Preencher as caixas',
-      desc: 'Os exercícios de sincronização do exame (produtor-consumidor, barbeiro, leitores-escritores, mina de ouro) caixa a caixa, pela ordem do código.',
+      desc: 'Produtor-consumidor, barbeiro, leitores-escritores e mina de ouro.',
       icon: 'flag',
       meta: ({ pool }) => `${new Set(pool.filter(q => q.ch).map(q => q.ch)).size} programas`,
       questions: ({ pool, peek }) => {

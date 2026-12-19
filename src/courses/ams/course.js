@@ -112,7 +112,7 @@ STUDY.course({
   extras: [{
     id: 'detective',
     title: 'Detetive de diagramas',
-    desc: 'Só perguntas com diagramas: encontra o erro, segue o token, lê as multiplicidades e as transições.',
+    desc: 'Só perguntas com diagramas.',
     icon: 'lens',
     meta: ({ pool }) => `${pool.filter(q => q.d).length} diagramas`,
     questions: ({ pool, pick, topLevel }) =>

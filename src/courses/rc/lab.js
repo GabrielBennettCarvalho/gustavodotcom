@@ -1,5 +1,5 @@
 /* ===== RC graph lab: routing algorithms, animated, with a problem generator =====
-   Engine: src/engine/graph.js (graphs, generator), graph-algos.js (dijkstra, dv), app-graph.js (player, lab screen).
+   Engine: src/engine/lib/graph.js (graphs, generator), graph-algos.js (dijkstra, dv), ui/parts/player.js (player, lab screen).
    Each kind's make(GRAPH, rnd, opts) builds a fresh problem from the random generator rnd (seeded).
    The examples are the networks from the T04 slides and from past exams. LS_TOPO, DV_TOPO and LAB_XYZ come from
    route.js (questions there use them too). `les` links the routing lessons to the lab: the lesson shows `ex` animated,
@@ -17,7 +17,7 @@ const labLoops = steps => steps.some(s => Object.values(s.es || {}).includes('lo
 
 STUDY.labs('rc', [{
   id: 'routing', title: 'Laboratório de encaminhamento', icon: 'route',
-  desc: 'Dijkstra e vetor-distância animados, passo a passo, com o código ao lado. Vê a resolução ou faz tu; o gerador cria sempre redes novas.',
+  desc: 'Dijkstra e vetor-distância, passo a passo, em redes novas.',
   meta: 'Dijkstra · vetor-distância · contagem até ao infinito',
   les: { 'r-ls': { ex: 'uz-ls', kind: 'ls' }, 'r-dv': { ex: 'x2223-dv', kind: 'dv' }, 'r-cti': { ex: 'xyz-bad', kind: 'chg' } },
   kinds: [

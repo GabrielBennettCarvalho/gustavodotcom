@@ -1,4 +1,4 @@
-/* Open questions (Perguntas abertas, app-open.js): the sample exams' 21 and 22, the Caderno's, and our own with new figures.
+/* Open questions (Perguntas abertas, app/open.js): the sample exams' 21 and 22, the Caderno's, and our own with new figures.
    The real exam has two, worth 5 of the 20 points. rub: what is marked, one point each. */
 (() => {
 const lor = e => Array.from({ length: 21 }, (_, i) => [i * 5, 100 * Math.pow(i / 20, e)]);

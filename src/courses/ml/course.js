@@ -257,7 +257,7 @@ STUDY.course({
     {
       id: 'chains',
       title: 'Problemas de exame, por partes',
-      desc: 'Os problemas grandes do exame (árvore por ganho de informação, backprop, k-means, EM, PCA, regressão logística) partidos em passos, pela ordem em que os resolves no papel.',
+      desc: 'Árvore, backprop, k-means, EM, PCA e regressão logística, passo a passo.',
       icon: 'flag',
       meta: ({ pool }) => `${new Set(pool.filter(q => q.ch).map(q => q.ch)).size} problemas`,
       questions: ({ pool, peek }) => {
@@ -270,7 +270,7 @@ STUDY.course({
     {
       id: 'formulas',
       title: 'Fórmulas da folha de notas',
-      desc: 'Reconhecer e aplicar as fórmulas que o exame pede sempre: entropia, Bayes, atualizações do gradiente, deltas, silhueta, covariância. Bom para preparar a folha de consulta.',
+      desc: 'Entropia, Bayes, gradiente, deltas, silhueta e covariância.',
       icon: 'list',
       meta: ({ pool }) => `${pool.filter(q => q.ex === 'f').length} fórmulas`,
       questions: ({ pool, pick }) => pick(pool.filter(q => q.ex === 'f'), 10).sort((a, b) => a.l - b.l),

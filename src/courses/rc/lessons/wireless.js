@@ -30,7 +30,9 @@ STUDY.lessons('rc', [
   <ol><li>Faz um <b>scan</b> dos canais, à escuta de <b>tramas beacon</b>, que cada AP envia periodicamente com o seu nome (<b>SSID</b>) e o seu endereço MAC.</li>
   <li>Escolhe o AP a que se quer associar.</li>
   <li>Pode haver uma fase de <b>autenticação</b>.</li>
-  <li>Corre tipicamente <b>DHCP</b> para obter um endereço IP na sub-rede do AP.</li></ol>`,
+  <li>Corre tipicamente <b>DHCP</b> para obter um endereço IP na sub-rede do AP.</li></ol>
+  <p><b>Três endereços MAC</b>: numa trama de A para C através do AP vão o do AP (quem a recebe no ar), o de A (quem a envia) e o de C (o destino final). O AP usa este último na trama Ethernet que põe na rede com fios.</p>
+  <p><b>O débito adapta-se ao sinal</b>: uma estação com sinal fraco recebe mais devagar e ocupa o canal mais tempo. Com tramas iguais para uma estação a 10 Mbit/s e outra a 2 Mbit/s, a média não é 6: é 2L / (L/10 + L/2) ≈ 3,3 Mbit/s.</p>`,
   key: 'Todas as 802.11 usam CSMA/CA e têm os dois modos. Associar: beacon (SSID e MAC) → escolher o AP → autenticação → DHCP.' },
 { id: 'w-csmaca', t: 'wifi', title: 'CSMA/CA: evitar colisões',
   html: `<p>No 802.11 também se <b>escuta antes de transmitir</b> (CSMA), mas não há deteção de colisões:</p>
@@ -43,6 +45,11 @@ STUDY.lessons('rc', [
   <li>Se não chegar o <b>ACK</b>, aumenta o intervalo do recuo aleatório e repete o passo 2.</li></ol>
   <p><b>Recetor</b>: se a trama chegou bem, envia um <b>ACK</b> depois de <b>SIFS</b>. SIFS é mais curto do que DIFS, por isso o ACK passa à frente de quem está à espera para transmitir.</p>
   <p>O ACK é preciso por causa do terminal escondido: o emissor não consegue ouvir se houve colisão, e sem ACK presume que a trama se perdeu.</p>
+  <p><b>A conta do exame</b> (sem contar DIFS, SIFS e ACKs). O AP transmite dos 0 aos 100 µs. A tem uma trama aos 50, com recuo 80. B tem uma aos 150, que dura 150.</p>
+  <ul><li>A encontra o canal ocupado: o recuo começa a contar aos 100.</li>
+  <li>B, aos 150, encontra o canal <b>livre</b>: transmite logo, sem recuo, até aos 300.</li>
+  <li>A já contou 50 e <b>pára</b>. Faltam 30, que conta a partir dos 300: começa aos 330.</li>
+  <li>Se A e B não se ouvissem, A não parava: começava aos 180, por cima de B, e perdiam-se as duas tramas.</li></ul>
   <p>Diferença para a Ethernet: com o canal ocupado, no CSMA/CD o nó transmite assim que o canal fica livre; no CSMA/CA espera um tempo aleatório. Se vários nós esperassem pelo fim da mesma trama, começariam todos ao mesmo tempo, e sem CD cada colisão desperdiça tramas inteiras.</p>`,
   key: 'Livre durante DIFS → transmite a trama toda. Ocupado → recuo aleatório (só desconta com o canal livre). Recetor: ACK após SIFS. Sem ACK → recuo maior e repete.' },
 { id: 'w-rts', t: 'wifi', title: 'RTS/CTS: reservar o canal',

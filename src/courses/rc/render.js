@@ -7,7 +7,8 @@
                  k: [ { c: 0, a: 0, b: 2, l: 'RTT' } ] } }           // bracket next to column c from time a to b
    Topology (STP, DV, LS): d = { topo: { n: { A: [x, y], ... }, e: [['A', 'B', '3', 0.5], ...], hl: ['A-B'], x: ['B-C'] } }
        (4th edge value = where the cost label sits along the edge, default 0.5)
-       coordinates in a 0..400 × 0..200 box; hl = thick edges; x = failed links.
+       5th and 6th edge values = the port numbers at each end; 7th = sideways shift, for two links between the same nodes.
+       coordinates in a 0..400 × 0..200 box (or W, H); hl = thick edges; x = failed links; w = wireless links (dashed).
    IPv4 address split into network | host: d = { ip: [ { a: '193.136.143.89', p: 25, l: 'origem' }, ... ] }
    Small table: d = { tbl: { h: ['Destino', 'Interface'], r: [['A', '1'], ...] } } */
 const RCD = (() => {
@@ -48,12 +49,15 @@ const RCD = (() => {
   }
 
   function topo(d) {
-    const T = d.topo, W = T.W || 400, H = T.H || 200, hl = new Set(T.hl || []), xx = new Set(T.x || []);
+    const T = d.topo, W = T.W || 400, H = T.H || 200, hl = new Set(T.hl || []), xx = new Set(T.x || []), ww = new Set(T.w || []);
     const has = (set, a, b) => set.has(`${a}-${b}`) || set.has(`${b}-${a}`);
     let out = '';
-    (T.e || []).forEach(([a, b, c, f = 0.5]) => {
-      const [x1, y1] = T.n[a], [x2, y2] = T.n[b], bad = has(xx, a, b);
-      out += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="s ${bad ? 'dash' : ''}" stroke-width="${has(hl, a, b) ? 4 : 1.6}"/>`;
+    (T.e || []).forEach(([a, b, c, f = 0.5, pa, pb, off = 0]) => {
+      const A = T.n[a], B = T.n[b], len = Math.hypot(B[0] - A[0], B[1] - A[1]), ux = (B[0] - A[0]) / len, uy = (B[1] - A[1]) / len;
+      const x1 = A[0] - uy * off, y1 = A[1] + ux * off, x2 = B[0] - uy * off, y2 = B[1] + ux * off, bad = has(xx, a, b);
+      out += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="s ${bad || has(ww, a, b) ? 'dash' : ''}" stroke-width="${has(hl, a, b) ? 4 : 1.6}"/>`;
+      const port = (p, x, y) => { if (p) out += `<text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" font-size="11.5" class="tx lbl mono">${esc(p)}</text>`; };
+      port(pa, x1 + ux * 29, y1 + uy * 29); port(pb, x2 - ux * 29, y2 - uy * 29);
       const mx = x1 + (x2 - x1) * f, my = y1 + (y2 - y1) * f;
       if (bad) out += `<text x="${mx}" y="${my + 6}" text-anchor="middle" font-size="18" font-weight="700" style="fill:var(--bad)">✕</text>`;
       else if (c !== undefined && c !== '') out += `<text x="${mx}" y="${my + 4}" text-anchor="middle" font-size="12.5" font-weight="700" class="tx lbl mono">${esc(c)}</text>`;

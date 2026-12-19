@@ -143,4 +143,9 @@ STUDY.questions('rc', [
   q: 'Em slow start, que evento faz o TCP passar a crescer linearmente sem ter havido perdas?',
   o: ['A cwnd atingir o limiar ssthresh', 'Receber um primeiro ACK duplicado', 'O recetor anunciar uma rwnd maior', 'Passarem 10 RTT desde o início'], a: 0,
   e: '**cwnd ≥ ssthresh** → congestion avoidance (linear). Timeouts e 3 ACKs duplicados são os eventos de perda.' },
+{ id: 'cg-55', t: 'cong', l: 4, les: 'c-ss', calc: true, src: 'Exame 2020/21, Parte III.3.2',
+  q: 'Uma página tem um objeto base de 3000 B e uma imagem de 7500 B. HTTP/1.1 persistente, RTT de 10 ms, e cada segmento de 1000 B demora 0,8 ms a transmitir. A janela começa em 1 MSS, em slow start. Quanto tempo passa desde o início da ligação até receber tudo?',
+  o: ['56 ms', '38,4 ms', '46 ms', '62,4 ms'], a: 0,
+  e: 'Abrir o TCP: 1 RTT. Base: rondas de 1 e 2 segmentos, 2 RTT. Imagem: a janela já vai em 4, rondas de 4 e 3,5 segmentos, 2 RTT. São 50 ms. Em cada ronda espera-se pelo 1.º segmento, ou por todos quando acaba um objeto: 1 + 2 + 1 + 3,5 = 7,5 segmentos, 6 ms. Total: **56 ms**.',
+  w: { 1: '38,4 ms é sem slow start: 3 RTT mais as transmissões.' } },
 ]);

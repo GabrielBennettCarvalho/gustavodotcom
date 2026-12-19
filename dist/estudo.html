@@ -12813,7 +12813,8 @@ STUDY.labs('oc', [{
                  k: [ { c: 0, a: 0, b: 2, l: 'RTT' } ] } }           // bracket next to column c from time a to b
    Topology (STP, DV, LS): d = { topo: { n: { A: [x, y], ... }, e: [['A', 'B', '3', 0.5], ...], hl: ['A-B'], x: ['B-C'] } }
        (4th edge value = where the cost label sits along the edge, default 0.5)
-       coordinates in a 0..400 × 0..200 box; hl = thick edges; x = failed links.
+       5th and 6th edge values = the port numbers at each end; 7th = sideways shift, for two links between the same nodes.
+       coordinates in a 0..400 × 0..200 box (or W, H); hl = thick edges; x = failed links; w = wireless links (dashed).
    IPv4 address split into network | host: d = { ip: [ { a: '193.136.143.89', p: 25, l: 'origem' }, ... ] }
    Small table: d = { tbl: { h: ['Destino', 'Interface'], r: [['A', '1'], ...] } } */
 const RCD = (() => {
@@ -12854,12 +12855,15 @@ const RCD = (() => {
   }
 
   function topo(d) {
-    const T = d.topo, W = T.W || 400, H = T.H || 200, hl = new Set(T.hl || []), xx = new Set(T.x || []);
+    const T = d.topo, W = T.W || 400, H = T.H || 200, hl = new Set(T.hl || []), xx = new Set(T.x || []), ww = new Set(T.w || []);
     const has = (set, a, b) => set.has(`${a}-${b}`) || set.has(`${b}-${a}`);
     let out = '';
-    (T.e || []).forEach(([a, b, c, f = 0.5]) => {
-      const [x1, y1] = T.n[a], [x2, y2] = T.n[b], bad = has(xx, a, b);
-      out += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="s ${bad ? 'dash' : ''}" stroke-width="${has(hl, a, b) ? 4 : 1.6}"/>`;
+    (T.e || []).forEach(([a, b, c, f = 0.5, pa, pb, off = 0]) => {
+      const A = T.n[a], B = T.n[b], len = Math.hypot(B[0] - A[0], B[1] - A[1]), ux = (B[0] - A[0]) / len, uy = (B[1] - A[1]) / len;
+      const x1 = A[0] - uy * off, y1 = A[1] + ux * off, x2 = B[0] - uy * off, y2 = B[1] + ux * off, bad = has(xx, a, b);
+      out += `<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" class="s ${bad || has(ww, a, b) ? 'dash' : ''}" stroke-width="${has(hl, a, b) ? 4 : 1.6}"/>`;
+      const port = (p, x, y) => { if (p) out += `<text x="${x.toFixed(1)}" y="${(y + 4).toFixed(1)}" text-anchor="middle" font-size="11.5" class="tx lbl mono">${esc(p)}</text>`; };
+      port(pa, x1 + ux * 29, y1 + uy * 29); port(pb, x2 - ux * 29, y2 - uy * 29);
       const mx = x1 + (x2 - x1) * f, my = y1 + (y2 - y1) * f;
       if (bad) out += `<text x="${mx}" y="${my + 6}" text-anchor="middle" font-size="18" font-weight="700" style="fill:var(--bad)">✕</text>`;
       else if (c !== undefined && c !== '') out += `<text x="${mx}" y="${my + 4}" text-anchor="middle" font-size="12.5" font-weight="700" class="tx lbl mono">${esc(c)}</text>`;
@@ -12932,19 +12936,20 @@ STUDY.course({
   // Past exams the questions come from (newest first), as written at the start of "src".
   past: ['Exame 2025/26', 'Exame 2024/25', 'Exame 2023/24', 'Exame 2022/23', 'Exame 2021/22', 'Exame 2021/22, 2.ª época', 'Exame 2020/21', 'Exame 2020/21, 2.ª época'],
   // The problem types the exams ask (see ML for the format). seen: the exams where it came up.
+  // Inside a topic they follow the lessons: the plan (Hoje) takes them in this order.
   skills: [
+    { id: 'rc-layers', t: 'net', les: ['n-inet', 'n-proto', 'n-layers'], label: 'Protocolos, camadas e encapsulamento',
+      seen: ['Exame 2025/26', 'Exame 2024/25', 'Exame 2023/24', 'Exame 2021/22, 2.ª época'],
+      sheet: '<p>Aplicação → transporte → rede → ligação → física. Cada camada junta o seu cabeçalho: mensagem → segmento → datagrama → trama.</p><p>Routers vão até à camada 3; switches até à 2.</p><p>Protocolo = formato e ordem das mensagens e ações tomadas. Interface de serviço = o que uma camada oferece à de cima.</p>' },
+    { id: 'rc-switch', t: 'net', les: ['n-switch'], label: 'Comutação de circuitos vs de pacotes',
+      seen: ['Exame 2025/26', 'Exame 2024/25', 'Exame 2022/23', 'Exame 2021/22'],
+      sheet: '<p>Circuitos (FDM/TDM): recursos reservados, atraso constante, desperdício quando o utilizador está calado. Utilizadores suportados = R / débito de cada um.</p><p>Pacotes: partilha estatística, mais utilizadores, mas há filas e perdas (probabilidade de mais de N ativos ao mesmo tempo).</p>' },
     { id: 'rc-delay', t: 'net', les: ['n-sf', 'n-delay'], label: 'Atrasos e store-and-forward',
       seen: ['Exame 2025/26', 'Exame 2024/25', 'Exame 2023/24', 'Exame 2022/23', 'Exame 2021/22', 'Exame 2021/22, 2.ª época', 'Exame 2020/21', 'Exame 2020/21, 2.ª época'],
       sheet: '<p><b>Transmissão = L/R</b>, <b>propagação = d/v</b>. Total por ligação = processamento + fila + transmissão + propagação.</p><p>Store-and-forward por N ligações iguais: N·L/R + N·d/v. Com P pacotes seguidos: (N + P − 1)·L/R + N·d/v.</p><p><b>Armadilhas:</b> bytes × 8 = bits; nos débitos k = 10³ e M = 10⁶.</p>' },
     { id: 'rc-tput', t: 'net', les: ['n-tput'], label: 'Débito, gargalo e bits em trânsito',
       seen: ['Exame 2025/26', 'Exame 2024/25', 'Exame 2020/21'],
       sheet: '<p>Débito fim a fim = mínimo das ligações do caminho (o gargalo). Uma ligação partilhada por n fluxos dá R/n a cada um.</p><p>Bits em trânsito numa ligação = R × atraso de propagação.</p>' },
-    { id: 'rc-switch', t: 'net', les: ['n-switch'], label: 'Comutação de circuitos vs de pacotes',
-      seen: ['Exame 2025/26', 'Exame 2024/25', 'Exame 2022/23', 'Exame 2021/22'],
-      sheet: '<p>Circuitos (FDM/TDM): recursos reservados, atraso constante, desperdício quando o utilizador está calado. Utilizadores suportados = R / débito de cada um.</p><p>Pacotes: partilha estatística, mais utilizadores, mas há filas e perdas (probabilidade de mais de N ativos ao mesmo tempo).</p>' },
-    { id: 'rc-layers', t: 'net', les: ['n-inet', 'n-proto', 'n-layers'], label: 'Protocolos, camadas e encapsulamento',
-      seen: ['Exame 2025/26', 'Exame 2024/25', 'Exame 2023/24', 'Exame 2021/22, 2.ª época'],
-      sheet: '<p>Aplicação → transporte → rede → ligação → física. Cada camada junta o seu cabeçalho: mensagem → segmento → datagrama → trama.</p><p>Routers vão até à camada 3; switches até à 2.</p><p>Protocolo = formato e ordem das mensagens e ações tomadas. Interface de serviço = o que uma camada oferece à de cima.</p>' },
     { id: 'rc-sock', t: 'sock', les: ['s-arch', 's-api', 's-select'], label: 'Sockets: chamadas, ordem e vários clientes',
       seen: ['Exame 2025/26', 'Exame 2024/25', 'Exame 2023/24', 'Exame 2022/23', 'Exame 2021/22', 'Exame 2020/21', 'Exame 2020/21, 2.ª época'],
       sheet: '<p>Servidor TCP: socket → bind → listen → <b>accept</b> (devolve um socket <b>novo</b> por cliente) → read/write → close. Cliente TCP: socket → connect → write/read.</p><p>UDP: socket → (bind) → sendto/recvfrom, sem listen, accept nem connect obrigatório.</p><p>Vários clientes: fork (um processo por cliente) ou select (um processo vigia vários descritores).</p>' },
@@ -12952,11 +12957,14 @@ STUDY.course({
       seen: ['Exame 2025/26', 'Exame 2021/22'],
       sheet: '<p>Cliente-servidor: <b>D = max(N·F/u_s, F/d_min)</b>.</p><p>P2P: <b>D = max(F/u_s, F/d_min, N·F/(u_s + Σuᵢ))</b>.</p><p>Com N grande, o P2P cresce muito mais devagar porque cada par também envia.</p>' },
     { id: 'rc-http', t: 'http', les: ['h-basics', 'h-persist'], label: 'Contar RTTs no HTTP',
-      seen: ['Exame 2021/22', 'Exame 2021/22, 2.ª época', 'Exame 2020/21', 'Exame 2020/21, 2.ª época'],
+      seen: ['Exame 2022/23', 'Exame 2021/22', 'Exame 2021/22, 2.ª época', 'Exame 2020/21', 'Exame 2020/21, 2.ª época'],
       sheet: '<p>Abrir TCP: 1 RTT. Cada pedido/resposta: 1 RTT (+ transmissão do objeto).</p><p>Não persistente: 2 RTT por objeto; com p ligações paralelas, os objetos vão em grupos de p. Persistente sem pipelining: 1 RTT por objeto depois da ligação aberta. Com pipelining: 1 RTT para todos os objetos.</p><p><b>Armadilha:</b> a página base vem sempre primeiro, sozinha; soma o DNS se o enunciado o pedir.</p>' },
     { id: 'rc-webcache', t: 'http', les: ['h-cache', 'h-ver'], label: 'Caches web, GET condicional e versões do HTTP',
       seen: ['Exame 2025/26', 'Exame 2024/25', 'Exame 2023/24', 'Exame 2022/23', 'Exame 2021/22, 2.ª época', 'Exame 2020/21, 2.ª época'],
       sheet: '<p>Proxy com taxa de acerto h: tempo médio = h·t_cache + (1 − h)·t_origem, e a ligação de acesso só leva (1 − h) do tráfego.</p><p>GET condicional: If-Modified-Since → <b>304 Not Modified</b>, sem corpo.</p><p>HTTP/1.1: ligações persistentes. HTTP/2: vários fluxos numa ligação, cabeçalhos comprimidos. HTTP/3: QUIC sobre UDP.</p>' },
+    { id: 'rc-state', t: 'http', les: ['h-cookie', 'h-ftp'], label: 'Guardar estado: cookies e FTP',
+      seen: ['Exame 2020/21'],
+      sheet: '<p>Cookies: o servidor manda Set-Cookie na resposta, e o browser devolve Cookie nos pedidos seguintes. O HTTP não guarda estado; o FTP guarda, e tem o controlo (porto 21) separado dos dados.</p>' },
     { id: 'rc-mail', t: 'dns', les: ['d-mail'], label: 'Correio eletrónico: SMTP, POP3 e IMAP',
       seen: ['Exame 2025/26', 'Exame 2024/25', 'Exame 2021/22', 'Exame 2020/21'],
       sheet: '<p>SMTP (porta 25) <b>empurra</b>: do cliente para o seu servidor e de servidor para servidor (o do destinatário vem do registo MX).</p><p>POP3, IMAP ou HTTP <b>puxam</b> para ler. IMAP guarda as pastas no servidor.</p>' },
@@ -12973,7 +12981,7 @@ STUDY.course({
       seen: ['Exame 2025/26', 'Exame 2024/25', 'Exame 2022/23', 'Exame 2021/22', 'Exame 2021/22, 2.ª época', 'Exame 2020/21', 'Exame 2020/21, 2.ª época'],
       sheet: '<p>Nº de sequência conta bytes; o ACK é o próximo byte esperado (cumulativo). Handshake: SYN, SYN-ACK, ACK.</p><p>ACK atrasado até 500 ms; 3 ACKs duplicados → retransmissão rápida.</p><p>Janela de envio = min(cwnd, rwnd); rwnd = espaço livre no buffer do recetor.</p>' },
     { id: 'rc-cong', t: 'cong', les: ['c-princ', 'c-ss', 'c-events', 'c-aimd', 'c-table'], label: 'Controlo de congestão: a tabela do slow start',
-      seen: ['Exame 2025/26', 'Exame 2024/25', 'Exame 2023/24', 'Exame 2022/23', 'Exame 2021/22'],
+      seen: ['Exame 2025/26', 'Exame 2024/25', 'Exame 2023/24', 'Exame 2022/23', 'Exame 2021/22', 'Exame 2020/21'],
       sheet: '<p>Slow start: cwnd <b>duplica</b> por RTT até ssthresh. Congestion avoidance: <b>+1 MSS</b> por RTT.</p><p>3 ACKs duplicados (Reno): ssthresh = cwnd/2 e cwnd = ssthresh. Timeout: ssthresh = cwnd/2 e cwnd = 1 MSS, de volta ao slow start.</p><p>Na tabela: uma linha por RTT, e o evento aplica-se no fim dessa linha.</p>' },
     { id: 'rc-addr', t: 'ip', les: ['i-addr', 'i-same'], label: 'Máscaras, sub-redes e entrega direta',
       seen: ['Exame 2025/26', 'Exame 2023/24', 'Exame 2021/22', 'Exame 2021/22, 2.ª época', 'Exame 2020/21', 'Exame 2020/21, 2.ª época'],
@@ -12982,7 +12990,7 @@ STUDY.course({
       seen: ['Exame 2024/25', 'Exame 2022/23', 'Exame 2021/22', 'Exame 2021/22, 2.ª época', 'Exame 2020/21', 'Exame 2020/21, 2.ª época'],
       sheet: '<p>Dividir um bloco: da maior sub-rede para a menor, cada uma com a potência de 2 que chega (contando rede e broadcast) e alinhada ao seu tamanho.</p><p>Expedição: ganha a entrada com o <b>maior prefixo</b> que coincide com o destino; se nenhuma coincidir, a rota por omissão.</p>' },
     { id: 'rc-nat', t: 'ip', les: ['i-dhcp', 'i-nat', 'i-fw'], label: 'DHCP e NAT',
-      seen: ['Exame 2025/26', 'Exame 2024/25', 'Exame 2023/24', 'Exame 2022/23', 'Exame 2021/22'],
+      seen: ['Exame 2025/26', 'Exame 2024/25', 'Exame 2023/24', 'Exame 2022/23', 'Exame 2021/22', 'Exame 2021/22, 2.ª época', 'Exame 2020/21, 2.ª época'],
       sheet: '<p>DHCP: Discover → Offer → Request → ACK, por UDP em broadcast (portas 67/68). Dá IP, máscara, gateway e DNS.</p><p>NAT: troca (IP privado, porta) por (IP público, porta nova) e guarda a associação; as respostas voltam pela tabela. De fora para dentro só com port forwarding.</p>' },
     { id: 'rc-ip', t: 'ip', les: ['i-router', 'i-frag', 'i-icmp', 'i-v6'], label: 'Cabeçalho IP, fragmentação, ICMP e IPv6',
       seen: ['Exame 2023/24', 'Exame 2021/22, 2.ª época', 'Exame 2020/21'],
@@ -12991,22 +12999,30 @@ STUDY.course({
       seen: ['Exame 2025/26'],
       sheet: '<p>Em cada passo junta-se o nó com menor D(v) e atualizam-se os vizinhos: <b>D(w) = min(D(w), D(v) + c(v, w))</b>.</p><p>Guarda o predecessor de cada nó para tirar a tabela de expedição (o primeiro salto).</p>' },
     { id: 'rc-dv', t: 'route', les: ['r-dv', 'r-cti'], label: 'Vetor-distância e contagem até ao infinito',
-      seen: ['Exame 2025/26', 'Exame 2023/24', 'Exame 2022/23', 'Exame 2021/22'],
+      seen: ['Exame 2025/26', 'Exame 2024/25', 'Exame 2023/24', 'Exame 2022/23', 'Exame 2021/22', 'Exame 2021/22, 2.ª época', 'Exame 2020/21, 2.ª época'],
       sheet: '<p>Bellman-Ford: <b>Dₓ(y) = min_v {c(x, v) + D_v(y)}</b>. Um nó só envia o vetor aos vizinhos quando ele muda.</p><p>Boas notícias espalham-se depressa; más notícias dão contagem até ao infinito. Poisoned reverse: anuncia ∞ ao vizinho por onde passa a rota (só resolve ciclos de 2 nós).</p>' },
-    { id: 'rc-hier', t: 'route', les: ['r-hier', 'r-sdn', 'r-mcast'], label: 'RIP, OSPF, BGP e SDN',
+    { id: 'rc-hier', t: 'route', les: ['r-hier', 'r-sdn', 'r-mcast'], label: 'RIP, OSPF, hierarquia e SDN',
       seen: ['Exame 2022/23', 'Exame 2021/22', 'Exame 2021/22, 2.ª época'],
-      sheet: '<p>Dentro de um AS: RIP (vetor-distância, saltos, máximo 15) e OSPF (estado da ligação, áreas). Entre AS: BGP (vetor de caminho e políticas), eBGP entre AS e iBGP dentro.</p><p>Hot potato: sair pelo router de fronteira mais próximo.</p><p>SDN: um controlador central calcula as regras; os switches só fazem match-action (OpenFlow).</p>' },
-    // Link layer and Wi-Fi (T05, T06). ARP and "which MAC past a switch" came up in the exams listed (those questions
-    // live in ip/exam); for the others the app has no past-exam question yet, so they are core as this year's matter.
-    { id: 'rc-mac', t: 'lan', core: true, les: ['l-serv', 'l-mac', 'l-aloha', 'l-backoff'], label: 'Acesso ao meio: TDMA, ALOHA, CSMA/CD e recuo',
-      sheet: '<p>Particionamento (TDMA, FDMA): sem colisões, mas cada nó só tem R/N e os slots de quem está calado perdem-se. Aleatório: R inteiro, colisões com muito tráfego. À vez (polling, token): overhead, latência, ponto único de falha.</p><p>CSMA: escuta antes. CSMA/CD: escuta enquanto transmite, aborta e envia jam.</p><p>Recuo exponencial: depois da m-ésima colisão, K ao acaso em {0, …, 2^m − 1}; espera K × 512 tempos de bit (tempo de bit = 1/R).</p>' },
-    { id: 'rc-lan', t: 'lan', les: ['l-arp', 'l-eth', 'l-switch', 'l-stp', 'l-vlan', 'l-dc'], label: 'ARP, Ethernet, comutadores, STP e VLANs',
-      seen: ['Exame 2025/26', 'Exame 2023/24', 'Exame 2021/22', 'Exame 2021/22, 2.ª época', 'Exame 2020/21', 'Exame 2020/21, 2.ª época'],
-      sheet: '<p>ARP: pedido em broadcast (FF-FF-FF-FF-FF-FF), resposta em unicast; tabela com TTL. Outra sub-rede: ARP pelo gateway; o MAC muda em cada salto, o IP não.</p><p>Comutador: aprende o MAC de origem; destino conhecido → só essa porta (descarta se é a de chegada); desconhecido → inunda todas menos a de chegada.</p><p>STP: raiz = menor ID; porta raiz = menor custo até à raiz; uma porta designada por ligação; o resto bloqueia.</p><p>VLAN: um domínio de broadcast por VLAN; entre VLANs, só por encaminhamento.</p>' },
-    { id: 'rc-wless', t: 'wifi', core: true, les: ['w-intro', 'w-link', 'w-80211'], label: 'Redes sem fios: modos, terminal escondido e 802.11',
-      sheet: '<p>Infraestrutura (estação base, handoff) vs ad hoc (sem estação base). Atenuação (distância), interferência (outros emissores), multi-percurso (reflexões).</p><p>Terminal escondido: A e C não se ouvem (obstáculo ou distância) e colidem em B.</p><p>Associação: beacon (SSID e MAC) → escolher o AP → autenticação → DHCP.</p>' },
-    { id: 'rc-csmaca', t: 'wifi', core: true, les: ['w-csmaca', 'w-rts'], label: 'CSMA/CA e RTS/CTS',
-      sheet: '<p>Sem CD. Livre durante DIFS → envia a trama toda. Ocupado → recuo aleatório (só desconta com o canal livre). Recetor: ACK após SIFS (SIFS &lt; DIFS). Sem ACK → recuo maior.</p><p>RTS/CTS: RTS curto ao AP; CTS em broadcast, ouvido por todos (também os escondidos); os outros adiam. Só compensa com tramas longas.</p>' },
+      sheet: '<p>Dentro de um AS: RIP (vetor-distância, saltos, máximo 15) e OSPF (estado da ligação, áreas). Entre AS: BGP.</p><p>SDN: um controlador central calcula as regras; os switches só fazem match-action (OpenFlow). Se um pacote cumpre várias regras, vale a de maior prioridade. Se o controlador falha, as regras instaladas continuam a valer.</p>' },
+    // not asked in this detail by past exams, but taught in the last lecture of 2026/27: core, so the plan and the mock exam use it
+    { id: 'rc-bgp', t: 'route', core: true, les: ['r-bgp'], label: 'BGP: escolher e anunciar rotas entre AS',
+      sheet: '<p><b>Escolher:</b></p><ol><li>maior LOCAL_PREF;</li><li>AS_PATH mais curto;</li><li>saída mais próxima (hot potato).</li></ol><p><b>Anunciar:</b> cada AS acrescenta o seu número ao AS_PATH e põe-se como NEXT_HOP. Nunca levar a um par ou fornecedor as rotas de outro: seria transporte de graça.</p><p>Vejo o meu AS no AS_PATH: há um ciclo, rejeito.</p><p>AS prepending: repetir o meu número para esse caminho parecer mais longo. eBGP entre AS, iBGP dentro do AS.</p>' },
+    // Link layer and Wi-Fi (T05, T06). Spanning tree has its own type: a problem on it came up in every exam.
+    { id: 'rc-mac', t: 'lan', les: ['l-serv', 'l-mac', 'l-aloha', 'l-backoff'], label: 'Acesso ao meio: TDMA, ALOHA, CSMA/CD e recuo',
+      seen: ['Exame 2024/25', 'Exame 2023/24', 'Exame 2021/22, 2.ª época', 'Exame 2020/21'],
+      sheet: '<p>Particionamento (TDMA, FDMA): sem colisões, mas cada nó só tem R/N e os slots de quem está calado perdem-se. Aleatório: R inteiro, colisões com muito tráfego. À vez (polling, token): overhead, latência, ponto único de falha.</p><p>CSMA: escuta antes. CSMA/CD: escuta enquanto transmite, aborta e envia jam.</p><p><b>Trama mínima no CSMA/CD: L = R × 2 × d / v</b> (tem de durar uma ida e volta).</p><p>Recuo exponencial: depois da m-ésima colisão, K ao acaso em {0, …, 2^m − 1}; espera K × 512 tempos de bit (tempo de bit = 1/R).</p>' },
+    { id: 'rc-lan', t: 'lan', les: ['l-arp', 'l-eth', 'l-switch', 'l-vlan', 'l-dc'], label: 'ARP, Ethernet, tabelas dos comutadores e VLANs',
+      seen: ['Exame 2025/26', 'Exame 2024/25', 'Exame 2023/24', 'Exame 2022/23', 'Exame 2021/22', 'Exame 2021/22, 2.ª época', 'Exame 2020/21', 'Exame 2020/21, 2.ª época'],
+      sheet: '<p>ARP: pedido em broadcast (FF-FF-FF-FF-FF-FF), resposta em unicast; tabela com TTL. Outra sub-rede: ARP pelo gateway; o MAC muda em cada salto, o IP não.</p><p>Comutador: aprende o MAC de origem; destino conhecido → só essa porta (descarta se é a de chegada); desconhecido → inunda todas menos a de chegada.</p><p>VLAN: um domínio de broadcast por VLAN; entre VLANs, só por encaminhamento.</p>' },
+    { id: 'rc-stp', t: 'lan', les: ['l-stp'], label: 'Spanning tree: raiz, portas e BPDUs',
+      seen: ['Exame 2025/26', 'Exame 2024/25', 'Exame 2023/24', 'Exame 2022/23', 'Exame 2021/22', 'Exame 2021/22, 2.ª época', 'Exame 2020/21', 'Exame 2020/21, 2.ª época'],
+      sheet: '<ol><li>Raiz: o menor identificador.</li><li>Porta raiz de cada comutador: menor custo até à raiz. Empate: vizinho de menor identificador; depois, a porta do vizinho com menor número.</li><li>Porta designada de cada ligação: o lado mais perto da raiz. Empate: menor identificador.</li><li>O resto bloqueia.</li></ol><p><b>BPDU = (raiz, custo de quem envia até à raiz, quem envia, porta de envio)</b>.</p><p><b>Armadilha:</b> por uma porta bloqueada não passam tramas nem se aprendem MACs.</p>' },
+    { id: 'rc-wless', t: 'wifi', les: ['w-intro', 'w-link', 'w-80211'], label: 'Redes sem fios: modos, terminal escondido e 802.11',
+      seen: ['Exame 2025/26', 'Exame 2021/22, 2.ª época', 'Exame 2020/21'],
+      sheet: '<p>Infraestrutura (estação base, handoff) vs ad hoc (sem estação base). Atenuação (distância), interferência (outros emissores), multi-percurso (reflexões).</p><p>Terminal escondido: A e C não se ouvem (obstáculo ou distância) e colidem em B.</p><p>Associação: beacon (SSID e MAC) → escolher o AP → autenticação → DHCP.</p><p>Trama de A para C através do AP: 3 MACs, o do AP, o de A e o de C.</p>' },
+    { id: 'rc-csmaca', t: 'wifi', les: ['w-csmaca', 'w-rts'], label: 'CSMA/CA e RTS/CTS: quando começa cada estação',
+      seen: ['Exame 2025/26', 'Exame 2024/25', 'Exame 2023/24', 'Exame 2022/23', 'Exame 2021/22', 'Exame 2020/21', 'Exame 2020/21, 2.ª época'],
+      sheet: '<p>Sem CD. Livre durante DIFS → envia a trama toda. Ocupado → recuo aleatório (só desconta com o canal livre). Recetor: ACK após SIFS (SIFS &lt; DIFS). Sem ACK → recuo maior.</p><p><b>Na conta do exame:</b> canal livre quando a trama fica pronta → começa logo; o recuo pára enquanto alguém que se ouve transmite, e continua de onde ficou. Quem não se ouve não pára: se as tramas se sobrepõem, perdem-se as duas.</p><p>RTS/CTS: RTS curto ao AP; CTS em broadcast, ouvido por todos (também os escondidos); os outros adiam. Só compensa com tramas longas.</p>' },
   ],
   // Abbreviations explained on tap (link layer and Wi-Fi).
   glossary: {
@@ -13023,6 +13039,10 @@ STUDY.course({
     VLAN: 'Virtual LAN: uma LAN definida por configuração nos comutadores, com o seu próprio domínio de broadcast.',
     VPN: 'Virtual Private Network: uma rede privada montada sobre uma rede partilhada, com endereços e tabelas próprios.',
     STP: 'Spanning Tree Protocol: bloqueia portas dos comutadores até sobrar uma árvore sem ciclos.',
+    BPDU: 'Bridge Protocol Data Unit: a mensagem do spanning tree, com a raiz, o custo até ela, quem envia e por que porta.',
+    BGP: 'Border Gateway Protocol: o protocolo com que os sistemas autónomos anunciam uns aos outros a que redes chegam.',
+    SDN: 'Software-Defined Networking: um controlador central decide as regras, e os switches só as aplicam.',
+    DSCP: 'Differentiated Services Code Point: campo do cabeçalho IP que marca o tipo de tráfego.',
     TOR: 'Top of Rack: o comutador no topo de cada bastidor de servidores de um centro de dados.',
     AP: 'Access Point (ponto de acesso): a estação base de uma rede Wi-Fi.',
     SSID: 'Service Set Identifier: o nome de uma rede Wi-Fi, anunciado pelo AP nas tramas beacon.',
@@ -13047,7 +13067,7 @@ STUDY.course({
     legend: ['▬ o pacote marca onde estás', 'cada salto gasta um TTL: no último já estás no servidor do exame'],
   },
   // Parte I do exame: 10 perguntas de 4 opções, certa +0,6 e errada −0,2 (um terço do valor de uma certa).
-  exam: { n: 10, min: 25, penalty: 1 / 3, desc: 'Como a Parte I do exame: 10 perguntas de escolha múltipla, 25 minutos, errada desconta 1/3 (−0,2 em 0,6). Usa primeiro as perguntas dos exames de 2023/24 a 2025/26, que não aparecem nos outros modos.' },
+  exam: { n: 10, min: 25, penalty: 1 / 3, desc: 'Como a Parte I do exame: 10 perguntas de escolha múltipla, 25 minutos, errada desconta 1/3 (−0,2 em 0,6). Usa primeiro as perguntas dos exames de 2023/24 a 2025/26 e outras novas, que não aparecem nos outros modos.' },
   verdict: { ok: 'ACK', ko: 'NAK' },
   logo: '<svg class="brand-mark" viewBox="0 0 30 30" aria-hidden="true"><rect x="3" y="6" width="24" height="18" rx="2" fill="none" stroke="currentColor" stroke-width="2"/><path d="M9 6v18M14 6v18" stroke="currentColor" stroke-width="2"/><rect x="16.5" y="10" width="7" height="10" fill="var(--token)"/></svg>',
 
@@ -13552,11 +13572,30 @@ STUDY.lessons('rc', [
   <li><b>Inter-AS</b>: <b>BGP</b>, o mesmo para todos: anuncia a alcançabilidade de prefixos entre AS e escolhe rotas por <b>políticas</b> (comerciais), não só por desempenho.</li></ul>
   <p>Por isso A pode usar RIP e B e C OSPF: lá dentro cada um decide; entre eles falam BGP.</p>`,
   key: 'Dentro de cada AS, cada um escolhe (RIP pequeno/DV, OSPF grande/LS). Entre AS, todos usam BGP.' },
+{ id: 'r-bgp', t: 'route', title: 'BGP: que rota escolher entre sistemas autónomos',
+  html: `<p>Cada AS anuncia aos vizinhos os prefixos a que sabe chegar. Não anuncia só uma distância: anuncia a <b>lista de AS</b> até lá, o <b>AS_PATH</b>. Por isso se chama <b>vetor de caminhos</b>.</p>
+  <ul><li>O AS 88 anuncia um prefixo ao AS 7018 com AS_PATH = 88. O AS 7018 acrescenta-se e anuncia ao AS 11: AS_PATH = 7018 88.</li>
+  <li>O <b>NEXT_HOP</b> também muda: é o router de fronteira por onde se entra no AS que fez o anúncio.</li>
+  <li>Os <b>anúncios</b> andam num sentido e os <b>dados</b> no contrário.</li>
+  <li><b>Ciclos</b>: se um AS vê o seu próprio número no AS_PATH, rejeita a rota.</li></ul>
+  <p><b>Escolher</b> entre várias rotas para o mesmo prefixo, por esta ordem:</p>
+  <ol><li>maior <b>LOCAL_PREF</b>, que o próprio AS define (dinheiro: prefere-se um cliente, que paga, a um par);</li>
+  <li><b>AS_PATH</b> mais curto;</li>
+  <li>saída mais próxima, pelo custo interno até ao router de fronteira. Chama-se <b>hot potato</b>: livra-se do pacote o mais cedo possível.</li></ol>
+  <p><b>Anunciar</b> também é uma decisão comercial. Um AS não anuncia a um par as rotas que aprendeu de outro par: ficaria a transportar de graça o tráfego entre os dois.</p>
+  <p><b>AS prepending</b>: um AS repete o seu número (88 88) num dos anúncios, para esse caminho parecer mais longo e o tráfego entrar pelo outro lado. Não é garantido: quem recebe olha primeiro para o seu LOCAL_PREF.</p>
+  <p><b>eBGP</b> corre entre routers de AS diferentes. <b>iBGP</b> leva as rotas aprendidas aos outros routers BGP do mesmo AS.</p>`,
+  key: 'Escolha: LOCAL_PREF maior, depois AS_PATH mais curto, depois saída mais próxima (hot potato). Ciclo = o meu AS já está no AS_PATH.' },
+
 { id: 'r-sdn', t: 'route', title: 'SDN: separar o controlo dos dados',
   html: `<p>Em vez de cada encaminhador decidir sozinho, um <b>controlador logicamente centralizado</b> vê a rede toda, corre as aplicações de rede (encaminhamento, balanceamento de carga, firewall) e instala regras nos equipamentos. Os encaminhadores/comutadores ficam só com o <b>plano de dados</b>.</p>
   <ul><li><b>Tabelas de fluxo</b> com regras <b>match + action</b>: o match pode olhar para campos de várias camadas (MAC, IP, portos); a ação pode ser encaminhar, descartar, modificar ou enviar ao controlador.</li>
   <li><b>OpenFlow</b>: o protocolo entre controlador e comutadores (interface “southbound”).</li>
   <li>Regras <b>reativas</b> (instaladas quando chega o primeiro pacote de um fluxo, que vai ao controlador) vs <b>proativas</b> (instaladas antes). Lab 7.</li></ul>
+  <p><b>Para que serve?</b> No encaminhamento tradicional, o caminho só depende do endereço de destino: mudar os pesos do OSPF muda-o para todo o tráfego. Com SDN, duas regras podem separar fluxos para o mesmo destino:</p>
+  <ul><li>prioridade 200, destino z e DSCP 8 (cópias de segurança): enviar para v;</li>
+  <li>prioridade 100, destino z: enviar para x.</li></ul>
+  <p>Se um pacote cumpre várias regras, aplica-se só a de <b>maior prioridade</b>. E se o controlador falhar, os switches continuam a usar as regras que já têm; só não recebem novas.</p>
   <p>Melhor? Mais flexível e programável, mas o controlador é um ponto crítico (desempenho, fiabilidade, segurança). Depende.</p>`,
   key: 'SDN: controlador centralizado com o plano de controlo; os encaminhadores só fazem o plano de dados (match + action).' },
 { id: 'r-mcast', t: 'route', title: 'Broadcast e multicast',
@@ -13596,7 +13635,8 @@ STUDY.lessons('rc', [
   <ul><li><b>ALOHA</b>: transmite logo. Simples, sem sincronização, mas uma trama enviada em t₀ colide com qualquer outra que comece entre t₀ − 1 e t₀ + 1 (em tempos de trama): muitas colisões.</li>
   <li><b>Slotted ALOHA</b>: tramas do mesmo tamanho e tempo dividido em slots de uma trama; só se começa no início de um slot, por isso os nós têm de estar <b>sincronizados</b>. Se houver colisão, todos a detetam, e cada nó retransmite em cada slot seguinte com probabilidade <b>p</b>, até conseguir. Um nó sozinho usa o canal todo; mas há slots perdidos em colisões e slots vazios (por azar, ninguém tenta).</li>
   <li><b>CSMA</b> (carrier sense): <b>escuta antes de falar</b>. Canal livre → transmite; ocupado → adia. Ainda há colisões, por causa do <b>atraso de propagação</b>: B pode começar antes de o sinal de A lhe chegar. E quando há colisão, o tempo da trama toda é desperdiçado.</li>
-  <li><b>CSMA/CD</b> (collision detection): continua a escutar <b>enquanto</b> transmite e aborta assim que deteta uma colisão, por isso desperdiça menos. Detetar é fácil com fios (compara o sinal enviado com o que está no fio) e difícil sem fios, onde o próprio sinal abafa os que chegam.</li></ul>`,
+  <li><b>CSMA/CD</b> (collision detection): continua a escutar <b>enquanto</b> transmite e aborta assim que deteta uma colisão, por isso desperdiça menos. Detetar é fácil com fios (compara o sinal enviado com o que está no fio) e difícil sem fios, onde o próprio sinal abafa os que chegam.</li></ul>
+  <p><b>Porque há um tamanho mínimo de trama no CSMA/CD?</b> Para dar pela colisão, o emissor ainda tem de estar a transmitir quando o sinal dela lhe chega. No pior caso, o sinal vai até ao nó mais distante e volta: <b>L / R ≥ 2 × d / v</b>. Exemplo: a 100 Mbit/s, com 400 m e 2×10⁸ m/s, a ida e volta demora 4 µs, e a trama tem de ter pelo menos 400 bits.</p>`,
   key: 'ALOHA: transmite logo. Slotted: só no início de um slot, retransmite com probabilidade p. CSMA: escuta antes. CSMA/CD: também escuta enquanto transmite e aborta.' },
 { id: 'l-backoff', t: 'lan', title: 'O algoritmo da Ethernet: CSMA/CD e recuo exponencial',
   html: `<ol><li>A placa de rede recebe o datagrama da camada de rede e cria a trama.</li>
@@ -13654,9 +13694,11 @@ STUDY.lessons('rc', [
   html: `<p>Inundar e aprender só funciona sem <b>ciclos</b>. Com um ciclo entre comutadores (muitas vezes posto de propósito, para redundância), uma trama inundada ou um broadcast dá voltas para sempre e multiplica-se, porque a trama Ethernet não tem TTL. E as tabelas baralham-se, porque o mesmo MAC chega por portas diferentes.</p>
   <p>O <b>Spanning Tree Protocol</b> (STP, IEEE 802.1D) bloqueia algumas portas até sobrar uma <b>árvore</b> que liga todos os comutadores sem ciclos:</p>
   <ol><li><b>Raiz</b>: o comutador com o <b>menor identificador</b>.</li>
-  <li>Cada outro comutador escolhe a sua <b>porta raiz</b>: a de menor custo total até à raiz (em empate, a que dá para o vizinho de menor identificador).</li>
+  <li>Cada outro comutador escolhe a sua <b>porta raiz</b>: a de menor custo total até à raiz (em empate, a que dá para o vizinho de menor identificador; se houver duas ligações a esse vizinho, a que chega à porta dele com menor número).</li>
   <li>Em cada ligação há uma <b>porta designada</b>: a do comutador que está mais perto da raiz (em empate, o de menor identificador). Todas as portas da raiz são designadas.</li>
   <li>As portas que não são raiz nem designadas ficam <b>bloqueadas</b>: não reencaminham tramas, mas continuam a ouvir as mensagens do STP.</li></ol>
+  <p>Os comutadores combinam isto com mensagens chamadas <b>BPDU</b>: (raiz, custo até à raiz, quem envia, porta de envio). No início cada um julga que é a raiz e anuncia (ele próprio, 0, ele próprio, porta). Quando ouve uma BPDU melhor (raiz menor; depois custo menor; depois emissor menor), atualiza a sua e passa a anunciá-la.</p>
+  <p>Exemplo: o comutador 35 está a 1 salto da raiz 25. Pela sua porta 36 anuncia <b>(25, 1, 35, 36)</b>. O custo é o do próprio 35, não o de quem recebe. Se o vizinho dessa ligação anunciar algo melhor, a porta 36 bloqueia; se não, é a designada.</p>
   <p>Se uma ligação da árvore falhar, o protocolo volta a correr e desbloqueia uma porta: a ligação redundante passa a ser usada.</p>`,
   key: 'Raiz = menor ID. Porta raiz = menor custo até à raiz. Porta designada (uma por ligação) = lado mais perto da raiz. As restantes ficam bloqueadas.' },
 { id: 'l-vlan', t: 'lan', title: 'VLANs e virtualização de redes',
@@ -13708,7 +13750,9 @@ STUDY.lessons('rc', [
   <ol><li>Faz um <b>scan</b> dos canais, à escuta de <b>tramas beacon</b>, que cada AP envia periodicamente com o seu nome (<b>SSID</b>) e o seu endereço MAC.</li>
   <li>Escolhe o AP a que se quer associar.</li>
   <li>Pode haver uma fase de <b>autenticação</b>.</li>
-  <li>Corre tipicamente <b>DHCP</b> para obter um endereço IP na sub-rede do AP.</li></ol>`,
+  <li>Corre tipicamente <b>DHCP</b> para obter um endereço IP na sub-rede do AP.</li></ol>
+  <p><b>Três endereços MAC</b>: numa trama de A para C através do AP vão o do AP (quem a recebe no ar), o de A (quem a envia) e o de C (o destino final). O AP usa este último na trama Ethernet que põe na rede com fios.</p>
+  <p><b>O débito adapta-se ao sinal</b>: uma estação com sinal fraco recebe mais devagar e ocupa o canal mais tempo. Com tramas iguais para uma estação a 10 Mbit/s e outra a 2 Mbit/s, a média não é 6: é 2L / (L/10 + L/2) ≈ 3,3 Mbit/s.</p>`,
   key: 'Todas as 802.11 usam CSMA/CA e têm os dois modos. Associar: beacon (SSID e MAC) → escolher o AP → autenticação → DHCP.' },
 { id: 'w-csmaca', t: 'wifi', title: 'CSMA/CA: evitar colisões',
   html: `<p>No 802.11 também se <b>escuta antes de transmitir</b> (CSMA), mas não há deteção de colisões:</p>
@@ -13721,6 +13765,11 @@ STUDY.lessons('rc', [
   <li>Se não chegar o <b>ACK</b>, aumenta o intervalo do recuo aleatório e repete o passo 2.</li></ol>
   <p><b>Recetor</b>: se a trama chegou bem, envia um <b>ACK</b> depois de <b>SIFS</b>. SIFS é mais curto do que DIFS, por isso o ACK passa à frente de quem está à espera para transmitir.</p>
   <p>O ACK é preciso por causa do terminal escondido: o emissor não consegue ouvir se houve colisão, e sem ACK presume que a trama se perdeu.</p>
+  <p><b>A conta do exame</b> (sem contar DIFS, SIFS e ACKs). O AP transmite dos 0 aos 100 µs. A tem uma trama aos 50, com recuo 80. B tem uma aos 150, que dura 150.</p>
+  <ul><li>A encontra o canal ocupado: o recuo começa a contar aos 100.</li>
+  <li>B, aos 150, encontra o canal <b>livre</b>: transmite logo, sem recuo, até aos 300.</li>
+  <li>A já contou 50 e <b>pára</b>. Faltam 30, que conta a partir dos 300: começa aos 330.</li>
+  <li>Se A e B não se ouvissem, A não parava: começava aos 180, por cima de B, e perdiam-se as duas tramas.</li></ul>
   <p>Diferença para a Ethernet: com o canal ocupado, no CSMA/CD o nó transmite assim que o canal fica livre; no CSMA/CA espera um tempo aleatório. Se vários nós esperassem pelo fim da mesma trama, começariam todos ao mesmo tempo, e sem CD cada colisão desperdiça tramas inteiras.</p>`,
   key: 'Livre durante DIFS → transmite a trama toda. Ocupado → recuo aleatório (só desconta com o canal livre). Recetor: ACK após SIFS. Sem ACK → recuo maior e repete.' },
 { id: 'w-rts', t: 'wifi', title: 'RTS/CTS: reservar o canal',
@@ -13785,8 +13834,8 @@ STUDY.questions('rc', [
   e: 'TDM: fatias de tempo em rotação. **FDM**: cada canal tem a sua **banda de frequências** em permanência.' },
 { id: 'net-10', t: 'net', l: 1, les: 'n-sf',
   q: 'O que descreve o conceito de “store-and-forward”?',
-  o: ['O encaminhador tem de receber o pacote completo antes de o enviar na ligação seguinte', 'A acumulação de dados no canal devido ao tempo de propagação entre os nós', 'A acumulação de dados pelo emissor enquanto se estabelece um circuito', 'A acumulação de dados no buffer devido ao tempo de transmissão dos bits'], a: 0, src: 'Exame 2022/23, P2 e 2020/21, 2.ª época, P4',
-  e: 'Store-and-forward: **guardar o pacote todo, depois reenviar**. Por isso o tempo L/R paga-se em cada ligação.' },
+  o: ['O encaminhador tem de receber o pacote completo antes de o enviar na ligação seguinte', 'A acumulação de dados no canal devido ao tempo de propagação entre os nós', 'A acumulação de dados pelo emissor enquanto se estabelece um circuito', 'A acumulação de dados no buffer devido ao tempo de transmissão dos bits'], a: 0, src: 'Exame 2022/23, P2',
+  e: 'Store-and-forward: **guardar o pacote todo, depois reenviar**. Por isso o tempo L/R paga-se em cada ligação. Também saiu em 2020/21 (2.ª época, P4).' },
 { id: 'net-11', t: 'net', l: 1, les: 'n-delay',
   q: 'Que atraso depende da distância entre os nós e da velocidade do sinal no meio?',
   o: ['Propagação (d/v)', 'Transmissão (L/R)', 'Fila', 'Processamento'], a: 0,
@@ -13884,32 +13933,32 @@ STUDY.questions('rc', [
   o: ['1000', '8000', '1024', '125'], a: 0,
   e: '1 kByte = 8 kbit. 8 Mbit / 8 kbit = **1000 pacotes**.',
   w: { 1: '8000 seria com pacotes de 1 kbit. Converte bytes para bits.' } },
-{ id: 'net-41', t: 'net', l: 3, les: 'n-sf', calc: true, ch: 'sf-2122', step: '2/4',
+{ id: 'net-41', t: 'net', l: 3, les: 'n-sf', src: 'Exame 2021/22, Parte II.1', calc: true, ch: 'sf-2122', step: '2/4',
   q: 'A envia a B 8 Mbit em pacotes de 1 kByte, por ligações de 1 Gbit/s. Qual é o tempo de transmissão de um pacote numa ligação?',
   o: ['8 µs', '1 µs', '8 ms', '0,8 µs'], a: 0,
   e: 'L/R = 8000 / 10⁹ = **8 µs**.' },
-{ id: 'net-42', t: 'net', l: 3, les: 'n-sf', calc: true, ch: 'sf-2122', step: '3/4',
+{ id: 'net-42', t: 'net', l: 3, les: 'n-sf', src: 'Exame 2021/22, Parte II.1', calc: true, ch: 'sf-2122', step: '3/4',
   q: 'A envia a B 1000 pacotes por um caminho com dois encaminhadores (store-and-forward); cada pacote demora L/R = 8 µs a transmitir em cada ligação. Quanto tempo extra paga o último pacote por causa do store-and-forward?',
   d: sfDiagram(['A', 'R1', 'R2', 'B'], 3, 0.25, { l: 'N·t + 2·t + prop' }),
   o: ['16 µs (2 retransmissões)', '24 µs (3 retransmissões)', '8 µs (1 retransmissão)', '0, porque a propagação domina'], a: 0,
   e: 'Há 3 ligações (A-R1, R1-R2, R2-B). O emissor transmite tudo na primeira; o último pacote ainda é retransmitido em **2** encaminhadores: 2 × 8 = **16 µs**.',
   w: { 1: 'A primeira transmissão já está contada em N·L/R. Só contam os encaminhadores (ligações − 1).' } },
-{ id: 'net-43', t: 'net', l: 4, les: 'n-sf', calc: true, ch: 'sf-2122', step: '4/4',
+{ id: 'net-43', t: 'net', l: 4, les: 'n-sf', src: 'Exame 2021/22, Parte II.1', calc: true, ch: 'sf-2122', step: '4/4',
   q: 'A envia a B 1000 pacotes por um caminho com dois encaminhadores (store-and-forward); L/R = 8 µs por ligação e RTT = 1 ms. Quando recebe B o último bit?',
   o: ['8,516 ms', '9,016 ms', '8,016 ms', '8,524 ms'], a: 0,
   e: 't = N·L/R + 2·L/R + RTT/2 = 8 ms + 0,016 ms + 0,5 ms = **8,516 ms**.',
   w: { 1: 'A propagação de ida é RTT/2 = 0,5 ms, não o RTT inteiro.', 3: 'Contaste 3 retransmissões; com 2 encaminhadores são 2.' } },
 
 /* problema guiado 2: exame 2022/23, Parte II.1 (ligações com ritmos diferentes) */
-{ id: 'net-45', t: 'net', l: 3, les: 'n-sf', calc: true, ch: 'sf-2223', step: '1/3', src: 'Exame 2022/23 e 2021/22 2.ª época, Parte II.1',
+{ id: 'net-45', t: 'net', l: 3, les: 'n-sf', calc: true, ch: 'sf-2223', step: '1/3', src: 'Exame 2022/23, Parte II.1',
   q: 'A envia a B um ficheiro de 2 Mbyte pelo caminho A-X-Y-B, em pacotes de 10 kbit. Passo 1: quantos pacotes?',
   o: ['1600', '200', '2000', '160'], a: 0,
-  e: '2 Mbyte = 16 Mbit. 16 Mbit / 10 kbit = **1600 pacotes**.' },
-{ id: 'net-46', t: 'net', l: 3, les: 'n-sf', calc: true, ch: 'sf-2223', step: '2/3',
+  e: '2 Mbyte = 16 Mbit. 16 Mbit / 10 kbit = **1600 pacotes**. O mesmo problema saiu em 2021/22 (2.ª época, Parte II.1).' },
+{ id: 'net-46', t: 'net', l: 3, les: 'n-sf', src: 'Exame 2022/23, Parte II.1', calc: true, ch: 'sf-2223', step: '2/3',
   q: 'A envia a B um ficheiro pelo caminho A-X-Y-B, em pacotes de 10 kbit; (A,X) e (Y,B) a 100 Mbit/s, (X,Y) a 10 Mbit/s. Que ligação manda no tempo total, e quanto demora um pacote nela?',
   o: ['(X,Y), 1 ms por pacote', '(A,X), 0,1 ms por pacote', '(Y,B), 0,1 ms por pacote', 'Todas por igual, 0,4 ms'], a: 0,
   e: 'O gargalo é (X,Y): 10⁴ / 10⁷ = **1 ms** por pacote. Nas outras, 0,1 ms. Os pacotes chegam a X mais depressa do que X os consegue escoar: fazem fila e saem ao ritmo do gargalo.' },
-{ id: 'net-47', t: 'net', l: 4, les: 'n-sf', calc: true, ch: 'sf-2223', step: '3/3',
+{ id: 'net-47', t: 'net', l: 4, les: 'n-sf', src: 'Exame 2022/23, Parte II.1', calc: true, ch: 'sf-2223', step: '3/3',
   q: 'A envia a B 1600 pacotes pelo caminho A-X-Y-B; cada pacote demora 0,1 ms em (A,X), 1 ms em (X,Y) e 0,1 ms em (Y,B), e o RTT é 2 ms. Qual é o tempo total até B receber tudo?',
   o: ['1601,2 ms', '1602,2 ms', '1920,0 ms', '161,2 ms'], a: 0,
   e: 'O 1.º pacote chega a X em 0,1 ms; X despeja os 1600 a 1 ms cada (1600 ms); o último ainda gasta 0,1 ms em (Y,B); + propagação RTT/2 = 1 ms. t = 0,1 + 1600 + 0,1 + 1 = **1601,2 ms**.',
@@ -13920,17 +13969,17 @@ STUDY.questions('rc', [
   q: 'Ficheiro de 200 kbit de A para B pelo caminho A-X-Y-B, pacotes de 10 kbit. (A,X) e (Y,B) a 40 Mbit/s, (X,Y) a 10 Mbit/s. Passo 1: tempo de transmissão de um pacote em cada ligação?',
   o: ['0,25 ms; 1 ms; 0,25 ms', '0,4 ms; 1 ms; 0,4 ms', '0,25 ms em todas', '2,5 ms; 10 ms; 2,5 ms'], a: 0,
   e: '10⁴ / 4×10⁷ = **0,25 ms**; 10⁴ / 10⁷ = **1 ms**.' },
-{ id: 'net-49', t: 'net', l: 4, les: 'n-sf', calc: true, ch: 'sf-2021', step: '2/2',
+{ id: 'net-49', t: 'net', l: 4, les: 'n-sf', src: 'Exame 2020/21, 2.ª época, Parte II.1', calc: true, ch: 'sf-2021', step: '2/2',
   q: 'A envia a B 20 pacotes pelo caminho A-X-Y-B; cada pacote demora 0,25 ms em (A,X), 1 ms em (X,Y) e 0,25 ms em (Y,B). Desprezando propagação e processamento, quanto tempo passa desde o 1.º bit em A até ao último bit em B?',
   o: ['20,5 ms', '30 ms', '21,25 ms', '20 ms'], a: 0,
   e: 't = 0,25 (1.º pacote até X) + 20 × 1 (X escoa tudo ao ritmo do gargalo) + 0,25 (último de Y a B) = **20,5 ms**.',
   w: { 1: '30 ms = 20 × (0,25 + 1 + 0,25): os pacotes avançam em paralelo nas várias ligações.' } },
 
 /* --- nível 4: exames antigos --- */
-{ id: 'net-50', t: 'net', l: 4, les: 'n-delay', src: 'Exame 2022/23 e 2021/22, P3',
+{ id: 'net-50', t: 'net', l: 4, les: 'n-delay', src: 'Exame 2022/23, P3',
   q: 'A e B estão ligados por uma ligação de R bit/s, a d metros, com velocidade de propagação v m/s. Como é afetado o RTT se o tamanho dos pacotes duplicar?',
   o: ['Mantém-se igual', 'Duplica', 'Diminui para metade', 'Aumenta 50%'], a: 0,
-  e: 'RTT = 2·d/v (propagação). O tamanho L só afeta a **transmissão** L/R.' },
+  e: 'RTT = 2·d/v (propagação). O tamanho L só afeta a **transmissão** L/R. Também saiu em 2021/22 (P3).' },
 { id: 'net-51', t: 'net', l: 4, les: 'n-sf', calc: true, src: 'Exame 2020/21, Parte II.2',
   q: 'A e B estão ligados a 100 Mbit/s por um caminho com dois encaminhadores; a propagação de A a B é 1 ms. A envia 40 kbit em pacotes de 10 kbit. Em que instante B recebe o último bit?',
   o: ['1,6 ms', '1,4 ms', '2,2 ms', '1,7 ms'], a: 0,
@@ -13941,10 +13990,10 @@ STUDY.questions('rc', [
   o: ['22,24 ms', '24,24 ms', '22,32 ms', '20,24 ms'], a: 0,
   e: 'L = 16 kbit, N = 4 Mbit / 16 kbit = 250. L/R = 16 000 / 2×10⁸ = 80 µs. t = 250 × 0,08 + 3 × 0,08 + 2 = 20 + 0,24 + 2 = **22,24 ms**.',
   w: { 1: 'Somaste o RTT inteiro; a ida é RTT/2 = 2 ms.', 2: 'Com 3 encaminhadores são 3 retransmissões (0,24 ms), não 4.' } },
-{ id: 'net-53', t: 'net', l: 4, les: 'n-switch', src: 'Exame 2021/22, P2 (adaptada)',
+{ id: 'net-53', t: 'net', l: 4, les: 'n-sf',
   q: 'Porque é que, com o mesmo ritmo de ligação, enviar um ficheiro grande partido em pacotes chega mais cedo do que enviá-lo como uma só mensagem enorme, quando há encaminhadores pelo meio?',
   o: ['Os pacotes avançam em paralelo em ligações diferentes (pipelining)', 'Os pacotes pequenos propagam-se mais depressa no meio físico', 'Os encaminhadores não usam store-and-forward para pacotes pequenos', 'Não chega mais cedo: o tempo total é sempre exatamente o mesmo'], a: 0,
-  e: 'Com uma mensagem única de tamanho F, cada encaminhador espera os F bits todos: t ≈ M·F/R. Com pacotes, enquanto um pacote está na ligação 2 o seguinte já está na ligação 1: t ≈ F/R + (M−1)·L/R.' },
+  e: 'Seja F o tamanho do ficheiro, L o de um pacote, R o ritmo e M o número de ligações. Com uma mensagem única, cada encaminhador espera os F bits todos: t ≈ M × F/R. Com pacotes, enquanto um vai na ligação 2, o seguinte já vai na ligação 1: t ≈ F/R + (M − 1) × L/R.' },
 ]);
 
 /* --- courses/rc/questions/sock.js --- */
@@ -14004,7 +14053,7 @@ STUDY.questions('rc', [
   e: 'O servidor UDP tem **um** socket; cada recvfrom() devolve um datagrama e o endereço de **quem** o enviou, que pode ser um cliente diferente de cada vez.' },
 { id: 'sk-23', t: 'sock', l: 2, les: 's-api',
   q: 'Um cliente UDP envia uma mensagem com sendto(). Qual é a afirmação verdadeira?',
-  o: ['Chega completa (com erros detetados) ou não chega nada', 'Chega garantidamente ao destino, mas pode ter erros', 'Pode ser recebida só uma parte da mensagem enviada', 'É dividida em vários segmentos UDP se for grande'], a: 0, src: 'Exame 2020/21, 2.ª época, P3',
+  o: ['Chega inteira, talvez com erros, ou não chega', 'Chega garantidamente ao destino, mas pode ter erros', 'Pode ser recebida só uma parte da mensagem enviada', 'É dividida em vários segmentos UDP se for grande'], a: 0, src: 'Exame 2020/21, 2.ª época, P3',
   e: 'UDP preserva as fronteiras das mensagens: **um sendto() = um datagrama**, entregue inteiro ou perdido. Não há garantia de entrega.' },
 { id: 'sk-24', t: 'sock', l: 2, les: 's-api',
   q: 'Uma aplicação faz dois write() seguidos num socket TCP, de 100 bytes cada. O que pode acontecer?',
@@ -14041,11 +14090,11 @@ STUDY.questions('rc', [
   q: 'Servidor com ficheiro de 1 Gbit para 4 estações; servidor e estações com ligações de 200 Mbit/s. Passo 1: quanto tempo leva o servidor a enviar UMA cópia (F/u_s)?',
   o: ['5 s', '0,2 s', '20 s', '4 s'], a: 0,
   e: 'F/u_s = 10⁹ / 2×10⁸ = **5 s**. Em P2P o servidor tem de enviar pelo menos uma cópia inteira.' },
-{ id: 'sk-41', t: 'sock', l: 3, les: 's-p2p', calc: true, ch: 'p2p-2122', step: '2/3',
+{ id: 'sk-41', t: 'sock', l: 3, les: 's-p2p', src: 'Exame 2021/22, Parte II.2', calc: true, ch: 'p2p-2122', step: '2/3',
   q: 'Um ficheiro de F = 1 Gbit é distribuído a N = 4 estações; servidor e estações têm u_s = u_i = 200 Mbit/s de upload. Quanto vale N·F/(u_s + Σu_i)?',
   o: ['4 s', '5 s', '20 s', '0,8 s'], a: 0,
   e: 'u_s + Σu_i = 200 + 4×200 = 1000 Mbit/s. N·F = 4 Gbit. 4×10⁹ / 10⁹ = **4 s**.' },
-{ id: 'sk-42', t: 'sock', l: 3, les: 's-p2p', calc: true, ch: 'p2p-2122', step: '3/3',
+{ id: 'sk-42', t: 'sock', l: 3, les: 's-p2p', src: 'Exame 2021/22, Parte II.2', calc: true, ch: 'p2p-2122', step: '3/3',
   q: 'Distribuição P2P de um ficheiro a 4 estações, com F/u_s = 5 s, F/d_min = 5 s e N·F/(u_s+Σu_i) = 4 s. Qual é o tempo mínimo até todas as estações terem o ficheiro? E se fosse cliente-servidor?',
   o: ['5 s em P2P; 20 s em cliente-servidor', '4 s em P2P; 20 s em cliente-servidor', '14 s em P2P; 20 s em cliente-servidor', '5 s em ambos'], a: 0,
   e: 'D_P2P = **max**(5, 5, 4) = **5 s**. Cliente-servidor: max(N·F/u_s, F/d_min) = max(20, 5) = **20 s**.',
@@ -14086,7 +14135,7 @@ STUDY.questions('rc', [
   q: 'Que protocolo de transporte e que porto usa o HTTP (até à versão 2)?',
   o: ['TCP, porto 80', 'UDP, porto 80', 'TCP, porto 25', 'UDP, porto 53'], a: 0,
   e: 'HTTP corre sobre **TCP, porto 80** (HTTPS: 443). Só o HTTP/3 muda: usa QUIC, que corre sobre UDP.' },
-{ id: 'ht-02', t: 'http', l: 1, les: 'h-basics',
+{ id: 'ht-02', t: 'http', l: 1, les: 'h-basics', k: 'rc-state',
   q: 'Qual destas afirmações é verdadeira?',
   o: ['O HTTP não guarda estado sobre os clientes (é stateless)', 'O FTP não guarda estado sobre os clientes (é stateless)', 'Todos os protocolos sobre TCP guardam estado (são stateful)', 'O servidor HTTP guarda o histórico de pedidos de cada cliente'], a: 0, src: 'Exame 2020/21, P5',
   e: 'O servidor HTTP responde a cada pedido sem se lembrar dos anteriores. O **FTP** guarda estado (utilizador, diretoria atual). Para dar memória ao HTTP usam-se **cookies**.' },
@@ -14105,7 +14154,7 @@ STUDY.questions('rc', [
 { id: 'ht-06', t: 'http', l: 1, les: 'h-cookie',
   q: 'Em que mensagem é que o servidor atribui um cookie ao browser?',
   o: ['Na resposta HTTP, com o cabeçalho Set-Cookie', 'No pedido HTTP, com o cabeçalho Cookie', 'Numa resposta DNS, junto com o endereço IP', 'No handshake TCP, no segmento SYN+ACK'], a: 0,
-  e: '**Set-Cookie** vai na **resposta**; daí em diante o browser junta **Cookie: &lt;id&gt;** a cada pedido para esse site.' },
+  e: '**Set-Cookie** vai na **resposta**; daí em diante o browser junta **Cookie: id** a cada pedido para esse site.' },
 { id: 'ht-07', t: 'http', l: 1, les: 'h-cache',
   q: 'Para que serve uma cache web (proxy) numa instituição?',
   o: ['Reduzir o atraso para os clientes e o tráfego na ligação de acesso', 'Encriptar todo o tráfego web que sai da instituição', 'Traduzir os nomes dos sites em endereços IP mais depressa', 'Atribuir endereços IP aos computadores da instituição'], a: 0,
@@ -14139,7 +14188,7 @@ STUDY.questions('rc', [
   e: 'Há uma **dependência**: os objetos referenciados só são conhecidos depois de o HTML chegar. Por isso, em qualquer versão, o base custa sempre pelo menos um RTT antes dos outros.' },
 { id: 'ht-24', t: 'http', l: 2, les: 'h-ver',
   q: 'Que afirmação sobre as versões do HTTP é verdadeira?',
-  o: ['O HTTP/2 mantém a semântica do 1.1, muda o transporte e permite push', 'O HTTP/1.0 usa sempre ligações não persistentes, sem forma de mudar', 'O HTTP/3 continua a usar TCP, mas com as ligações sempre encriptadas', 'O HTTP/2 deixou de usar GET e passou a usar só POST e PUSH'], a: 0, src: 'Exame 2020/21, 2.ª época, P5',
+  o: ['O HTTP/2 mantém a semântica do 1.1, muda o formato e permite push', 'O HTTP/1.0 usa sempre ligações não persistentes, sem forma de mudar', 'O HTTP/3 continua a usar TCP, mas com as ligações sempre encriptadas', 'O HTTP/2 deixou de usar GET e passou a usar só POST e PUSH'], a: 0, src: 'Exame 2020/21, 2.ª época, P5',
   e: 'HTTP/2: **mesma semântica**, mensagens binárias divididas em tramas multiplexadas, **push**. O HTTP/1.0 pode ser persistente com Connection: keep-alive. O HTTP/3 usa QUIC sobre **UDP**.',
   w: { 1: 'O cabeçalho Connection: keep-alive torna uma ligação HTTP/1.0 persistente.', 2: 'O HTTP/3 corre sobre QUIC, que usa UDP.' } },
 { id: 'ht-25', t: 'http', l: 2, les: 'h-ver',
@@ -14180,26 +14229,26 @@ STUDY.questions('rc', [
   q: 'Página com objeto base de 3000 B e uma imagem de 7500 B, HTTP/1.1 (persistente, sem pipelining), RTT 10 ms, 10 Mbit/s. Passo 1: tempos de transmissão do base e da imagem?',
   o: ['2,4 ms e 6 ms', '0,3 ms e 0,75 ms', '24 ms e 60 ms', '3 ms e 7,5 ms'], a: 0,
   e: '3000 × 8 / 10⁷ = **2,4 ms**; 7500 × 8 / 10⁷ = **6 ms**.' },
-{ id: 'ht-35', t: 'http', l: 3, les: 'h-persist', calc: true, ch: 'web-2021', step: '2/2',
+{ id: 'ht-35', t: 'http', l: 3, les: 'h-persist', src: 'Exame 2020/21, Parte III.3.1', calc: true, ch: 'web-2021', step: '2/2',
   q: 'Página com objeto base e uma imagem, HTTP/1.1 persistente sem pipelining e sem slow start; t_base = 2,4 ms, t_img = 6 ms, RTT = 10 ms. Qual é o atraso total até a página estar recebida?',
   o: ['38,4 ms', '48,4 ms', '28,4 ms', '30 ms'], a: 0,
   e: '1 RTT (TCP) + 1 RTT + t_base (base) + 1 RTT + t_img (imagem) = 3 × 10 + 2,4 + 6 = **38,4 ms**.',
   w: { 1: 'Contaste um RTT a mais: numa ligação persistente a imagem não precisa de abrir outra ligação TCP.' } },
 { id: 'ht-36', t: 'http', l: 3, les: 'h-cache', code: HTTP_TRACE, src: 'Exame 2021/22, 2.ª época, Parte III.2.2',
-  q: 'Captura do Wireshark (acima). Qual é a dimensão do documento pedido, e quando foi alterado pela última vez?',
+  q: 'Captura do Wireshark (abaixo). Qual é a dimensão do documento pedido, e quando foi alterado pela última vez?',
   o: ['7524 bytes; Fri, 28 Jan 2022 14:29:59 GMT', '1460 bytes; Wed, 02 Feb 2022 15:14:36 GMT', '7524 bytes; Wed, 02 Feb 2022 15:14:36 GMT', '721 bytes; Fri, 28 Jan 2022'], a: 0,
   e: '**Content-Length: 7524**. A última alteração é o **Last-Modified**; o Date é só a hora da resposta.',
   w: { 2: 'Date é quando a resposta foi gerada; a última modificação está em Last-Modified.' } },
-{ id: 'ht-37', t: 'http', l: 3, les: 'h-ver', code: HTTP_TRACE,
-  q: 'Captura do Wireshark (acima): a sessão é persistente?',
+{ id: 'ht-37', t: 'http', l: 3, les: 'h-ver', src: 'Exame 2021/22, 2.ª época, Parte III.2.2c', code: HTTP_TRACE,
+  q: 'Captura do Wireshark (abaixo): a sessão é persistente?',
   o: ['Sim: é HTTP/1.0, mas com Connection: keep-alive', 'Não: o HTTP/1.0 nunca é persistente', 'Sim, porque o pedido é HTTP/1.1 e o servidor tem de obedecer', 'Não se consegue saber'], a: 0,
   e: 'O servidor responde em **HTTP/1.0**, mas com **Connection: Keep-Alive** (e Keep-Alive: timeout=5, max=100): a ligação fica aberta para mais pedidos.' },
-{ id: 'ht-38', t: 'http', l: 3, les: 'h-cache', code: HTTP_TRACE,
-  q: 'Captura do Wireshark (acima): que cabeçalho deve o cliente incluir num novo pedido para só receber o documento se tiver sido alterado?',
+{ id: 'ht-38', t: 'http', l: 3, les: 'h-cache', src: 'Exame 2021/22, 2.ª época, Parte III.2.2d', code: HTTP_TRACE,
+  q: 'Captura do Wireshark (abaixo): que cabeçalho deve o cliente incluir num novo pedido para só receber o documento se tiver sido alterado?',
   o: ['If-Modified-Since: Fri, 28 Jan 2022 14:29:59 GMT', 'Last-Modified: Fri, 28 Jan 2022 14:29:59 GMT', 'Date: Wed, 02 Feb 2022 15:14:36 GMT', 'Cache-Control: no-cache, max-age=0'], a: 0,
   e: '**GET condicional** com **If-Modified-Since** = o Last-Modified que recebeu. Last-Modified é um cabeçalho de **resposta**.' },
-{ id: 'ht-39', t: 'http', l: 3, les: 'h-basics', calc: true, code: HTTP_TRACE,
-  q: 'Captura do Wireshark (acima): quantos bytes da resposta HTTP vão no 1.º segmento TCP?',
+{ id: 'ht-39', t: 'http', l: 3, les: 'h-basics', src: 'Exame 2021/22, 2.ª época, Parte III.2.2e', calc: true, code: HTTP_TRACE,
+  q: 'Captura do Wireshark (abaixo): quantos bytes da resposta HTTP vão no 1.º segmento TCP?',
   o: ['1460', '1461', '7524', '721'], a: 0,
   e: 'Seq = 1 e o próximo é 1461 → este segmento leva **1461 − 1 = 1460 bytes** (o MSS típico em Ethernet). O 721 é o ACK: o cliente já enviou 720 bytes (o pedido).' },
 /* --- nível 4: exames antigos --- */
@@ -14212,7 +14261,7 @@ STUDY.questions('rc', [
   q: 'Um cliente HTTP/1.1 sem sessões paralelas descarrega uma página base e N imagens. Quanto poupa ao usar pipelining?',
   o: ['(N−1) RTT', 'N RTT', '(2N−1) RTT', '2 RTT'], a: 0,
   e: 'Sem pipelining as N imagens custam N RTT (uma de cada vez). Com pipelining custam **1 RTT** no total. Poupa **N − 1**.' },
-{ id: 'ht-52', t: 'http', l: 4, les: 'h-ver', calc: true, src: 'Exame 2022/23, Parte II.2',
+{ id: 'ht-52', t: 'http', l: 4, les: 'h-ver', k: 'rc-http', calc: true, src: 'Exame 2022/23, Parte II.2',
   q: 'Cliente HTTP/1.1 sem sessões paralelas, com pipelining, descarrega uma página base que referencia 2 imagens. Quanto tempo demora (tH, tI1, tI2 = transmissões)? E com HTTP/2 e server push?',
   o: ['3 RTT + tH + tI1 + tI2; HTTP/2: 2 RTT + tH + tI1 + tI2', '4 RTT + tH + tI1 + tI2; HTTP/2: 3 RTT + tH + tI1 + tI2', '6 RTT + tH + tI1 + tI2; HTTP/2: 2 RTT + tH + tI1 + tI2', '3 RTT + tH + tI1 + tI2; HTTP/2: 3 RTT + tH + tI1 + tI2'], a: 0,
   e: 'TCP (1 RTT) + base (1 RTT) + as duas imagens em pipelining (1 RTT) = **3 RTT** + transmissões. Com HTTP/2 o servidor pode **empurrar** as imagens logo a seguir ao base: **2 RTT**.' },
@@ -14310,19 +14359,19 @@ STUDY.questions('rc', [
 
 /* --- nível 3: ler uma sessão SMTP --- */
 { id: 'dn-20', t: 'dns', l: 3, les: 'd-mail', code: SMTP_TRACE,
-  q: 'Sessão SMTP capturada (acima). Qual é o servidor de correio, e em que porto TCP está?',
+  q: 'Sessão SMTP capturada (abaixo). Qual é o servidor de correio, e em que porto TCP está?',
   o: ['mail.ist.pt, porto 25', 'portatil.casa.pt, porto 25', 'mail.ist.pt, porto 110', 'ist.pt, porto 53'], a: 0,
   e: 'O servidor apresenta-se na primeira linha: **220 mail.ist.pt**. SMTP usa o porto **25**. portatil.casa.pt é o cliente (HELO).' },
 { id: 'dn-21', t: 'dns', l: 3, les: 'd-mail', code: SMTP_TRACE,
-  q: 'Sessão SMTP capturada (acima): quais são os comandos SMTP usados?',
+  q: 'Sessão SMTP capturada (abaixo): quais são os comandos SMTP usados?',
   o: ['HELO, MAIL FROM, RCPT TO, DATA, QUIT', 'HELO, MAIL FROM, RCPT TO, From, To, Subject, QUIT', '220, 250, 354, 221', 'HELO, DATA, QUIT'], a: 0,
   e: 'Comandos: **HELO, MAIL FROM, RCPT TO, DATA, QUIT**. From:, To:, Subject: são **cabeçalhos** dentro de DATA; 220, 250, 354, 221 são **respostas** do servidor.' },
 { id: 'dn-22', t: 'dns', l: 3, les: 'd-mail', code: SMTP_TRACE,
-  q: 'Sessão SMTP capturada (acima): há dois RCPT TO mas o cabeçalho To: só tem o Rui. Porquê?',
+  q: 'Sessão SMTP capturada (abaixo): há dois RCPT TO mas o cabeçalho To: só tem o Rui. Porquê?',
   o: ['O segundo foi posto em Bcc: é entregue, mas não aparece no cabeçalho', 'O servidor rejeitou o segundo destinatário com uma resposta de erro', 'É um erro do cliente: o email acaba por chegar só ao Rui', 'O cabeçalho To: só mostra o primeiro destinatário do envelope'], a: 0,
   e: 'Os dois receberam 250 OK, por isso ambos recebem o email. O segundo não está no cabeçalho: foi enviado em **Bcc**.' },
 { id: 'dn-23', t: 'dns', l: 3, les: 'd-mail', code: SMTP_TRACE,
-  q: 'Sessão SMTP capturada (acima): como sabe o servidor onde acaba a mensagem?',
+  q: 'Sessão SMTP capturada (abaixo): como sabe o servidor onde acaba a mensagem?',
   o: ['Por uma linha só com “.”', 'Pelo comando QUIT', 'Pelo cabeçalho Content-Length', 'Pelo fecho da ligação TCP'], a: 0,
   e: 'Depois de **DATA** (resposta 354), a mensagem termina com **CRLF . CRLF**: uma linha só com um ponto. Só depois vem o 250 e o QUIT.' },
 
@@ -14379,7 +14428,7 @@ STUDY.questions('rc', [
 { id: 'dn-44', t: 'dns', l: 4, les: 'd-rr',
   q: 'Tabela de RR: www.rc.ulisboa.pt CNAME lab.rc.ulisboa.pt | lab.rc.ulisboa.pt A 193.136.138.76 | rc.ulisboa.pt NS ns.rc.ulisboa.pt | ns.rc.ulisboa.pt A 193.136.138.65. Qual é verdadeira?',
   d: { tbl: { h: ['Nome', 'Tipo', 'Valor'], r: [['www.rc.ulisboa.pt', 'CNAME', 'lab.rc.ulisboa.pt'], ['lab.rc.ulisboa.pt', 'A', '193.136.138.76'], ['rc.ulisboa.pt', 'NS', 'ns.rc.ulisboa.pt'], ['ns.rc.ulisboa.pt', 'A', '193.136.138.65']] } },
-  o: ['www e lab.rc.ulisboa.pt referem-se à mesma máquina', 'O IP de www.rc.ulisboa.pt é 193.136.138.65', 'O IP do servidor de nomes de rc.ulisboa.pt é 193.136.138.76', 'www.rc.ulisboa.pt é o nome canónico de lab.rc.ulisboa.pt'], a: 0, src: 'Exame 2020/21, 2.ª época, P8',
+  o: ['www e lab.rc.ulisboa.pt referem-se à mesma máquina', 'O IP de www.rc.ulisboa.pt é 193.136.138.65', 'O IP do servidor de nomes de rc.ulisboa.pt é 193.136.138.76', 'www.rc.ulisboa.pt é o nome canónico de lab.rc.ulisboa.pt'], a: 0, src: 'Exame 2020/21, 2.ª época, P7',
   e: 'www é um **alias** (CNAME) de lab: a mesma máquina, IP **193.136.138.76**. O servidor de nomes é ns.rc.ulisboa.pt, com IP .65.',
   w: { 1: '.65 é o IP do servidor de nomes (ns), não do www.', 3: 'É ao contrário: lab é o nome canónico e www o alias.' } },
 { id: 'dn-45', t: 'dns', l: 2, les: 'd-rr',
@@ -14389,12 +14438,12 @@ STUDY.questions('rc', [
 
 /* --- nível 3: ler o dig --- */
 { id: 'dn-50', t: 'dns', l: 4, les: 'd-rr', code: DIG_TRACE, src: 'Exame 2021/22, P6',
-  q: 'Excerto de uma resposta do dig (acima). Qual é verdadeira?',
+  q: 'Excerto de uma resposta do dig (abaixo). Qual é verdadeira?',
   o: ['O IP de um servidor de nomes de tecnico.ulisboa.pt é 194.117.0.150', 'a.ul.pt e ns1.tecnico.ulisboa.pt são nomes da mesma máquina', 'O IP da máquina que respondeu ao pedido é 193.136.128.169', 'O domínio tecnico.ulisboa.pt tem um único servidor de nomes'], a: 0,
   e: 'AUTHORITY: os NS de tecnico.ulisboa.pt são **a.ul.pt** e ns1. ADDITIONAL: a.ul.pt tem IP **194.117.0.150**. 193.136.128.169 é o IP do **www** (a resposta), não de quem respondeu.',
   w: { 1: 'São dois servidores de nomes diferentes, com IPs diferentes.', 2: '193.136.128.169 é a resposta (o IP do www), não o servidor que respondeu.' } },
 { id: 'dn-51', t: 'dns', l: 3, les: 'd-rr', code: DIG_TRACE,
-  q: 'Resposta do dig (acima): durante quanto tempo pode um servidor local guardar a tradução de www.tecnico.ulisboa.pt em cache?',
+  q: 'Resposta do dig (abaixo): durante quanto tempo pode um servidor local guardar a tradução de www.tecnico.ulisboa.pt em cache?',
   o: ['3600 s', '115 s', 'Para sempre', '53 s'], a: 0,
   e: 'O segundo campo de cada registo é o **TTL**: 3600 s. O registo de a.ul.pt tem só 115 s restantes (veio de uma cache).' },
 { id: 'dn-52', t: 'dns', l: 3, les: 'd-rr',
@@ -14529,7 +14578,7 @@ STUDY.questions('rc', [
 { id: 'tc-32', t: 'tcp', l: 2, les: 't-tcp',
   q: 'A primeira mensagem do handshake é “SYN 7495”. Qual pode ser a segunda?',
   o: ['(SYN 7496; ACK 7496)', '(SYN 7495; ACK 7495)', '(SYN 7695; ACK 1234)', '(ACK 7495)'], a: 0, src: 'Exame 2020/21, 2.ª época, P9',
-  e: 'O SYN+ACK tem de levar **ACK 7496** (7495 + 1). O seq do servidor é o seu próprio número inicial, que pode ser qualquer valor (até 7496).',
+  e: 'O SYN+ACK tem de levar **ACK 7496** (7495 + 1). O seq do servidor é o seu próprio número inicial, que pode ser qualquer valor: calhou ser também 7496.',
   w: { 1: 'O ACK tem de ser o próximo byte esperado: 7495 + 1 = 7496.', 3: 'Falta o SYN do servidor: o 2.º segmento é SYN+ACK.' } },
 
 /* --- nível 3: contas --- */
@@ -14553,16 +14602,16 @@ STUDY.questions('rc', [
 /* problema guiado: exame 2021/22, Parte III.1.3 (preencher cabeçalhos) */
 { id: 'tc-45', t: 'tcp', l: 3, les: 't-tcp', calc: true, ch: 'hdr-2122', step: '1/3', src: 'Exame 2021/22, Parte III.1.3b',
   code: 'X → Y:  Src port: ?   Dst port: ?\n        Seq#: 500   ACK#: 2000   Rcv wnd: 25000\n        1000 bytes de dados',
-  q: 'X (browser) e Y (servidor web) já têm a ligação aberta. X envia o segmento acima. Que portos leva?',
+  q: 'X (browser) e Y (servidor web) já têm a ligação aberta. X envia o segmento abaixo. Que portos leva?',
   o: ['Origem: P ∈ [1024, 65535]; destino: 80', 'Origem: 80; destino: P ∈ [1024, 65535]', 'Origem: 80; destino: 80', 'Origem: 500; destino: 2000'], a: 0,
   e: 'X é o cliente: porto **efémero** de origem, destino **80** (HTTP).' },
-{ id: 'tc-46', t: 'tcp', l: 3, les: 't-tcp', calc: true, ch: 'hdr-2122', step: '2/3',
+{ id: 'tc-46', t: 'tcp', l: 3, les: 't-tcp', src: 'Exame 2021/22, Parte III.1.3b', calc: true, ch: 'hdr-2122', step: '2/3',
   code: 'X → Y:  Seq#: 500   ACK#: 2000   1000 bytes de dados\nY → X:  Seq#: ?     ACK#: ?      250 bytes de dados',
   q: 'X (browser) e Y (servidor web) têm uma ligação TCP aberta e trocam os segmentos abaixo. Que Seq# e ACK# leva a resposta de Y?',
   o: ['Seq 2000, ACK 1500', 'Seq 2000, ACK 1501', 'Seq 1500, ACK 2000', 'Seq 2001, ACK 1500'], a: 0,
   e: 'Seq de Y = o que X disse esperar: **2000**. ACK = 500 + 1000 = **1500** (próximo byte que Y espera de X).',
   w: { 1: 'Não se soma 1: o segmento de X leva os bytes 500 a 1499, logo o próximo é 1500.' } },
-{ id: 'tc-47', t: 'tcp', l: 3, les: 't-tcp', calc: true, ch: 'hdr-2122', step: '3/3',
+{ id: 'tc-47', t: 'tcp', l: 3, les: 't-tcp', src: 'Exame 2021/22, Parte III.1.3b', calc: true, ch: 'hdr-2122', step: '3/3',
   code: 'X → Y:  Seq#: 500    ACK#: 2000   1000 bytes\nY → X:  Seq#: 2000   ACK#: 1500   250 bytes\nX → Y:  Seq#: ?      ACK#: ?      500 bytes\nY → X:  Seq#: ?      ACK#: ?      250 bytes',
   q: 'X (browser) e Y (servidor web) têm uma ligação TCP aberta e trocam os segmentos abaixo. Que Seq# e ACK# levam os dois últimos segmentos?',
   o: ['X: Seq 1500, ACK 2250. Y: Seq 2250, ACK 2000', 'X: Seq 1500, ACK 2250. Y: Seq 2250, ACK 2001', 'X: Seq 1501, ACK 2250. Y: Seq 2250, ACK 2000', 'X: Seq 2000, ACK 1500. Y: Seq 1500, ACK 2000'], a: 0,
@@ -14758,6 +14807,11 @@ STUDY.questions('rc', [
   q: 'Em slow start, que evento faz o TCP passar a crescer linearmente sem ter havido perdas?',
   o: ['A cwnd atingir o limiar ssthresh', 'Receber um primeiro ACK duplicado', 'O recetor anunciar uma rwnd maior', 'Passarem 10 RTT desde o início'], a: 0,
   e: '**cwnd ≥ ssthresh** → congestion avoidance (linear). Timeouts e 3 ACKs duplicados são os eventos de perda.' },
+{ id: 'cg-55', t: 'cong', l: 4, les: 'c-ss', calc: true, src: 'Exame 2020/21, Parte III.3.2',
+  q: 'Uma página tem um objeto base de 3000 B e uma imagem de 7500 B. HTTP/1.1 persistente, RTT de 10 ms, e cada segmento de 1000 B demora 0,8 ms a transmitir. A janela começa em 1 MSS, em slow start. Quanto tempo passa desde o início da ligação até receber tudo?',
+  o: ['56 ms', '38,4 ms', '46 ms', '62,4 ms'], a: 0,
+  e: 'Abrir o TCP: 1 RTT. Base: rondas de 1 e 2 segmentos, 2 RTT. Imagem: a janela já vai em 4, rondas de 4 e 3,5 segmentos, 2 RTT. São 50 ms. Em cada ronda espera-se pelo 1.º segmento, ou por todos quando acaba um objeto: 1 + 2 + 1 + 3,5 = 7,5 segmentos, 6 ms. Total: **56 ms**.',
+  w: { 1: '38,4 ms é sem slow start: 3 RTT mais as transmissões.' } },
 ]);
 
 /* --- courses/rc/questions/ip.js --- */
@@ -14830,7 +14884,7 @@ STUDY.questions('rc', [
   e: 'A **50%** do lease envia **DHCP Request** ao servidor que lhe deu o endereço. Se não tiver resposta, volta a tentar mais perto do fim.' },
 { id: 'ip-23', t: 'ip', l: 2, les: 'i-nat',
   d: { tbl: { h: ['Lado privado', 'Lado público'], r: [['10.0.0.5 : 4021', '85.240.1.7 : 50001'], ['10.0.0.9 : 4021', '85.240.1.7 : 50002']] } },
-  q: 'Tabela de um NAT (acima). Chega da Internet um segmento para 85.240.1.7, porto 50002. O que faz o NAT?',
+  q: 'Tabela de um NAT (abaixo). Chega da Internet um segmento para 85.240.1.7, porto 50002. O que faz o NAT?',
   o: ['Troca o destino para 10.0.0.9 : 4021', 'Troca o destino para 10.0.0.5 : 4021', 'Descarta-o: há dois hosts no porto 4021', 'Envia-o a todos os hosts da rede privada'], a: 0,
   e: 'É por isso que o NAT muda o **porto**: os dois hosts usam o mesmo porto 4021, mas do lado público ficam 50001 e 50002, e o NAT sabe distinguir.' },
 { id: 'ip-24', t: 'ip', l: 2, les: 'i-nat',
@@ -14903,14 +14957,14 @@ STUDY.questions('rc', [
   d: { ip: [{ a: '10.0.0.100', p: 25, l: 'origem' }, { a: '10.0.0.130', p: 25, l: 'destino' }] },
   q: 'Um host 10.0.0.100 envia para 10.0.0.130. Com qual destas máscaras do host é que o datagrama vai para o default gateway?',
   o: ['255.255.255.128 (/25)', '255.255.255.0 (/24)', '255.255.254.0 (/23)', '255.255.0.0 (/16)'], a: 0,
-  e: 'Com /25 há dois blocos: 0–127 e 128–255. 100 e 130 ficam em blocos **diferentes** → gateway. Com /24, /23 ou /8 estão na mesma rede.' },
+  e: 'Com /25 há dois blocos: 0–127 e 128–255. 100 e 130 ficam em blocos **diferentes** → gateway. Com /24, /23 ou /16 estão na mesma rede.' },
 { id: 'sb-07', t: 'ip', l: 3, les: 'i-lpm', calc: true, ex: 'sub', d: LPM_TABLE,
-  q: 'Tabela de expedição (acima). Por que interface sai um datagrama para 200.23.18.130?',
+  q: 'Tabela de expedição (abaixo). Por que interface sai um datagrama para 200.23.18.130?',
   o: ['1', '0', '2', '3'], a: 0,
   e: '/21 cobre 16–23 (bate); /23 cobre 18–19 (bate); /22 cobre 20–23 (não). Ganha o **maior prefixo**: /23 → interface **1**.',
   w: { 1: 'A /21 também bate, mas a /23 é mais específica.' } },
 { id: 'sb-08', t: 'ip', l: 3, les: 'i-lpm', calc: true, ex: 'sub', d: LPM_TABLE,
-  q: 'Tabela de expedição (acima). Por que interfaces saem os datagramas para 200.23.21.5, 200.23.17.9 e 200.23.24.1, respetivamente?',
+  q: 'Tabela de expedição (abaixo). Por que interfaces saem os datagramas para 200.23.21.5, 200.23.17.9 e 200.23.24.1, respetivamente?',
   o: ['2, 0, 3', '0, 0, 3', '2, 1, 0', '2, 0, 0'], a: 0,
   e: '21.5: /21 e /22 (20–23) batem → **2**. 17.9: só a /21 (16–23) → **0**. 24.1: nenhuma (a /21 acaba no 23) → default **3**.' },
 { id: 'sb-09', t: 'ip', l: 3, les: 'i-nat', calc: true,
@@ -14923,16 +14977,16 @@ STUDY.questions('rc', [
   q: 'Um ISP gere 194.24.160.0/19 e recebe, por esta ordem, pedidos de 500 (A), 2000 (B) e 1000 (C) endereços; dá sempre a base mais baixa disponível. Passo 1: que tamanho de bloco recebe A?',
   o: ['/23 (512)', '/24 (256)', '/22 (1024)', '/9 (500)'], a: 0,
   e: '500 → próxima potência de 2: **512 = 2⁹** → 9 bits de host → **/23**.' },
-{ id: 'ip-41', t: 'ip', l: 3, les: 'i-alloc', calc: true, ex: 'sub', ch: 'isp-2223', step: '2/4',
+{ id: 'ip-41', t: 'ip', l: 3, les: 'i-alloc', src: 'Exame 2022/23, Parte III.2.1', calc: true, ex: 'sub', ch: 'isp-2223', step: '2/4',
   q: 'Um ISP gere 194.24.160.0/19 e dá sempre a base mais baixa disponível. A já ficou com 194.24.160.0/23 (160.0 a 161.255). Onde começa o bloco de B, que pediu 2000 endereços (→ /21)?',
   o: ['194.24.168.0/21', '194.24.162.0/21', '194.24.164.0/21', '194.24.160.0/21'], a: 0,
   e: 'Um /21 tem 2048 endereços = 8 valores do 3.º octeto: tem de começar num **múltiplo de 8**. 160 está ocupado (A), o seguinte é **168**.',
   w: { 1: '162 não é múltiplo de 8: um /21 a começar em 162 não é um prefixo válido.' } },
-{ id: 'ip-42', t: 'ip', l: 3, les: 'i-alloc', calc: true, ex: 'sub', ch: 'isp-2223', step: '3/4',
+{ id: 'ip-42', t: 'ip', l: 3, les: 'i-alloc', src: 'Exame 2022/23, Parte III.2.1', calc: true, ex: 'sub', ch: 'isp-2223', step: '3/4',
   q: 'Um ISP gere 194.24.160.0/19 e dá sempre a base mais baixa disponível. Já atribuiu A = 194.24.160.0/23 e B = 194.24.168.0/21. Onde fica C, que pediu 1000 endereços (→ /22)?',
   o: ['194.24.164.0/22', '194.24.162.0/22', '194.24.176.0/22', '194.24.172.0/22'], a: 0,
   e: '/22 → múltiplo de 4 no 3.º octeto. 160 ocupado; **164** livre (164–167) e é o mais baixo. Fica um buraco em 162–163 (cabe lá um /23 futuro).' },
-{ id: 'ip-43', t: 'ip', l: 3, les: 'i-alloc', calc: true, ex: 'sub', ch: 'isp-2223', step: '4/4',
+{ id: 'ip-43', t: 'ip', l: 3, les: 'i-alloc', src: 'Exame 2022/23, Parte III.2.1', calc: true, ex: 'sub', ch: 'isp-2223', step: '4/4',
   q: 'Um ISP atribuiu os blocos A = 194.24.160.0/23, B = 194.24.168.0/21 e C = 194.24.164.0/22. Que máscaras de rede correspondem a A, B e C?',
   o: ['255.255.254.0, 255.255.248.0, 255.255.252.0', '255.255.255.0, 255.255.240.0, 255.255.252.0', '255.255.254.0, 255.255.252.0, 255.255.248.0', '255.255.252.0, 255.255.248.0, 255.255.254.0'], a: 0,
   e: '/23 → 11111110 = 254; /21 → 11111000 = 248; /22 → 11111100 = 252.' },
@@ -14943,11 +14997,11 @@ STUDY.questions('rc', [
   o: ['2 fragmentos: 976 B e 224 B de dados', '2 fragmentos: 980 B e 220 B de dados', '2 fragmentos: 1000 B e 200 B de dados', '3 fragmentos de 400 B'], a: 0,
   e: 'Cabem 1000 − 20 = 980 B, mas tem de ser **múltiplo de 8** → **976**. Resta 1200 − 976 = **224**.',
   w: { 1: '980 não é múltiplo de 8: o offset é medido em blocos de 8 bytes.' } },
-{ id: 'ip-46', t: 'ip', l: 3, les: 'i-frag', calc: true, ch: 'frag-2021', step: '2/3',
+{ id: 'ip-46', t: 'ip', l: 3, les: 'i-frag', src: 'Exame 2020/21, Parte III.1.2', calc: true, ch: 'frag-2021', step: '2/3',
   q: 'Um datagrama IPv4 foi partido em fragmentos de 976 B e 224 B de dados, que chegam a uma rede com MTU = 500 B (cabeçalho de 20 B). Quantos fragmentos chegam ao destino?',
   o: ['4', '3', '2', '5'], a: 0,
   e: 'Cabem 480 B (múltiplo de 8). 976 → 480 + 480 + 16 (3 fragmentos). 224 passa inteiro (1). Total **4**.' },
-{ id: 'ip-47', t: 'ip', l: 4, les: 'i-frag', calc: true, ch: 'frag-2021', step: '3/3',
+{ id: 'ip-47', t: 'ip', l: 4, les: 'i-frag', src: 'Exame 2020/21, Parte III.1.2', calc: true, ch: 'frag-2021', step: '3/3',
   q: 'Um datagrama IPv4 (cabeçalho de 20 B) chega ao destino em 4 fragmentos com 480, 480, 16 e 224 B de dados. Quais são o total length, o offset e a flag MF de cada um?',
   d: { tbl: { h: ['Fragmento', '1', '2', '3', '4'], r: [['Total length', '?', '?', '?', '?'], ['Offset', '?', '?', '?', '?'], ['MF', '?', '?', '?', '?']] } },
   o: ['500, 500, 36, 244 · offsets 0, 60, 120, 122 · MF 1, 1, 1, 0', '480, 480, 16, 224 · offsets 0, 480, 960, 976 · MF 1, 1, 1, 0', '500, 500, 36, 244 · offsets 0, 60, 120, 122 · MF 1, 1, 0, 0', '500, 500, 36, 244 · offsets 0, 61, 122, 124 · MF 1, 1, 1, 0'], a: 0,
@@ -14973,7 +15027,7 @@ STUDY.questions('rc', [
 { id: 'ip-53', t: 'ip', l: 4, les: 'i-lpm', calc: true, ex: 'sub', src: 'Exame 2020/21, 2.ª época, P10',
   q: 'Um datagrama para 193.136.143.26 chega a um encaminhador que tem rotas para as três sub-redes das opções. Por qual delas é enviado?',
   o: ['193.136.143.0/25', '193.136.143.0/24', '193.136.0.0/16', 'Para as três (cópias)'], a: 0,
-  e: 'As três contêm o destino (26 &lt; 128). Ganha o **prefixo mais longo**: **/25**.' },
+  e: 'As três contêm o destino (26 < 128). Ganha o **prefixo mais longo**: **/25**.' },
 { id: 'ip-54', t: 'ip', l: 4, les: 'i-same', src: 'Exame 2020/21, P10',
   q: 'Uma estação tem IP 193.136.128.43, máscara 255.255.255.0 e gateway 193.136.128.254. Vai enviar para 193.136.124.96 (tabela ARP vazia). Qual é a primeira mensagem?',
   o: ['Broadcast ARP: quem tem 193.136.128.254?', 'Broadcast ARP: quem tem 193.136.124.96?', 'Datagrama IP enviado logo ao gateway', 'Pedido DNS pelo nome do destino'], a: 0,
@@ -15010,11 +15064,11 @@ STUDY.questions('rc', [
   q: 'A, B e C estão na rede privada 192.168.1.0/24 (C = 192.168.1.6), gateway 192.168.1.254, ligados a um comutador; NAT com IP público 142.64.52.37. C quer aceder a www.rc.pt (193.136.128.1) e tem as tabelas vazias. Qual é a primeira mensagem que envia?',
   o: ['ARP em broadcast: qual o MAC de 192.168.1.254?', 'ARP em broadcast: qual o MAC de 193.136.128.1?', 'TCP SYN para 193.136.128.1, porto 80', 'DNS query para www.rc.pt, porto 53'], a: 0,
   e: 'O destino está fora da sub-rede → vai pelo **gateway** → precisa do MAC dele → **ARP** em broadcast. (C já sabe o IP do servidor, por isso não há DNS.)' },
-{ id: 'ip-62', t: 'ip', l: 4, les: 'i-same', ch: 'nat-2122', step: '2/3',
+{ id: 'ip-62', t: 'ip', l: 4, les: 'i-same', src: 'Exame 2021/22, 2.ª época, Parte III.2.1b', ch: 'nat-2122', step: '2/3',
   q: 'A, B e C estão na rede privada 192.168.1.0/24, ligados por um comutador ao gateway, que faz NAT. Numa mensagem de C para um servidor na Internet, qual é o MAC de origem da trama entre o comutador e o gateway?',
   o: ['MAC de C', 'MAC do comutador', 'MAC do gateway', 'MAC do servidor'], a: 0,
   e: 'O comutador é transparente: a trama sai de C e chega ao gateway com o **MAC de C** como origem.' },
-{ id: 'ip-63', t: 'ip', l: 4, les: 'i-nat', ch: 'nat-2122', step: '3/3',
+{ id: 'ip-63', t: 'ip', l: 4, les: 'i-nat', src: 'Exame 2021/22, 2.ª época, Parte III.2.1c', ch: 'nat-2122', step: '3/3',
   q: 'C (192.168.1.6) está numa rede privada atrás de um NAT com IP público 142.64.52.37 e acede a www.rc.pt (193.136.128.1). Na primeira mensagem HTTP que chega ao servidor, quais são (IP origem, porto origem, IP destino, porto destino)?',
   o: ['(142.64.52.37, porto do NAT, 193.136.128.1, 80)', '(192.168.1.6, porto efémero, 193.136.128.1, 80)', '(142.64.52.37, 80, 193.136.128.1, porto do NAT)', '(192.168.1.254, porto efémero, 193.136.128.1, 80)'], a: 0,
   e: 'Depois do NAT a origem é o **IP público** e um porto do NAT; o destino é o servidor no porto **80**.' },
@@ -15032,6 +15086,14 @@ const LAB_XYZ = { n: { x: [40, 170], y: [200, 30], z: [360, 170] }, e: [['x', 'y
 const LS_ANIM = { title: 'Dijkstra a partir de u', algo: 'dijkstra', g: LS_TOPO.topo, p: { src: 'u' } };
 const DV_ANIM = { title: 'Vetor-distância até W', algo: 'dv', g: DV_TOPO.topo, p: { dest: 'W' } };
 const DV_ANIM_FAIL = { title: 'A ligação X–W falha', algo: 'dv', g: DV_TOPO.topo, p: { dest: 'W', start: 'stable', change: { a: 'X', b: 'W', c: null } } };
+
+// 2020/21, 2.ª época: the link C–D fails
+const DV_2021B = { topo: { W: 320, H: 200, n: { A: [160, 10], B: [20, 100], C: [160, 100], D: [300, 190] }, e: [['A', 'B', '2'], ['A', 'C', '1'], ['A', 'D', '5'], ['B', 'C', '2'], ['B', 'D', '6'], ['C', 'D', '1']] } };
+const DV_2122B = { topo: { W: 360, H: 180, n: { X: [10, 90], Y: [140, 10], W: [140, 170], U: [350, 90] }, e: [['X', 'Y', '4'], ['X', 'W', '6'], ['Y', 'W', '1'], ['Y', 'U', '11'], ['W', 'U', '9']] } };
+
+// BGP (last lecture of 2026/27): three AS in a row, and the inside of an AS with two exits, A and B
+const BGP_LOOP = { topo: { W: 400, H: 120, n: { AS3: [20, 60], AS2: [200, 60], AS1: [380, 60] }, e: [['AS3', 'AS2'], ['AS2', 'AS1']] } };
+const BGP_HOT = { topo: { W: 400, H: 170, n: { A: [10, 30], D: [140, 50], B: [300, 10], E: [200, 150], G: [390, 120] }, e: [['A', 'D', '3'], ['D', 'B', '9'], ['D', 'E', '3'], ['E', 'B', '8'], ['B', 'G', '4'], ['E', 'G', '10']] } };
 
 STUDY.questions('rc', [
 /* ===== ENCAMINHAMENTO ===== */
@@ -15077,11 +15139,11 @@ STUDY.questions('rc', [
 { id: 'rt-21', t: 'route', l: 2, les: 'r-cti',
   q: 'O que faz o envenenamento de caminhos inversos (poisoned reverse)?',
   o: ['Se X vai a Z por Y, anuncia a Y distância ∞ para Z', 'X deixa de enviar o seu vetor a todos os vizinhos', 'X anuncia ∞ para todos os destinos quando algo falha', 'X apaga a rota para Z da sua tabela de expedição'], a: 0,
-  e: 'Assim Y nunca pensa que pode chegar a Z “através de X”, o que evitaria o ciclo entre os dois. Não resolve ciclos com 3 ou mais nós.' },
+  e: 'Assim Y nunca pensa que pode chegar a Z “através de X”, o que evita o ciclo entre os dois. Não resolve ciclos com 3 ou mais nós.' },
 { id: 'rt-22', t: 'route', l: 2, les: 'r-hier',
   q: 'As organizações A, B e C são sistemas autónomos. É possível que A use RIP e B e C usem OSPF?',
-  o: ['Sim: cada AS escolhe o seu; entre AS usa-se BGP', 'Não: todos os AS têm de usar o mesmo protocolo', 'Só se A também usar BGP dentro da sua rede', 'Não: RIP e OSPF não coexistem na Internet'], a: 0, src: 'Exames 2022/23 e 2021/22 2.ª época, Parte III',
-  e: 'É para isso que existe a hierarquia: **dentro** de cada AS cada um escolhe (RIP para redes pequenas, OSPF para grandes); **entre** AS fala-se **BGP**.' },
+  o: ['Sim: cada AS escolhe o seu; entre AS usa-se BGP', 'Não: todos os AS têm de usar o mesmo protocolo', 'Só se A também usar BGP dentro da sua rede', 'Não: RIP e OSPF não coexistem na Internet'], a: 0, src: 'Exame 2022/23, Parte III.2.2',
+  e: 'É para isso que existe a hierarquia: **dentro** de cada AS cada um escolhe (RIP para redes pequenas, OSPF para grandes); **entre** AS fala-se **BGP**. Também saiu em 2021/22 (2.ª época, Parte III.1.2).' },
 { id: 'rt-23', t: 'route', l: 2, les: 'r-hier',
   q: 'Qual destas é uma vantagem do OSPF face ao RIP?',
   o: ['Escala melhor: áreas, várias métricas, convergência rápida', 'É mais simples de configurar e usa menos memória', 'Não precisa de conhecer a topologia da rede', 'Dispensa um máximo de saltos porque corre sobre BGP'], a: 0,
@@ -15110,7 +15172,7 @@ STUDY.questions('rc', [
   o: ['x, com custo 1', 'v, com custo 2', 'w, com custo 5', 'y, com custo 2'], a: 0,
   e: 'Vizinhos de u: v (2), x (1), w (5). Entra o de **menor** distância: **x (1)**. Depois atualiza-se: D(v) = min(2, 1+2) = 2, D(w) = min(5, 1+3) = 4, D(y) = 1+1 = 2.' },
 { id: 'rt-31', t: 'route', l: 3, les: 'r-ls', calc: true, ch: 'dijkstra', step: '2/3', d: LS_TOPO, anim: LS_ANIM,
-  q: 'Dijkstra a partir de u na rede do desenho. depois de x, entram v e y (ambos com 2). Qual é então a distância final de u a w, e por onde?',
+  q: 'Dijkstra a partir de u na rede do desenho. Depois de x, entram v e y (ambos com 2). Qual é então a distância final de u a w, e por onde?',
   o: ['3, via x-y-w', '4, via x-w', '5, ligação direta', '5, via v-w'], a: 0,
   e: 'Quando y entra (2), atualiza w: D(w) = min(4, 2 + 1) = **3**, pelo caminho **u-x-y-w**.' },
 { id: 'rt-32', t: 'route', l: 3, les: 'r-ls', calc: true, ch: 'dijkstra', step: '3/3', d: LS_TOPO, anim: LS_ANIM,
@@ -15126,15 +15188,15 @@ STUDY.questions('rc', [
   q: 'Rede com vetor-distância (desenho). Sabendo que DX(W) = 1 e DZ(W) = 2, aplica Bellman-Ford: qual é DY(W), e por onde?',
   o: ['3, via Z', '4, ligação direta', '6, via X', '2, via Z'], a: 0,
   e: 'DY(W) = min{ c(Y,X) + DX(W), c(Y,Z) + DZ(W), c(Y,W) } = min{ 5 + 1, 1 + 2, 4 } = **3, via Z**.' },
-{ id: 'rt-35', t: 'route', l: 3, les: 'r-dv', calc: true, ch: 'dv-2223', step: '2/4', d: DV_TOPO, anim: DV_ANIM,
+{ id: 'rt-35', t: 'route', l: 3, les: 'r-dv', src: 'Exame 2022/23, Parte III.2.3', calc: true, ch: 'dv-2223', step: '2/4', d: DV_TOPO, anim: DV_ANIM,
   q: 'Rede do desenho, com vetor-distância estável. Que estimativas tem X para chegar a W através de cada vizinho (Y, Z, W)?',
   o: ['via Y: 8; via Z: 3; via W: 1', 'via Y: 5; via Z: 1; via W: 1', 'via Y: 8; via Z: 2; via W: 1', 'via Y: 9; via Z: 3; via W: 0'], a: 0,
   e: 'Via Y: 5 + DY(W) = 5 + 3 = 8. Via Z: 1 + DZ(W) = 1 + 2 = 3. Via W: 1. X usa a ligação direta (1).' },
-{ id: 'rt-36', t: 'route', l: 3, les: 'r-cti', calc: true, ch: 'dv-2223', step: '3/4', d: DV_TOPO_FAIL, anim: DV_ANIM_FAIL,
+{ id: 'rt-36', t: 'route', l: 3, les: 'r-cti', src: 'Exame 2022/23, Parte III.2.3', calc: true, ch: 'dv-2223', step: '3/4', d: DV_TOPO_FAIL, anim: DV_ANIM_FAIL,
   q: 'A ligação X–W falha. Logo a seguir, X recalcula com os vetores antigos dos vizinhos (DY(W) = 3, DZ(W) = 2). Que estimativa obtém, e porque é um problema?',
   o: ['3 via Z, mas Z passava por X: forma-se um ciclo', '8 via Y, e está correto logo à primeira', '∞: X fica sem caminho até ao fim', '4 via Z, e está correto logo à primeira'], a: 0,
   e: 'min{5 + 3, 1 + 2} = 3 via Z. Mas Z chegava a W **por X** (custo 2 = 1 + 1). Até os vetores convergirem, X e Z apontam um para o outro: **contagem até ao infinito** (aqui pára depressa porque Z tem a ligação direta de custo 3).' },
-{ id: 'rt-37', t: 'route', l: 4, les: 'r-cti', calc: true, ch: 'dv-2223', step: '4/4', d: DV_TOPO_FAIL, anim: DV_ANIM_FAIL,
+{ id: 'rt-37', t: 'route', l: 4, les: 'r-cti', src: 'Exame 2022/23, Parte III.2.3', calc: true, ch: 'dv-2223', step: '4/4', d: DV_TOPO_FAIL, anim: DV_ANIM_FAIL,
   q: 'Rede do desenho, depois de a ligação X–W falhar. Depois de o protocolo estabilizar, qual é DX(W) e o caminho de X até W?',
   o: ['4, X → Z → W', '3, X → Z → W', '8, X → Y → W', '9, X → Y → Z → W'], a: 0,
   e: 'Sem X–W: DZ(W) = min(3 direto, 1 + DY(W)) = 3; DY(W) = min(4, 1 + 3) = 4. DX(W) = min(1 + 3, 5 + 4) = **4 via Z**.' },
@@ -15149,11 +15211,87 @@ STUDY.questions('rc', [
   q: 'Vetor-distância. O nó X tem 4 vizinhos Y1–Y4, com estimativas para Z de 15, 8, 16 e 11 através de Y1, Y2, Y3 e Y4. A ligação (X, Y2) falha. Qual passa a ser o melhor caminho de X para Z?',
   o: ['11, via Y4', '8, via Y2', '15, via Y1', '16, via Y3'], a: 0,
   e: 'Sem Y2 (o 8), o melhor que resta é **11 via Y4**.' },
-{ id: 'rt-52', t: 'route', l: 4, les: 'r-cti', calc: true, ch: 'pr-2122', step: '2/2',
+{ id: 'rt-52', t: 'route', l: 4, les: 'r-cti', src: 'Exame 2021/22, Parte II.4', calc: true, ch: 'pr-2122', step: '2/2',
   q: 'Vetor-distância. O nó X tem vizinhos Y1, Y3 e Y4 (a ligação a Y2 falhou) e o seu melhor caminho para Z é por Y4, com custo 11. Que distância para Z anuncia X a Y1, Y3 e Y4, (a) sem e (b) com separação de horizontes e envenenamento de caminhos inversos?',
   o: ['(a) 11, 11, 11; (b) 11, 11, ∞', '(a) 11, 11, 11; (b) ∞, ∞, 11', '(a) 15, 16, 11; (b) 15, 16, ∞', '(a) 11, 11, ∞; (b) 11, 11, 11'], a: 0,
   e: 'X anuncia a sua melhor distância (11) a todos. Com envenenamento, ao vizinho **por onde passa** (Y4) anuncia **∞**. Y2 já não é vizinho (ligação em baixo).',
   w: { 2: 'X anuncia a sua distância mínima, não a estimativa através de cada vizinho.' } },
+{ id: 'rt-53', t: 'route', l: 3, les: 'r-dv', calc: true, ch: 'dv-2021', step: '1/2', d: DV_2021B, src: 'Exame 2020/21, 2.ª época, Parte III.3.2',
+  q: 'Rede com vetor-distância, estável, com os custos da figura. Que estimativas tem A para chegar a D através de B, de C e de D, e que caminho usa?',
+  o: ['5, 2 e 5; usa A → C → D', '8, 2 e 5; usa A → C → D', '5, 2 e 5; usa A → D', '3, 1 e 5; usa A → C → D'], a: 0,
+  e: 'Por B: c(A,B) + DB(D) = 2 + 3 = 5, porque B também vai por C. Por C: 1 + 1 = **2**. Direto: 5. Ganha **A → C → D**.',
+  w: { 1: '8 = 2 + 6 usa a ligação direta de B a D, mas B tem um caminho melhor, por C: 2 + 1 = 3.' } },
+{ id: 'rt-54', t: 'route', l: 4, les: 'r-cti', calc: true, ch: 'dv-2021', step: '2/2', d: DV_2021B, src: 'Exame 2020/21, 2.ª época, Parte III.3.3',
+  q: 'Rede com vetor-distância, estável, com os custos da figura. A ligação C–D falha. Depois de o protocolo voltar a estabilizar, a que distância de D ficam A, B e C, e por onde vai C?',
+  o: ['5, 6 e 6; C → A → D', '5, 6 e 8; C → B → D', '2, 3 e 3; C → A → D', '5, 7 e 6; C → A → D'], a: 0,
+  e: 'A vai direto: **5**. B: direto 6, por A 2 + 5 = 7, fica com **6**. C: por A 1 + 5 = **6**, por B 2 + 6 = 8. Até lá chegar há várias rondas com valores errados: C começa por anunciar 3 por A, quando A ia por C.',
+  w: { 2: 'São os valores logo a seguir à falha: A e B ainda julgam que chegam a D por C.' } },
+{ id: 'rt-55', t: 'route', l: 4, les: 'r-dv', calc: true, d: DV_2122B, src: 'Exame 2021/22, 2.ª época, Parte II.3',
+  q: 'Rede com vetor-distância, com os custos da figura. X chega a U com custo 14, por Y. Qual destas alterações obriga X a informar os vizinhos de um novo custo até U?',
+  o: ['c(X,W) descer de 6 para 4', 'c(X,W) descer de 6 para 5', 'c(X,W) subir de 6 para 8', 'c(X,W) subir de 6 para 20'], a: 0,
+  e: 'W está a 9 de U, e Y a min(11, 1 + 9) = 10. X por Y: 4 + 10 = 14. X por W: c(X,W) + 9, que só fica abaixo de 14 com c(X,W) **menor do que 5**. Com 4, o novo custo é 13.',
+  w: { 1: 'Com 5, o caminho por W também custa 14: o custo mínimo não muda.', 2: 'O caminho por W já não era o usado: ficar pior não muda nada.' } },
+/* ---------- aula final 2026/27: BGP e SDN ---------- */
+{ id: 'rt-60', t: 'route', l: 1, les: 'r-bgp', src: 'Aula final 2026/27 (BGP)',
+  q: 'No BGP, o que anuncia um sistema autónomo (AS) aos vizinhos sobre um prefixo?',
+  o: ['A lista de AS por onde se chega ao prefixo', 'Só o número de saltos até ao prefixo', 'O mapa completo das ligações entre todos os AS', 'O débito disponível até ao prefixo'], a: 0,
+  e: 'O BGP é um protocolo de **vetor de caminhos**: cada anúncio leva o **AS_PATH**, a sequência de AS até ao destino. Serve para detetar ciclos e para aplicar políticas.',
+  w: { 1: 'Isso é o RIP, um vetor-distância.', 2: 'Isso é o estado da ligação, como no OSPF, e só dentro de um AS.' } },
+{ id: 'rt-61', t: 'route', l: 2, les: 'r-bgp', d: BGP_LOOP, src: 'Aula final 2026/27 (BGP)',
+  q: 'O AS1 anunciou um prefixo, que passou pelo AS2 e pelo AS3. Agora o AS3 anuncia ao AS1 esse mesmo prefixo com AS_PATH = 3 2 1. O que faz o AS1?',
+  o: ['Rejeita a rota: vê o seu número no AS_PATH', 'Aceita-a, por ser mais longa e mais recente', 'Aceita-a e acrescenta outra vez o seu número', 'Pergunta ao AS2 se o caminho ainda existe'], a: 0,
+  e: 'O **1** já está na lista: usar esta rota faria os pacotes voltar ao AS1. Um AS rejeita qualquer rota cujo AS_PATH tenha o **seu próprio número**.' },
+{ id: 'rt-62', t: 'route', l: 2, les: 'r-bgp', d: BGP_LOOP, src: 'Aula final 2026/27 (BGP)',
+  q: 'Um prefixo está no AS1. O anúncio BGP dele vai do AS1 para o AS2, e do AS2 para o AS3. Em que sentido circulam os dados para esse prefixo?',
+  o: ['Ao contrário: do AS3 para o AS2 e o AS1', 'No mesmo: do AS1 para o AS2 e o AS3', 'Diretamente do AS3 para o AS1', 'Nos dois sentidos, sempre em igual quantidade'], a: 0,
+  e: 'Um anúncio quer dizer “podes enviar-me o tráfego para este prefixo”. Por isso os dados andam **no sentido contrário** ao dos anúncios.' },
+{ id: 'rt-63', t: 'route', l: 3, les: 'r-bgp', src: 'Aula final 2026/27 (BGP)',
+  q: 'O AS 88 anuncia 128.112.0.0/16 ao AS 7018, com AS_PATH = 88. O AS 7018 anuncia o mesmo prefixo ao AS 11. O que leva este segundo anúncio?',
+  o: ['AS_PATH = 7018 88; NEXT_HOP no AS 7018', 'AS_PATH = 7018 88; NEXT_HOP no AS 88', 'AS_PATH = 88; NEXT_HOP no AS 7018', 'AS_PATH = 11 7018 88; NEXT_HOP no AS 11'], a: 0,
+  e: 'Cada AS **acrescenta-se** à lista quando anuncia para fora. E o NEXT_HOP passa a ser o router de fronteira do AS **7018**, por onde o AS 11 entra.',
+  w: { 1: 'O AS 11 nem está ligado ao AS 88: não o pode usar como próximo salto.', 3: 'O AS 11 só se acrescenta quando for ele a anunciar a outro.' } },
+{ id: 'rt-64', t: 'route', l: 3, les: 'r-bgp', src: 'Aula final 2026/27 (BGP)',
+  q: 'Um operador tem duas rotas BGP para o mesmo prefixo. Pelo par, o AS_PATH tem 2 AS e o LOCAL_PREF é 90. Por um cliente, o AS_PATH tem 3 AS e o LOCAL_PREF é 100. Qual escolhe?',
+  o: ['A do cliente: o LOCAL_PREF decide primeiro', 'A do par: o AS_PATH mais curto decide primeiro', 'A do par: um LOCAL_PREF menor é melhor', 'As duas: divide o tráfego a meio'], a: 0,
+  e: 'O **LOCAL_PREF** vê-se antes do tamanho do caminho, e ganha o **maior**. Faz sentido comercialmente: o cliente paga pelo tráfego que passa por ele.',
+  w: { 1: 'O AS_PATH só desempata rotas com o mesmo LOCAL_PREF.' } },
+{ id: 'rt-65', t: 'route', l: 3, les: 'r-bgp', src: 'Aula final 2026/27 (BGP)',
+  q: 'O operador X tem dois pares, P e Q, com quem troca tráfego sem pagar nem receber. X aprende de Q uma rota para um cliente de Q. Porque é que X não a anuncia a P?',
+  o: ['Passava a transportar de graça tráfego entre P e Q', 'O BGP proíbe anunciar rotas aprendidas de outro AS', 'P rejeitaria a rota, porque ela tem um ciclo', 'Só se podem anunciar os prefixos do próprio AS'], a: 0,
+  e: 'Se X anunciasse a rota, P enviava por X o tráfego para Q. X gastava a sua rede **sem ninguém lhe pagar**. É uma decisão da política de **exportação**, não uma regra do protocolo.' },
+{ id: 'rt-66', t: 'route', l: 2, les: 'r-bgp', src: 'Aula final 2026/27 (BGP)',
+  q: 'O AS 88 tem dois fornecedores. A um anuncia o seu prefixo com AS_PATH = 88, e ao outro com AS_PATH = 88 88. Para quê?',
+  o: ['Para o tráfego entrar de preferência pelo primeiro', 'Para o tráfego entrar de preferência pelo segundo', 'Para detetar mais depressa ciclos entre os dois fornecedores', 'Para duplicar o débito pelo segundo fornecedor'], a: 0,
+  e: 'É o **AS prepending**: o segundo caminho parece mais longo, e quem desempata pelo AS_PATH escolhe o primeiro. Não é garantido, porque os outros AS olham antes para o **LOCAL_PREF** deles.' },
+{ id: 'rt-67', t: 'route', l: 2, les: 'r-bgp', src: 'Aula final 2026/27 (BGP)',
+  q: 'Um router de fronteira do AS2 aprendeu do AS1 uma rota nova. Como a ficam a conhecer os outros routers BGP do AS2?',
+  o: ['Por iBGP, dentro do AS2', 'Por eBGP, a partir do AS1', 'Por ARP, em broadcast', 'Por DNS, quando perguntam'], a: 0,
+  e: '**eBGP** é entre routers de AS diferentes: foi assim que a rota entrou. **iBGP** distribui-a aos routers BGP do mesmo AS.' },
+{ id: 'rt-68', t: 'route', l: 3, les: 'r-bgp', calc: true, d: BGP_HOT, src: 'Aula final 2026/27 (BGP)',
+  q: 'Dentro de um AS, os routers de fronteira A e B têm rotas para o mesmo destino, empatadas em LOCAL_PREF e AS_PATH. Com os custos internos da figura, por onde saem os pacotes de E e de G?',
+  o: ['E sai por A, e G sai por B', 'E sai por B, e G sai por B', 'E sai por B, e G sai por A', 'E sai por A, e G sai por A'], a: 0,
+  e: 'No empate ganha a saída **mais próxima** (hot potato). E: até A são 3 + 3 = **6**, até B são 8. G: até B são **4**, até A são 16.',
+  w: { 1: 'E está ligado diretamente a B, mas com custo 8. Por D chega a A com 6.' } },
+{ id: 'rt-70', t: 'route', l: 2, les: 'r-sdn', src: 'Aula final 2026/27 (SDN)',
+  q: 'Queres que as cópias de segurança e as videochamadas para o mesmo servidor sigam caminhos diferentes. Porque não basta alterar os pesos do OSPF?',
+  o: ['O caminho só depende do destino: muda para os dois', 'O OSPF não deixa alterar os pesos depois de configurado', 'O OSPF só conta saltos, e não usa pesos', 'Os pesos só se aplicam ao tráfego UDP'], a: 0,
+  e: 'No encaminhamento tradicional o router só olha para o **endereço de destino**, que é igual nos dois fluxos. Com SDN, as regras podem usar outros campos do cabeçalho.',
+  w: { 2: 'Isso é o RIP.' } },
+{ id: 'rt-71', t: 'route', l: 3, les: 'r-sdn', d: { tbl: { h: ['Prioridade', 'Condição', 'Ação'], r: [['200', 'Destino z e DSCP 8', 'Enviar para v'], ['100', 'Destino z', 'Enviar para x']] } }, src: 'Aula final 2026/27 (SDN)',
+  q: 'Um switch SDN tem esta tabela de fluxos. DSCP é um campo do cabeçalho IP que marca o tipo de tráfego. Para onde vão dois pacotes com destino z, um com DSCP 8 e outro com DSCP 0?',
+  o: ['O de DSCP 8 para v; o de DSCP 0 para x', 'O de DSCP 8 para x; o de DSCP 0 para v', 'Os dois para v, a regra mais prioritária', 'O de DSCP 8 para v e para x; o outro para x'], a: 0,
+  e: 'O pacote com DSCP 8 cumpre as duas regras, e aplica-se a de **maior prioridade**: v. O de DSCP 0 só cumpre a segunda: x.',
+  w: { 2: 'A prioridade só escolhe entre as regras que o pacote cumpre.', 3: 'Aplica-se uma só regra, a de maior prioridade.' } },
+{ id: 'rt-72', t: 'route', l: 2, les: 'r-sdn', src: 'Aula final 2026/27 (SDN)',
+  q: '“Se o controlador SDN falhar, todos os switches deixam imediatamente de encaminhar pacotes.” Concordas?',
+  o: ['Não: continuam com as regras já instaladas', 'Sim: cada pacote precisa de autorização', 'Não: cada switch recalcula os caminhos sozinho', 'Sim: as tabelas de fluxos estão no controlador'], a: 0,
+  e: 'As regras estão **nos switches**, e o plano de dados continua a funcionar. O que se perde é a capacidade de reagir: instalar regras para fluxos novos ou desviar tráfego de uma ligação que falhe.',
+  w: { 2: 'Sem o controlador não há quem calcule caminhos: os switches só aplicam regras.' } },
+{ id: 'rt-73', t: 'route', l: 3, les: 'r-sdn', d: LS_TOPO, src: 'Aula final 2026/27 (SDN)',
+  q: 'Na rede SDN da figura, as regras levam as cópias de segurança por u → v → w → z. O restante tráfego para z vai por x → y → z. A ligação w–z falha. Qual é a alteração mais simples que mantém as cópias a passar por v e w?',
+  o: ['Mudar só a regra de w: enviar para y', 'Mudar só a regra de u: enviar para x', 'Mudar só a regra de v: enviar para x', 'Reinstalar as regras de todos os switches'], a: 0,
+  e: 'Até w nada muda. Basta que **w** envie as cópias para **y**, que já sabe chegar a z. O controlador altera **uma regra num só switch**.',
+  w: { 1: 'Também chegava ao destino, mas deixava de passar por v e w.' } },
 ]);
 
 /* --- courses/rc/questions/lan.js --- */
@@ -15168,6 +15306,17 @@ const STP_RING = { topo: { n: { S1: [40, 30], S2: [360, 30], S3: [40, 170], S4: 
   e: [['S1', 'S2', '4'], ['S1', 'S3', '1'], ['S3', 'S4', '1'], ['S2', 'S4', '1']] } };
 const STP_TREE = { topo: Object.assign({}, STP_RING.topo, { hl: ['S1-S3', 'S3-S4', 'S2-S4'], x: ['S1-S2'] }) };
 const STP_DATA = 'Comutadores S1 a S4 (o identificador de cada um é o seu número) com as ligações e custos: S1–S2 = 4, S1–S3 = 1, S3–S4 = 1, S2–S4 = 1.';
+
+// Networks of the exams (2020/21 onwards): a switch is named by the smallest MAC of its ports; the numbers next to it are its ports
+const NET_2122 = { topo: { W: 470, H: 190, w: ['A-AP', 'B-AP'], n: { A: [0, 10], B: [0, 90], AP: [80, 50], 43: [190, 50], 50: [380, 50], 25: [190, 180], 35: [380, 180], C: [80, 180], D: [470, 180] },
+  e: [['A', 'AP'], ['B', 'AP'], ['AP', '43', '', 0.5, '', '43'], ['43', '50', '', 0.5, '44', '50'], ['43', '25', '', 0.5, '46', '26'], ['43', '35', '', 0.5, '45', '36'], ['50', '35', '', 0.5, '51', '37'], ['25', '35', '', 0.5, '27', '35'], ['C', '25', '', 0.5, '', '25'], ['35', 'D', '', 0.5, '38', '']] } };
+const NET_2021 = { topo: { W: 420, H: 200, n: { 60: [30, 10], 20: [210, 10], 50: [30, 110], 30: [210, 110], 10: [400, 110], 40: [210, 195] },
+  e: [['60', '20', '2'], ['60', '50', '2'], ['20', '30', '4'], ['50', '30', '2'], ['30', '10', '4'], ['50', '40', '1'], ['40', '10', '1']] } };
+const NET_2021B = { topo: { W: 360, H: 230, n: { X: [180, 0], Y: [180, 150], Z: [0, 230], W: [360, 230] },
+  e: [['X', 'Z', '', 0.5, '6', '17'], ['X', 'Y', '', 0.5, '7', '51'], ['Y', 'Z', '', 0.5, '52', '18'], ['Y', 'W', '', 0.5, '53', '43'], ['Z', 'W', '', 0.5, '19', '44']] } };
+const NET_2122_TXT = 'A rede da figura tem 4 comutadores Ethernet, identificados pelo menor dos MACs das suas portas. As ligações têm custo 1, e A e B ligam-se por Wi-Fi ao AP. ';
+const NET_2021_TXT = 'A rede da figura tem 6 comutadores Ethernet. O número de cada um é o seu identificador, e os números junto às ligações são os custos usados pelo spanning tree. ';
+const NET_2021B_TXT = 'Na rede da figura, o identificador de cada comutador é o menor dos MACs das suas portas (X é 6, Y é 51, Z é 17 e W é 43). As ligações têm custo 1. ';
 
 STUDY.questions('rc', [
 /* ===== CAMADA DE LIGAÇÃO DE DADOS ===== */
@@ -15433,6 +15582,105 @@ STUDY.questions('rc', [
   q: STP_DATA + ' Depois do STP (a árvore está a traço grosso; a ✕ marca a ligação que deixou de levar tramas), a porta de S2 na ligação S1–S2 está bloqueada. Que caminho segue uma trama de um host ligado a S2 para um host ligado a S1?',
   o: ['S2 → S4 → S3 → S1', 'S2 → S1, pela ligação direta', 'S2 → S4 → S3, e pára aí', 'S2 → S1 → S3 → S4'], a: 0,
   e: 'A ligação S1–S2 não leva tramas. O único caminho na árvore é **S2 → S4 → S3 → S1**.' },
+/* ===== EXAMES DE 2020/21 A 2022/23 =====
+   Those of 2023/24 onwards are in exam.js, reserved for the mock exam. Left out: CRC with a generator polynomial
+   (2021/22 2.ª época P7, 2020/21 III.3.3) and max-min fairness (2020/21 III.2.4), which are not in this year's slides. */
+{ id: 'ln-80', t: 'lan', l: 3, les: 'l-stp', calc: true, ch: 'stp-2122', step: '1/4', d: NET_2122, src: 'Exame 2021/22, Parte III.2.1',
+  q: NET_2122_TXT + 'Qual é o comutador raiz, e qual é a porta raiz do comutador 50?',
+  o: ['Raiz 25; porta raiz 51', 'Raiz 25; porta raiz 50', 'Raiz 50; porta raiz 51', 'Raiz 43; porta raiz 50'], a: 0,
+  e: 'Raiz = menor identificador: **25**. O 50 chega à raiz com custo 2 pelo 43 ou pelo 35. Em empate ganha o vizinho de menor identificador, o 35, por isso a porta raiz é a **51**.',
+  w: { 1: 'O caminho pelo 43 também custa 2, mas no empate ganha o vizinho com menor identificador: 35 < 43.' } },
+{ id: 'ln-81', t: 'lan', l: 4, les: 'l-stp', calc: true, ch: 'stp-2122', step: '2/4', d: NET_2122, src: 'Exame 2021/22, Parte III.2.1',
+  q: NET_2122_TXT + 'A raiz é o 25, e as portas raiz são a 35, a 46 e a 51. Que portas ficam bloqueadas?',
+  o: ['45 e 50', '36 e 44', '45 e 44', '36 e 50'], a: 0,
+  e: 'Ligação 45–36: os comutadores 35 e 43 estão ambos a custo 1; a designada é a do 35 (menor identificador) e a **45** bloqueia. Ligação 44–50: o 43 está a custo 1 e o 50 a custo 2; a designada é a 44 e a **50** bloqueia.' },
+{ id: 'ln-82', t: 'lan', l: 4, les: 'l-stp', calc: true, ch: 'stp-2122', step: '3/4', d: NET_2122, src: 'Exame 2021/22, Parte III.2.1',
+  q: NET_2122_TXT + 'A raiz é o 25. Que BPDU (raiz, custo até à raiz, comutador que a envia, porta de envio) anuncia o comutador 35 ao 43?',
+  o: ['(25, 1, 35, 36)', '(25, 2, 35, 36)', '(35, 0, 35, 36)', '(25, 1, 43, 45)'], a: 0,
+  e: 'O 35 está a **1** salto da raiz **25**. Quem envia é o **35**, pela porta que dá para o 43, a **36**.',
+  w: { 1: 'O custo é o do próprio 35 até à raiz (1), e não o que o 43 teria se fosse por ele.', 2: 'Esta seria a BPDU inicial, quando cada comutador ainda se julga a raiz.' } },
+{ id: 'ln-83', t: 'lan', l: 4, les: 'l-switch', calc: true, ch: 'stp-2122', step: '4/4', d: NET_2122, src: 'Exame 2021/22, Parte III.2.1',
+  q: NET_2122_TXT + 'A raiz é o 25 e as portas 45 e 50 estão bloqueadas. Com as tabelas vazias: D envia a C, B envia a C, A envia a D e C envia a B. Que entradas tem no fim a tabela do comutador 43?',
+  o: ['A → 43, B → 43, C → 46, D → 46', 'A → 43, B → 43, D → 46', 'A → 43, B → 43, C → 46, D → 45', 'A → 43, B → 43, C → 45, D → 44'], a: 0,
+  e: 'A trama de D é inundada e chega pela 46 (a 45 está bloqueada). As de A e B chegam do AP, pela 43. A de C para B vem pela 46, porque o 25 já sabe que B está para esse lado.',
+  w: { 1: 'C também envia uma trama para B, que passa pelo 43.', 2: 'A porta 45 está bloqueada: nada se aprende por ela.' } },
+{ id: 'ln-84', t: 'lan', l: 3, les: 'l-stp', calc: true, ch: 'stp-2021', step: '1/3', d: NET_2021, src: 'Exame 2020/21, Parte III.2.1',
+  q: NET_2021_TXT + 'A que custo está o comutador 60 da raiz, e por que vizinho passa o seu caminho?',
+  o: ['Custo 4, pelo 50', 'Custo 10, pelo 20', 'Custo 6, pelo 50', 'Custo 8, pelo 20'], a: 0,
+  e: 'A raiz é o **10**, o menor identificador. 60 → 50 → 40 → 10 custa 2 + 1 + 1 = **4**. Pelo 20 seria 2 + 4 + 4 = 10.' },
+{ id: 'ln-85', t: 'lan', l: 4, les: 'l-stp', calc: true, ch: 'stp-2021', step: '2/3', d: NET_2021, src: 'Exame 2020/21, Parte III.2.1',
+  q: NET_2021_TXT + 'A raiz é o 10, e os custos até ela são: 40 → 1, 50 → 2, 30 → 4, 60 → 4, 20 → 6. Em que duas ligações há uma porta bloqueada?',
+  o: ['20–30 e 30–50', '20–60 e 30–50', '10–30 e 20–30', '20–30 e 50–60'], a: 0,
+  e: 'O 30 empata a custo 4: direto ao 10, ou pelo 50. Ganha o vizinho de menor identificador, o 10, e a porta do 30 para o 50 bloqueia. O 20 vai pelo 60 (2 + 4 = 6) e não pelo 30 (4 + 4 = 8): a porta do 20 para o 30 bloqueia.' },
+{ id: 'ln-86', t: 'lan', l: 4, les: 'l-stp', calc: true, ch: 'stp-2021', step: '3/3', d: NET_2021, src: 'Exame 2020/21, Parte III.2.2 e III.2.3',
+  q: NET_2021_TXT + 'Todos começam ao mesmo tempo, e cada BPDU demora 1 unidade de tempo a atravessar uma ligação. Ao fim de quanto tempo é que todos sabem qual é a raiz, e ao fim de quanto tempo sabem a sua distância até ela?',
+  o: ['3 e 4 unidades', '3 e 3 unidades', '4 e 4 unidades', '2 e 6 unidades'], a: 0,
+  e: 'Saber quem é a raiz: conta o número de **saltos** até ao comutador mais afastado do 10. O 60 está a 3 saltos (10–30–50–60). A distância certa só chega pelo caminho da **árvore**, e o do 20 tem 4 ligações: 10–40–50–60–20.',
+  w: { 3: 'As unidades contam ligações atravessadas, não o custo do STP.' } },
+{ id: 'ln-87', t: 'lan', l: 4, les: 'l-stp', calc: true, d: NET_2021B, src: 'Exame 2020/21, 2.ª época, Parte II.4',
+  q: NET_2021B_TXT + 'Que interfaces ficam bloqueadas pelo spanning tree?',
+  o: ['43 e 52', '44 e 18', '43 e 18', '19 e 53'], a: 0,
+  e: 'Raiz: X (6). Z e Y estão a custo 1. W empata a custo 2 por Z (17) ou por Y (51): ganha Z, e a **43** bloqueia. Na ligação Y–Z os dois estão a custo 1: a designada é a de Z (17 < 51) e a **52** bloqueia.' },
+{ id: 'ln-88', t: 'lan', l: 4, les: 'l-stp', calc: true, d: NET_2021B, src: 'Exame 2020/21, 2.ª época, Parte II.4',
+  q: NET_2021B_TXT + 'A raiz é X. Que BPDU (raiz, custo até à raiz, comutador que a envia, porta de envio) envia W a Z?',
+  o: ['(6, 2, 43, 44)', '(6, 1, 43, 44)', '(6, 2, 44, 44)', '(17, 1, 43, 44)'], a: 0,
+  e: 'A raiz é X, com identificador **6**. W está a **2** saltos. O identificador de W é a menor das suas portas, **43**, e a porta que dá para Z é a **44**.',
+  w: { 2: 'O identificador do comutador é o menor dos MACs das suas portas: 43, e não o da porta por onde envia.' } },
+{ id: 'ln-89', t: 'lan', l: 4, les: 'l-stp', calc: true, src: 'Exame 2022/23, Parte II.4',
+  q: 'Um comutador com identificador 76 recebe nas interfaces 1, 2, 3 e 4 as BPDUs (raiz, custo, emissor) = (23, 0, 23), (23, 2, 24), (23, 3, 87) e (23, 1, 53). As ligações têm custo 1. Que BPDU passa o 76 a enviar?',
+  o: ['(23, 1, 76)', '(23, 0, 76)', '(23, 2, 76)', '(76, 0, 76)'], a: 0,
+  e: 'O melhor caminho é pela interface 1, ligada à própria raiz (custo 0): 0 + 1 = 1. O 76 anuncia a raiz **23**, o seu custo **1** e o seu identificador, **76**.' },
+{ id: 'ln-90', t: 'lan', l: 4, les: 'l-stp', calc: true, src: 'Exame 2022/23, Parte II.4',
+  q: 'Um comutador com identificador 76 recebe nas interfaces 1, 2, 3 e 4 as BPDUs (raiz, custo, emissor) = (23, 0, 23), (23, 2, 24), (23, 3, 87) e (23, 1, 53). As ligações têm custo 1, e o 76 fica a custo 1 da raiz. Como se classificam as interfaces?',
+  o: ['1 raiz; 2 e 3 designadas; 4 bloqueada', '1 raiz; 2, 3 e 4 designadas', '1 raiz; 2 e 4 designadas; 3 bloqueada', '4 raiz; 2 e 3 designadas; 1 bloqueada'], a: 0,
+  e: 'A 1 dá para a raiz. Nas outras, o 76 anuncia (23, 1, 76). É melhor do que os vizinhos das interfaces 2 e 3, com custos 2 e 3: **designadas**. Na 4 o vizinho também tem custo 1, mas 53 < 76: o 76 perde e **bloqueia**.',
+  w: { 1: 'Na interface 4 há empate no custo (1 e 1), e o 53 tem menor identificador.' } },
+{ id: 'ln-91', t: 'lan', l: 4, les: 'l-stp', calc: true, src: 'Exame 2021/22, 2.ª época, Parte II.4',
+  q: 'Um comutador com identificador 83 recebe nas interfaces 1, 2, 3 e 4 as BPDUs (raiz, custo, emissor) = (51, 3, 75), (51, 4, 84), (51, 3, 87) e (51, 2, 53). As ligações têm custo 1. Que BPDU envia, e como ficam as interfaces 1 e 3?',
+  o: ['(51, 3, 83); 1 bloqueada e 3 designada', '(51, 3, 83); 1 designada e 3 bloqueada', '(51, 2, 83); 1 bloqueada e 3 designada', '(51, 4, 83); 1 raiz e 3 bloqueada'], a: 0,
+  e: 'O melhor é a interface 4: 2 + 1 = **3**. Nas interfaces 1 e 3 o vizinho também está a custo 3 e decide o identificador: 75 < 83, a **1 bloqueia**; 83 < 87, a **3 é designada**.' },
+{ id: 'ln-92', t: 'lan', l: 3, les: 'l-arp', src: 'Exame 2022/23, Parte III.1.1',
+  q: 'A rede 193.136.128.0/24 está num lado do encaminhador R e a 194.25.41.0/24 no outro. Configurou-se C à mão com o IP 193.136.128.121, máscara /24 e gateway 193.136.128.254, mas ligou-se C ao comutador da rede 194.25.41.0/24. C consegue enviar uma mensagem a A (193.136.128.14)?',
+  o: ['Não: faz um ARP por A, e ninguém responde', 'Sim: envia ao gateway, que encaminha para A', 'Não: o comutador rejeita o IP de C', 'Sim: A está na mesma sub-rede de C'], a: 0,
+  e: 'Pela máscara, C julga que A está na sua sub-rede e faz um **ARP em broadcast** a perguntar o MAC de 193.136.128.14. O broadcast não passa o encaminhador, por isso A nunca o ouve e não há resposta.',
+  w: { 1: 'C só usa o gateway para IPs fora da sua sub-rede. E o gateway configurado também está do outro lado.', 2: 'Um comutador não olha para os endereços IP.' } },
+{ id: 'ln-93', t: 'lan', l: 4, les: 'l-arp', src: 'Exame 2022/23, Parte III.1.3',
+  q: 'D e A estão em LANs diferentes, ligadas pelo encaminhador R. Todas as tabelas ARP estão vazias. D envia uma mensagem a A. Por que ordem circulam as tramas?',
+  o: ['ARP por R, resposta, mensagem; ARP por A, resposta, mensagem', 'ARP por A, resposta de A, mensagem de D para A', 'ARP por R, resposta, ARP por A, resposta, mensagem, mensagem', 'Mensagem para R; ARP por A, resposta, mensagem'], a: 0,
+  e: 'Na LAN de D: ARP query (broadcast) pelo MAC de R, reply e trama com a mensagem. Só quando a recebe é que R faz o mesmo na LAN de A. São **6 tramas**.',
+  w: { 1: 'O ARP não atravessa o encaminhador: D só pode perguntar pelo MAC de R.', 2: 'R só pergunta por A quando tem um datagrama para lhe entregar.' } },
+{ id: 'ln-94', t: 'lan', l: 3, les: 'l-switch', src: 'Exame 2020/21, P11',
+  q: 'Numa rede Ethernet, quando é que um comutador repete em todas as outras interfaces os dados que chegaram por uma delas?',
+  o: ['Quando o MAC de destino não está na sua tabela', 'Quando o MAC de origem não está na sua tabela', 'Sempre, como faz um hub com cada trama que chega', 'Nunca, porque conhece todos os destinos'], a: 0,
+  e: 'Sem saber onde está o **destino**, inunda. O MAC de origem desconhecido só o leva a criar uma entrada na tabela.' },
+{ id: 'ln-95', t: 'lan', l: 3, les: 'l-switch', src: 'Exame 2020/21, 2.ª época, P12',
+  q: 'Vários hubs Ethernet, cada um com os seus utilizadores, vão ser interligados. Que vantagem tem fazê-lo com um comutador em vez de outro hub?',
+  o: ['Pode diminuir o tráfego que chega a cada estação', 'Permite cabos mais longos entre utilizador e hub', 'Diminui o atraso entre hubs diferentes', 'Dispensa os endereços MAC nas estações'], a: 0,
+  e: 'O hub repete tudo para todos. O comutador só envia para o lado onde está o destino, por isso o tráfego local de um hub não chega aos outros.',
+  w: { 2: 'Ao contrário: o comutador guarda a trama inteira antes de a reenviar, o que acrescenta atraso.' } },
+{ id: 'ln-96', t: 'lan', l: 3, les: 'l-vlan', src: 'Exame 2021/22, 2.ª época, P9',
+  q: 'Com a norma IEEE 802.1Q, dividem-se em duas VLANs os computadores ligados ao mesmo comutador. Como se faz a troca de dados entre um computador de cada VLAN?',
+  o: ['Na camada de rede, com um encaminhador', 'Na camada de ligação, com o comutador', 'Na camada de ligação, através de um hub', 'Na camada de transporte, com uma NAT'], a: 0,
+  e: 'Cada VLAN é um domínio de broadcast próprio, como se fossem LANs separadas. Passar de uma para a outra exige **encaminhamento**.' },
+{ id: 'ln-97', t: 'lan', l: 3, les: 'l-mac', src: 'Exame 2021/22, 2.ª época, P8',
+  q: 'Em que caso são os protocolos de acesso aleatório vantajosos face aos de alocação dinâmica?',
+  o: ['Muitas estações, poucas a enviar de cada vez', 'Muitas estações, todas com muitos dados a enviar', 'Nunca: a partilha fixa do canal é sempre melhor', 'Só quando há uma estação mestre na rede'], a: 0,
+  e: 'Com **poucas estações ativas** quase não há colisões, e cada uma usa a taxa toda sem esperar pela sua vez. Com todas a transmitir, as colisões comem o canal.' },
+{ id: 'ln-98', t: 'lan', l: 4, les: 'l-aloha', calc: true, src: 'Exame 2020/21, Parte II.3',
+  q: 'Uma Ethernet com CSMA/CD funciona a 100 Mbit/s, com propagação a 200 m/µs e tramas de 64 bytes no mínimo. Qual é o maior comprimento do cabo que garante que todas as colisões são detetadas?',
+  o: ['512 m', '1024 m', '256 m', '5120 m'], a: 0,
+  e: 'A trama mínima tem de durar pelo menos uma **ida e volta**. Dura 512 bits / 100 Mbit/s = 5,12 µs. Então 2 × d / 200 ≤ 5,12, ou seja, d ≤ **512 m**.',
+  w: { 1: '1024 m é o que o sinal percorre em 5,12 µs. Mas tem de ir e voltar.' } },
+/* ---------- aula final 2026/27 ---------- */
+{ id: 'ln-99', t: 'lan', l: 3, les: 'l-stp', src: 'Aula final 2026/27 (STP)',
+  q: 'Três switches em triângulo, com ligações de custo 1: S4 é a raiz, e a porta de S3 para S1 está bloqueada. O cabo entre S4 e S3 falha. O que acontece depois de o spanning tree convergir?',
+  o: ['A porta de S3 para S1 passa a porta raiz, com custo 2', 'S3 fica isolado até alguém trocar o cabo avariado', 'S3 passa a ser a raiz, porque perdeu a ligação direta a S4', 'A porta de S1 para S4 bloqueia, e S1 passa a raiz'], a: 0,
+  e: 'S3 continuou a ouvir as BPDU de S1 na porta bloqueada, e elas dizem que S1 está a custo 1 da raiz. Desbloqueia-a, e fica a **1 + 1 = 2**. É para isto que se deixa o cabo a mais.' },
+{ id: 'ln-100', t: 'lan', l: 3, les: 'l-arp', src: 'Aula final 2026/27 (pedido web)',
+  q: 'Um portátil fez uma consulta a um servidor DNS noutra rede, através do router da sua LAN. A seguir abre uma ligação TCP a um servidor web, também noutra rede. Precisa de outro pedido ARP?',
+  o: ['Não: a trama vai para o mesmo MAC, o do router', 'Sim: precisa do MAC do servidor web', 'Sim: o TCP não pode usar a tabela ARP criada pelo UDP', 'Não: o DNS já lhe deu o MAC do servidor'], a: 0,
+  e: 'Os dois destinos estão fora da LAN, por isso as duas tramas vão para o **MAC do router**, que já está na tabela ARP. Entre uma e outra mudam o IP de destino, o transporte e o porto.',
+  w: { 1: 'O ARP não passa para fora da LAN: nunca se pergunta o MAC de um servidor de outra rede.', 3: 'O DNS dá endereços IP, não MACs.' } },
 ]);
 
 /* --- courses/rc/questions/wifi.js --- */
@@ -15449,6 +15697,13 @@ const RTS_DIAGRAM = { st: { c: ['A', 'AP', 'B'], T: 5.6, H: 340, m: [
   { f: 0, t: 1, a: 2.6, b: 2.9, w: 1.6, l: 'DADOS (A)' },
   { f: 1, t: 0, a: 4.8, b: 5.2, l: 'ACK(A)' }],
   k: [{ c: 2, a: 2.4, b: 5.2, l: 'adia' }] } };
+
+// CSMA/CA timing tables of the exams (the student works out when each station starts)
+const CA_H = ['Estação', 'Trama pronta (µs)', 'Duração (µs)', 'Recuo (µs)'];
+const CA_2122 = { tbl: { h: CA_H, r: [['A', '30', '100', '80'], ['B', '90', '250', '150']] } };
+const CA_2021 = { tbl: { h: CA_H, r: [['A', '70', '140', '60'], ['B', '50', '90', '90'], ['C', '130', '50', '100']] } };
+const CA_TXT = 'Wi-Fi com CSMA/CA, desprezando a propagação, DIFS, SIFS e os ACKs. A tabela diz quando cada estação tem uma trama pronta, quanto demora a transmiti-la e o seu tempo de recuo. ';
+const CA_2021_TXT = 'Wi-Fi com CSMA/CA, desprezando a propagação, DIFS, SIFS e os ACKs. O AP transmite dos 0 aos 100 µs. Todos ouvem o AP; A ouve B e C, mas B e C **não se ouvem**. A tabela diz quando cada estação tem a trama pronta, quanto demora a transmiti-la e o seu recuo. ';
 
 STUDY.questions('rc', [
 /* ===== REDES SEM FIOS E WI-FI ===== */
@@ -15581,14 +15836,59 @@ STUDY.questions('rc', [
   o: ['Ativar o RTS/CTS: ambos ouvem o CTS do AP', 'Usar CSMA/CD: A passa a detetar a colisão', 'Aumentar o DIFS: A espera mais tempo antes', 'Passar A e C para o modo ad hoc'], a: 0,
   e: 'É o terminal escondido com tramas longas, o caso para que o **RTS/CTS** existe: o CTS do AP chega a A e a C.',
   w: { 1: 'A colisão dá-se no AP: A e C nunca a ouviriam, por isso a deteção não funciona.', 2: 'Esperar mais não ajuda: A continua sem ouvir C.' } },
+/* ===== EXAMES DE 2020/21 A 2022/23 =====
+   Those of 2023/24 onwards are in exam.js, reserved for the mock exam. Left out: the 150 km radio link (2021/22 P2), not in
+   this year's slides, and 2020/21 P12, whose published key contradicts the same question one year later (wf-42). */
+{ id: 'wf-41', t: 'wifi', l: 3, les: 'w-csmaca', src: 'Exame 2020/21, P4',
+  q: 'Porque é que um equipamento móvel numa rede Wi-Fi não consegue receber e transmitir ao mesmo tempo?',
+  o: ['O sinal que transmite é muito mais forte do que o que recebe, na mesma banda', 'Os dispositivos móveis não têm processamento para as duas coisas em simultâneo', 'Nenhum equipamento, móvel ou fixo, consegue enviar e receber em simultâneo', 'O ponto de acesso só atribui a cada estação um sentido de transmissão de cada vez'], a: 0,
+  e: 'O sinal próprio está **muitas ordens de grandeza** acima do que chega, e os dois usam a mesma banda: o recebido fica abafado. É por isso que o Wi-Fi não pode detetar colisões. Esta pergunta voltou a sair em 2024/25.',
+  w: { 2: 'Com fios é possível: a Ethernet full duplex faz isso.' } },
+{ id: 'wf-42', t: 'wifi', l: 4, les: 'w-80211', calc: true, src: 'Exame 2021/22, 2.ª época, P10',
+  q: 'Um ponto de acesso Wi-Fi transmite alternadamente tramas do mesmo tamanho para A, a 10 Mbit/s, e para B, a 2 Mbit/s. Qual é o ritmo médio a que transmite?',
+  o: ['No máximo 4 Mbit/s', 'Entre 4 e 6 Mbit/s', 'Exatamente 6 Mbit/s', 'Entre 6 e 10 Mbit/s'], a: 0,
+  e: 'Para duas tramas de L bits, o tempo é L/10 + L/2 = 0,6 L. Ritmo = 2L / 0,6L ≈ **3,3 Mbit/s**. A estação lenta ocupa o canal 5 vezes mais tempo.',
+  w: { 2: '6 é a média simples de 10 e 2. Só valia se o AP passasse o mesmo tempo com cada estação, mas o que é igual é o tamanho das tramas.' } },
+{ id: 'wf-43', t: 'wifi', l: 3, les: 'w-csmaca', src: 'Exame 2022/23, P10',
+  q: 'Em redes locais Wi-Fi (IEEE 802.11):',
+  o: ['Não é possível detetar colisões', 'Não é possível ocorrerem colisões', 'Uma colisão interrompe logo a transmissão', 'As colisões são detetadas pelo AP, que avisa'], a: 0,
+  e: 'O protocolo tenta **evitar** colisões, mas elas acontecem, por exemplo com terminais escondidos. O emissor não as deteta: só sabe que algo falhou quando não chega o ACK.',
+  w: { 2: 'Isso é o CSMA/CD da Ethernet.' } },
+{ id: 'wf-44', t: 'wifi', l: 4, les: 'w-csmaca', calc: true, ch: 'ca-2122', step: '1/3', d: CA_2122, src: 'Exame 2021/22, Parte III.2.2a',
+  q: CA_TXT + 'O AP transmite dos 0 aos 100 µs, e A e B ouvem-se. Quando começa cada estação a transmitir?',
+  o: ['A aos 180 µs e B aos 350 µs', 'A aos 180 µs e B aos 250 µs', 'A aos 110 µs e B aos 240 µs', 'A aos 180 µs e B aos 430 µs'], a: 0,
+  e: 'Os dois recuos começam a contar aos 100. O de A acaba aos **180**, e A transmite até aos 280. B já contou 80 dos 150 e pára; faltam 70, que conta a partir dos 280: **350**.',
+  w: { 1: '250 seria se o recuo de B não parasse enquanto A transmite.', 3: '430 recomeça o recuo do zero. O temporizador pára, mas não volta ao início.' } },
+{ id: 'wf-45', t: 'wifi', l: 4, les: 'w-csmaca', calc: true, ch: 'ca-2122', step: '2/3', d: CA_2122, src: 'Exame 2021/22, Parte III.2.2b',
+  q: CA_TXT + 'O AP transmite dos 0 aos 100 µs, e todos o ouvem. Mas A e B **não se ouvem** um ao outro. O que acontece às tramas de A e de B?',
+  o: ['A (180–280) e B (250–500) colidem: falham as duas', 'A (180–280) tem sucesso e B (350–600) também', 'A (180–280) tem sucesso; só a de B (250–500) falha', 'B (250–500) tem sucesso; só a de A (180–280) falha'], a: 0,
+  e: 'B não ouve A, por isso o seu recuo não pára: começa aos 250. Entre os 250 e os 280 as duas tramas sobrepõem-se no AP e perdem-se **ambas**. Cada emissor só o percebe no fim, quando não chega o ACK.' },
+{ id: 'wf-46', t: 'wifi', l: 3, les: 'w-rts', ch: 'ca-2122', step: '3/3', src: 'Exame 2021/22, Parte III.2.2c',
+  q: 'Na presença do terminal escondido, o CSMA/CA tem o comportamento desejado? Se não, como se melhora?',
+  o: ['Não; acrescentando RTS-CTS', 'Não; passando a usar CSMA/CD', 'Sim; o recuo evita as colisões', 'Não; aumentando o tempo de SIFS'], a: 0,
+  e: 'As estações escondidas não se ouvem e transmitem por cima uma da outra. Com **RTS-CTS**, o CTS do AP chega a todas, e as outras adiam.' },
+{ id: 'wf-47', t: 'wifi', l: 4, les: 'w-csmaca', calc: true, ch: 'ca-2021', step: '1/3', d: CA_2021, src: 'Exame 2020/21, 2.ª época, Parte III.1.1',
+  q: CA_2021_TXT + 'Quando começa cada estação a transmitir?',
+  o: ['A aos 300, B aos 190 e C aos 130', 'A aos 160, B aos 190 e C aos 130', 'A aos 300, B aos 240 e C aos 130', 'A aos 210, B aos 190 e C aos 230'], a: 0,
+  e: 'C encontra o canal livre aos **130** e transmite logo, até aos 180. B não ouve C: 100 + 90 = **190**, até aos 280. A ouve os dois: conta 30 (100–130), 10 (180–190) e os últimos 20 a partir dos 280: **300**.',
+  w: { 1: 'A ouve C, por isso o seu recuo pára aos 130.', 2: 'B não ouve C: o seu recuo não pára entre os 130 e os 180.' } },
+{ id: 'wf-48', t: 'wifi', l: 4, les: 'w-rts', calc: true, ch: 'ca-2021', step: '2/3', d: CA_2021, src: 'Exame 2020/21, 2.ª época, Parte III.1.2a',
+  q: CA_2021_TXT + 'Passa a usar-se RTS-CTS, com mensagens de duração desprezável. Quando começa cada estação a transmitir os dados?',
+  o: ['A aos 210, B aos 380 e C aos 130', 'A aos 300, B aos 190 e C aos 130', 'A aos 210, B aos 240 e C aos 130', 'A aos 300, B aos 380 e C aos 130'], a: 0,
+  e: 'Agora B ouve o CTS do AP e também pára. C: 130–180. A já contou 30 e faltam-lhe 30: **210**, até aos 350. B já contou 30 + 30 e faltam-lhe 30, a partir dos 350: **380**.',
+  w: { 1: 'Estes são os tempos sem RTS-CTS, quando B não sabe que C está a transmitir.' } },
+{ id: 'wf-49', t: 'wifi', l: 4, les: 'w-csmaca', calc: true, ch: 'ca-2021', step: '3/3', d: CA_2021, src: 'Exame 2020/21, 2.ª época, Parte III.1.1',
+  q: CA_2021_TXT + 'C transmite dos 130 aos 180, B dos 190 aos 280 e A dos 300 aos 440. B e C são terminais escondidos. A primeira transmissão de cada um tem sucesso?',
+  o: ['Sim, as três: nunca se sobrepõem', 'Não: B e C colidem, por não se ouvirem', 'Só a de A, porque ouve as outras duas', 'Só a de C, que foi a primeira a começar'], a: 0,
+  e: 'Não se ouvirem só dá colisão se as tramas **coincidirem no tempo**. C acaba aos 180 e B começa aos 190: correu bem, por sorte.' },
 ]);
 
 /* --- courses/rc/questions/exam.js --- */
 /* ===== EXAMES RECENTES (2023/24, 2024/25, 2025/26) =====
    reserved: 'exam' → só aparecem no Exame simulado (e na revisão dos erros de exame).
    Parte I tal como saiu (4 opções); Partes II e III convertidas em escolha múltipla.
-   Ainda faltam as de ligação de dados e Wi-Fi (STP, CSMA/CA, CSMA/CD, ARP em detalhe): os tópicos lan e wifi têm
-   perguntas próprias, mas as dos exames precisam dos enunciados, para virem com o seu "src". */
+   No fim há perguntas com números novos (sem "src"), para os tipos que tinham poucas ou nenhuma reservada.
+   De fora: 2024/25 P3, igual a 2020/21 P4 (wf-41, no treino). */
 const SMTP_2526 = `220 tecnico.ulisboa.pt
 EHLO rc.pt
 250 Hello rc.pt
@@ -15620,6 +15920,20 @@ QUIT
 
 const LPM_2425 = { tbl: { h: ['Endereço de rede', 'Máscara', 'Interface'], r: [['128.96.170.0', '255.255.254.0', 'A'], ['128.96.168.0', '255.255.254.0', 'B'], ['128.96.166.0', '255.255.254.0', 'C'], ['128.96.164.0', '255.255.252.0', 'D'], ['0.0.0.0', '0.0.0.0', 'E']] } };
 
+// Networks of the recent exams, drawn as in lan.js: next to each switch, the numbers of its ports
+const NET_2526 = { topo: { W: 480, H: 190, w: ['A-AP', 'B-AP'], n: { A: [0, 10], B: [0, 90], AP: [80, 50], 20: [190, 50], 30: [380, 50], 10: [190, 180], 40: [380, 180], C: [480, 50], D: [480, 180] },
+  e: [['A', 'AP'], ['B', 'AP'], ['AP', '20', '', 0.5, '', '20'], ['20', '30', '', 0.5, '21', '30'], ['20', '10', '', 0.5, '22', '10'], ['10', '40', '', 0.5, '11', '43'], ['30', '40', '', 0.5, '33', '40', 14], ['30', '40', '', 0.5, '32', '41', -14], ['30', 'C', '', 0.5, '31', ''], ['40', 'D', '', 0.5, '42', '']] } };
+const NET_2324 = { topo: { W: 480, H: 190, w: ['A-AP', 'B-AP'], n: { A: [0, 10], B: [0, 90], AP: [80, 50], 20: [190, 50], 10: [380, 50], 30: [190, 180], 40: [380, 180], C: [480, 50], D: [480, 180] },
+  e: [['A', 'AP'], ['B', 'AP'], ['AP', '20', '', 0.5, '', '20'], ['20', '10', '', 0.5, '21', '10'], ['20', '30', '', 0.5, '23', '30', 14], ['20', '30', '', 0.5, '22', '31', -14], ['30', '40', '', 0.5, '32', '40'], ['10', '40', '', 0.5, '12', '41'], ['10', 'C', '', 0.5, '11', ''], ['40', 'D', '', 0.5, '42', '']] } };
+const NET_2425 = { topo: { W: 500, H: 190, n: { T1: [0, 100], A: [100, 100], B: [240, 10], C: [240, 180], D: [400, 10], E: [400, 180], T2: [500, 10], T3: [500, 180] },
+  e: [['T1', 'A', '', 0.5, '', '3'], ['A', 'B', '10', 0.5, '1', '3'], ['A', 'C', '20', 0.5, '2', '3'], ['B', 'C', '5', 0.5, '1', '2'], ['B', 'D', '15', 0.5, '2', '2'], ['D', 'E', '10', 0.5, '1', '2'], ['C', 'E', '10', 0.5, '1', '1'], ['D', 'T2', '', 0.5, '3', ''], ['E', 'T3', '', 0.5, '3', '']] } };
+const DV_2425 = { topo: { W: 340, H: 180, n: { A: [330, 10], B: [220, 60], E: [40, 60], D: [40, 170], C: [220, 170] }, e: [['A', 'B', '1'], ['E', 'B', '3'], ['E', 'D', '4'], ['D', 'C', '2'], ['B', 'C', '6']] } };
+const NET_SW = 'A rede da figura tem 4 comutadores Ethernet, identificados pelo menor dos MACs das suas portas. As ligações têm custo 1, e A e B ligam-se por Wi-Fi ao AP. ';
+const NET_2526_TXT = NET_SW, NET_2324_TXT = NET_SW;
+const NET_2425_TXT = 'Cinco comutadores, A a E, com as portas numeradas de 1 a 3 (junto a cada comutador) e os custos a meio das ligações. O identificador segue a ordem alfabética: A é o menor. ';
+const CA_2526 = { tbl: { h: CA_H, r: [['A', '50', '120', '80'], ['B', '150', '150', '60']] } };
+const CA_2324 = { tbl: { h: CA_H, r: [['A', '30', '100', '100'], ['B', '80', '150', '80']] } };
+
 STUDY.questions('rc', [
 /* ---------- 2025/26, Parte I ---------- */
 { id: 'rcx-01', t: 'exam', l: 4, les: 'n-delay', reserved: 'exam', src: 'Exame 2025/26, P1',
@@ -15634,18 +15948,18 @@ STUDY.questions('rc', [
   q: 'Transmissão por comutação de pacotes (datagramas) ou por comutação de circuitos (após o estabelecimento do circuito). Indique a afirmação verdadeira:',
   o: ['Apenas na comutação de pacotes é necessário considerar atrasos de congestionamento nos nós', 'Em ambas é necessário considerar atrasos de congestionamento nos nós', 'Em nenhuma é necessário considerar atrasos de congestionamento nos nós', 'Apenas na comutação de circuitos é necessário considerar atrasos de congestionamento nos nós'], a: 0,
   e: 'Num circuito estabelecido os recursos estão reservados: não há filas. Com pacotes há partilha, filas e congestão.' },
-{ id: 'rcx-04', t: 'exam', l: 4, les: 'n-layers', reserved: 'exam', src: 'Exames 2025/26 P4 e 2023/24 P1',
+{ id: 'rcx-04', t: 'exam', l: 4, les: 'n-layers', reserved: 'exam', src: 'Exame 2025/26, P4',
   q: 'Dois computadores, A e B, comunicam através da Internet. É possível que nessa comunicação:',
   o: ['A use CSMA/CD e B use CSMA/CA, na camada de ligação de dados', 'A use IP e B o AppleTalk Datagram Delivery Protocol, na camada de rede', 'A use TCP e B use UDP, na camada de transporte', 'A use HTTP e B use SMTP, na camada de aplicação'], a: 0,
-  e: 'A ligação é **salto a salto** (Ethernet de um lado, Wi-Fi do outro). Rede (IP), transporte e aplicação têm de coincidir de ponta a ponta.' },
+  e: 'A ligação é **salto a salto** (Ethernet de um lado, Wi-Fi do outro). Rede (IP), transporte e aplicação têm de coincidir de ponta a ponta. Também saiu em 2023/24 (P1).' },
 { id: 'rcx-05', t: 'exam', l: 4, les: 's-api', reserved: 'exam', src: 'Exame 2025/26, P5',
   q: 'Qual das seguintes afirmações é a única verdadeira relativamente à API de sockets?',
   o: ['Os bytes enviados numa chamada sendto() sobre um socket UDP são transmitidos num único segmento UDP', 'Os bytes escritos num write() sobre um socket TCP são transmitidos em um e um só segmento TCP', 'Os bytes escritos em dois write() sucessivos sobre um socket TCP são transmitidos num único segmento TCP', 'Os bytes enviados em dois sendto() sobre um socket UDP são transmitidos num único segmento UDP'], a: 0,
   e: 'UDP preserva mensagens: **1 sendto = 1 datagrama**. O TCP é um fluxo de bytes: não há relação garantida entre write() e segmentos.' },
-{ id: 'rcx-06', t: 'exam', l: 4, les: 'h-cache', reserved: 'exam', src: 'Exames 2025/26 P6 e 2023/24 P3',
+{ id: 'rcx-06', t: 'exam', l: 4, les: 'h-cache', reserved: 'exam', src: 'Exame 2025/26, P6',
   q: 'Um browser tem guardado em cache um determinado objeto. O que deve fazer quando esse objeto é de novo solicitado pelo utilizador?',
   o: ['Pedir (GET) de forma condicional ao servidor para enviar o objeto', 'Apresentar o objeto que está guardado em cache', 'Verificar se o objeto foi recebido com “Not Modified” e só nesse caso apresentá-lo', 'Perguntar ao utilizador se quer o da cache ou uma versão mais recente'], a: 0,
-  e: '**GET condicional** (If-Modified-Since): se não mudou, 304 e usa a cópia; se mudou, 200 com o novo.' },
+  e: '**GET condicional** (If-Modified-Since): se não mudou, 304 e usa a cópia; se mudou, 200 com o novo. Também saiu em 2023/24 (P3).' },
 { id: 'rcx-07', t: 'exam', l: 4, les: 's-p2p', reserved: 'exam', calc: true, src: 'Exame 2025/26, P7',
   q: 'Aplicação P2P: um servidor envia um ficheiro de 1 Gbit a 10 estações. A ligação do servidor tem 10 Mbit/s; a de cada estação 100 Mbit/s; o interior da Internet é muito rápido. Qual é o tempo mínimo ao fim do qual todas as estações receberam garantidamente o ficheiro?',
   o: ['2 minutos', '10 segundos', '5 minutos', '10 minutos'], a: 0,
@@ -15767,11 +16081,11 @@ STUDY.questions('rc', [
   o: ['N = 2001; delayed ACK', 'N = 1001; perderam-se dois ACKs', 'N = 3001; slow start', 'N = 2001; perderam-se dois segmentos'], a: 0,
   e: 'O último confirma tudo: N + 3000 = 5001 → **N = 2001** (1.º e 2.º juntos, 3.º e 4.º juntos, 5.º sozinho). **Delayed ACK**.' },
 { id: 'rcx-38', t: 'exam', l: 4, les: 'i-lpm', reserved: 'exam', calc: true, d: LPM_2425, src: 'Exame 2024/25, Parte III.2.2',
-  q: 'Tabela de expedição acima. Por que interfaces saem os pacotes para 128.96.171.92 e 128.96.167.151?',
+  q: 'Tabela de expedição (abaixo). Por que interfaces saem os pacotes para 128.96.171.92 e 128.96.167.151?',
   o: ['A e C', 'B e C', 'A e D', 'E e C'], a: 0,
   e: '170.0/23 cobre 170–171 → **A**. 167: 166.0/23 (166–167) e 164.0/22 (164–167) batem; ganha a /23 → **C**.' },
 { id: 'rcx-39', t: 'exam', l: 4, les: 'i-lpm', reserved: 'exam', calc: true, d: LPM_2425, src: 'Exame 2024/25, Parte III.2.2',
-  q: 'Tabela de expedição acima. Por que interfaces saem os pacotes para 128.96.163.121 e 128.96.165.121?',
+  q: 'Tabela de expedição (abaixo). Por que interfaces saem os pacotes para 128.96.163.121 e 128.96.165.121?',
   o: ['E e D', 'D e D', 'E e C', 'D e C'], a: 0,
   e: '163 não está em nenhum bloco (o mais baixo começa em 164) → default **E**. 165: só 164.0/22 (164–167) → **D**.' },
 { id: 'rcx-40', t: 'exam', l: 4, les: 'n-sf', reserved: 'exam', calc: true, src: 'Exame 2023/24, Parte II.1',
@@ -15809,13 +16123,164 @@ STUDY.questions('rc', [
   o: ['1, 2, 4, 3; cwnd = 8 MSS', '1, 2, 4, 3; cwnd = 4 MSS', '1, 2, 3, 4; cwnd = 4 MSS', '2, 4, 4; cwnd = 4 MSS'], a: 0,
   e: '10 segmentos. cwnd: 1 → 2 → 4 → 8. Na 4.ª ronda a cwnd já é **8**, mas só faltam **3** segmentos.' },
 { id: 'rcx-48', t: 'exam', l: 4, les: 'd-mail', reserved: 'exam', code: SMTP_2526, src: 'Exame 2025/26, Parte III.2.2',
-  q: 'Sessão SMTP capturada com “Follow TCP stream” (acima). Qual é o servidor de correio, o porto, e quais os comandos SMTP usados?',
+  q: 'Sessão SMTP capturada com “Follow TCP stream” (abaixo). Qual é o servidor de correio, o porto, e quais os comandos SMTP usados?',
   o: ['tecnico.ulisboa.pt, porto 25; EHLO, MAIL FROM, RCPT TO, DATA, QUIT', 'rc.pt, porto 25; EHLO, MAIL FROM, RCPT TO, DATA, QUIT', 'tecnico.ulisboa.pt, porto 110; EHLO, From, To, Subject, QUIT', 'tecnico.ulisboa.pt, porto 25; 220, 250, 354, 221, ENTER'], a: 0,
   e: 'O servidor apresenta-se no **220**. Porto **25**. Comandos: **EHLO, MAIL FROM, RCPT TO, DATA, QUIT** (From/To/Subject são cabeçalhos; 220/250/354/221 são respostas).' },
 { id: 'rcx-49', t: 'exam', l: 4, les: 'd-mail', reserved: 'exam', code: SMTP_2526, src: 'Exame 2025/26, Parte III.2.2',
-  q: 'Sessão SMTP capturada (acima): porque diferem os destinatários dos RCPT TO e do cabeçalho To:? E porque se usa base64 na imagem?',
+  q: 'Sessão SMTP capturada (abaixo): porque diferem os destinatários dos RCPT TO e do cabeçalho To:? E porque se usa base64 na imagem?',
   o: ['Bcc; o SMTP só transporta ASCII de 7 bits', 'Erro do cliente; base64 encripta a imagem', 'Um foi rejeitado; base64 comprime a imagem', 'O To: só mostra um; o IMAP exige base64'], a: 0,
   e: 'RCPT TO = envelope (quem recebe). To: = texto mostrado. O outro estava em **Bcc**. **Base64** converte bytes arbitrários em ASCII seguro para o SMTP.' },
+/* ---------- Ligação de dados e Wi-Fi (Partes I, II e III) ---------- */
+{ id: 'rcx-50', t: 'exam', l: 4, les: 'l-stp', reserved: 'exam', calc: true, d: NET_2526, src: 'Exame 2025/26, Parte III.1.1b',
+  q: NET_2526_TXT + 'Depois do spanning tree, qual é a porta raiz do comutador 30, e que portas ficam bloqueadas?',
+  o: ['Porta raiz 30; bloqueadas 32 e 33', 'Porta raiz 33; bloqueadas 30 e 32', 'Porta raiz 30; bloqueadas 40 e 41', 'Porta raiz 32; bloqueadas 21 e 33'], a: 0,
+  e: 'Raiz: 10. O 30 está a custo 2 pelo 20 ou pelo 40. Ganha o vizinho de menor identificador, o **20**: porta raiz **30**. Nas duas ligações ao 40, este está mais perto da raiz (custo 1): 40 e 41 são designadas, e a **32** e a **33** bloqueiam.' },
+{ id: 'rcx-51', t: 'exam', l: 4, les: 'l-stp', reserved: 'exam', calc: true, d: NET_2526, src: 'Exame 2025/26, Parte III.1.1c',
+  q: NET_2526_TXT + 'Que BPDU (raiz, custo até à raiz, comutador que a envia, porta de envio) anuncia o comutador 30 ao 20?',
+  o: ['(10, 2, 30, 30)', '(10, 1, 30, 30)', '(10, 2, 20, 21)', '(30, 0, 30, 30)'], a: 0,
+  e: 'A raiz é o **10**. O 30 está a **2** saltos dela. Quem envia é o **30**, pela porta que dá para o 20, que também é a **30**.' },
+{ id: 'rcx-52', t: 'exam', l: 4, les: 'l-switch', reserved: 'exam', calc: true, d: NET_2526, src: 'Exame 2025/26, Parte III.1.1d',
+  q: NET_2526_TXT + 'As portas 32 e 33 estão bloqueadas pelo spanning tree. Com as tabelas vazias: D envia a A, D envia a B, B envia a A e A envia a D. Que entradas tem no fim a tabela do comutador 30?',
+  o: ['B → 30 e D → 30', 'A → 30, B → 30 e D → 30', 'B → 30 e D → 32', 'Só D → 30'], a: 0,
+  e: 'A 1.ª trama de D é inundada e chega ao 30 pela porta 30. A de B para A também é inundada, porque ninguém conhece A. Mas a de A para D segue só o caminho conhecido, 20 → 10 → 40, e **não passa pelo 30**.',
+  w: { 1: 'A só envia para D, que já é conhecido: a trama não é inundada.', 2: 'A porta 32 está bloqueada.' } },
+{ id: 'rcx-53', t: 'exam', l: 4, les: 'l-vlan', reserved: 'exam', src: 'Exame 2025/26, Parte III.1.1e',
+  q: 'Duas estações, C e D, estão ligadas à mesma rede de comutadores Ethernet, mas pertencem a VLANs diferentes. A que camada do TCP/IP se recorre para trocarem dados?',
+  o: ['Rede', 'Ligação de dados', 'Transporte', 'Aplicação'], a: 0,
+  e: 'VLANs diferentes são LANs diferentes: os comutadores não passam tramas de uma para a outra. É preciso um **encaminhador**, que trabalha na camada de rede.' },
+{ id: 'rcx-54', t: 'exam', l: 4, les: 'w-csmaca', reserved: 'exam', calc: true, d: CA_2526, src: 'Exame 2025/26, Parte III.1.2a',
+  q: CA_TXT + 'O AP transmite dos 0 aos 100 µs, e A e B ouvem-se. Quando começa cada estação a transmitir?',
+  o: ['A aos 330 µs e B aos 150 µs', 'A aos 180 µs e B aos 210 µs', 'A aos 180 µs e B aos 360 µs', 'A aos 380 µs e B aos 150 µs'], a: 0,
+  e: 'A começa o recuo de 80 aos 100. Aos **150**, B encontra o canal livre e transmite logo, até aos 300. A já contou 50; faltam 30, que conta a partir dos 300: **330**.',
+  w: { 1: 'B não precisa de recuo: quando a sua trama fica pronta, o canal está livre.', 3: '380 recomeça o recuo do zero.' } },
+{ id: 'rcx-55', t: 'exam', l: 4, les: 'w-csmaca', reserved: 'exam', calc: true, d: CA_2526, src: 'Exame 2025/26, Parte III.1.2b',
+  q: CA_TXT + 'O AP transmite dos 0 aos 100 µs. A e B ouvem o AP, mas **não se ouvem** um ao outro. Quando sabe cada um se teve sucesso, e teve?',
+  o: ['A aos 300 µs e B aos 300 µs; falham os dois', 'A aos 300 µs e B aos 300 µs; têm sucesso os dois', 'A aos 450 µs e B aos 300 µs; têm sucesso os dois', 'A aos 180 µs e B aos 180 µs; falham os dois'], a: 0,
+  e: 'B transmite 150–300. A não o ouve, o seu recuo não pára e transmite 180–300. As tramas sobrepõem-se e **perdem-se as duas**. Cada um só o sabe no fim da sua trama, quando falta o ACK: aos 300.',
+  w: { 3: 'No Wi-Fi não há deteção de colisões: a trama vai até ao fim.' } },
+{ id: 'rcx-56', t: 'exam', l: 4, les: 'w-80211', reserved: 'exam', src: 'Exame 2025/26, Parte III.1.2c',
+  q: 'A está associada por Wi-Fi a um ponto de acesso (AP), que está ligado por Ethernet a C. Na trama 802.11 com que A envia uma mensagem a C, que endereços MAC vão?',
+  o: ['Os do AP, de A e de C', 'Só os de A e de C', 'Só os de A e do AP', 'Os de A, de C e do gateway'], a: 0,
+  e: 'A trama 802.11 leva três: quem a recebe no ar (**AP**), quem a envia (**A**) e o destino final (**C**). Com o terceiro, o AP sabe que MAC de destino pôr na trama Ethernet.' },
+{ id: 'rcx-57', t: 'exam', l: 4, les: 'l-aloha', reserved: 'exam', calc: true, src: 'Exame 2024/25, Parte III.1a',
+  q: 'Uma Ethernet com CSMA/CD funciona a 1 Gbit/s. A maior distância entre dois nós é de 500 m e a propagação é de 2×10⁸ m/s. Há restrições ao comprimento mínimo da trama?',
+  o: ['Sim: 5000 bits, pelo menos', 'Sim: 2500 bits, pelo menos', 'Sim: 512 bits, pelo menos', 'Não: serve qualquer tamanho'], a: 0,
+  e: 'Para detetar a colisão, o emissor ainda tem de estar a transmitir quando o sinal dela volta: L/R ≥ 2 × d/v. 2 × 500 / 2×10⁸ = 5 µs, e a 1 Gbit/s são **5000 bits**.',
+  w: { 1: '2500 bits só cobrem a ida. A notícia da colisão ainda tem de voltar.', 2: '512 bits é o mínimo da norma, pensado para ritmos mais baixos.' } },
+{ id: 'rcx-58', t: 'exam', l: 4, les: 'l-stp', reserved: 'exam', calc: true, d: NET_2425, src: 'Exame 2024/25, Parte III.1c',
+  q: NET_2425_TXT + 'Que portas ficam bloqueadas pelo spanning tree?',
+  o: ['A 3 de C e a 2 de E', 'A 2 de C e a 2 de E', 'A 3 de C e a 1 de D', 'A 2 de A e a 1 de E'], a: 0,
+  e: 'Raiz: A. C vai por B (10 + 5 = 15) e não direto (20): a porta **3 de C** bloqueia. D está a 25 por B, e E está a 25 por C. Na ligação D–E há empate e ganha D, o menor identificador: bloqueia a **2 de E**.' },
+{ id: 'rcx-59', t: 'exam', l: 4, les: 'l-switch', reserved: 'exam', calc: true, d: NET_2425, src: 'Exame 2024/25, Parte III.1d',
+  q: NET_2425_TXT + 'A porta 3 de C e a 2 de E estão bloqueadas. Com as tabelas vazias: T1 envia a T2, T3 envia a T1 e T2 envia a T3. Que entradas tem no fim a tabela de D?',
+  o: ['T1 → 2 e T2 → 3', 'T1 → 2, T2 → 3 e T3 → 1', 'T1 → 2, T2 → 3 e T3 → 2', 'T1 → 1 e T2 → 3'], a: 0,
+  e: 'A trama de T1 é inundada e chega a D pela porta 2. A de T3 para T1 segue o caminho conhecido (E → C → B → A) e **não passa em D**. A de T2 entra em D pela porta 3.',
+  w: { 1: 'A ligação D–E não leva tramas: a porta 2 de E está bloqueada.', 2: 'T1 já é conhecido, por isso a trama de T3 não é inundada para D.' } },
+{ id: 'rcx-60', t: 'exam', l: 4, les: 'l-stp', reserved: 'exam', calc: true, d: NET_2425, src: 'Exame 2024/25, Parte III.1e',
+  q: NET_2425_TXT + 'Mudou-se a prioridade, e **a raiz é agora B**. Na ligação D–E o comutador designado é D. Que alteração faz com que passe a ser E?',
+  o: ['Aumentar o custo de B–D', 'Aumentar o custo de D–E', 'Aumentar o custo de C–E', 'Reduzir o custo de A–C'], a: 0,
+  e: 'D está a 15 de B (direto) e E também (5 + 10, por C). No empate ganha D, o menor identificador. Com **B–D acima de 15**, E fica mais perto da raiz e passa a designado.',
+  w: { 1: 'O custo de D–E não mexe na distância de nenhum dos dois à raiz.', 2: 'Isso afasta E da raiz: D continuava a ganhar.' } },
+{ id: 'rcx-61', t: 'exam', l: 4, les: 'w-rts', reserved: 'exam', src: 'Exame 2024/25, Parte II.4',
+  q: 'Que protocolo de acesso ao meio usa o Wi-Fi, porque não usa o da Ethernet, e quando é que o RTS-CTS é mais útil?',
+  o: ['CSMA/CA; não ouve enquanto transmite; terminal escondido', 'CSMA/CD; não ouve enquanto transmite; tramas muito curtas', 'CSMA/CA; não tem endereços MAC; terminal escondido', 'TDMA; não há colisões no ar; muitas estações ativas'], a: 0,
+  e: 'O Wi-Fi usa **CSMA/CA**: uma estação não consegue transmitir e receber ao mesmo tempo, por isso não deteta colisões como no CSMA/CD. O **RTS-CTS** resolve o terminal escondido.' },
+{ id: 'rcx-62', t: 'exam', l: 4, les: 'l-aloha', reserved: 'exam', calc: true, src: 'Exame 2023/24, Parte II.4',
+  q: 'Uma rede local com CSMA/CD funciona a 100 Mbit/s. A maior distância entre dois nós é de 400 m e a propagação é de 2×10⁸ m/s. Qual é o comprimento mínimo das tramas que garante a operação correta do protocolo?',
+  o: ['400 bits', '200 bits', '800 bits', '4000 bits'], a: 0,
+  e: 'A trama tem de durar uma ida e volta: 2 × 400 / 2×10⁸ = 4 µs. A 100 Mbit/s são **400 bits**.',
+  w: { 1: '200 bits só cobrem a ida.' } },
+{ id: 'rcx-63', t: 'exam', l: 4, les: 'l-stp', reserved: 'exam', calc: true, d: NET_2324, src: 'Exame 2023/24, Parte III.1.1b',
+  q: NET_2324_TXT + 'Depois do spanning tree, qual é a porta raiz do comutador 30, e que portas ficam bloqueadas?',
+  o: ['Porta raiz 31; bloqueadas 30 e 32', 'Porta raiz 30; bloqueadas 31 e 32', 'Porta raiz 32; bloqueadas 30 e 31', 'Porta raiz 31; bloqueadas 23 e 40'], a: 0,
+  e: 'Raiz: 10. O 30 está a custo 2 pelo 20 ou pelo 40: ganha o **20**, de menor identificador. Há duas ligações ao 20, e desempata a porta **do vizinho** com menor número: 22 < 23. A 22 liga à **31**, que é a porta raiz. A 30 e a 32 bloqueiam.',
+  w: { 1: 'No desempate conta a porta do vizinho (22 ou 23), e não a do próprio comutador.' } },
+{ id: 'rcx-64', t: 'exam', l: 4, les: 'l-stp', reserved: 'exam', calc: true, d: NET_2324, src: 'Exame 2023/24, Parte III.1.1c',
+  q: NET_2324_TXT + 'Que BPDU (raiz, custo até à raiz, comutador que a envia, porta de envio) anuncia o comutador 40 ao 30?',
+  o: ['(10, 1, 40, 40)', '(10, 2, 40, 40)', '(10, 1, 30, 32)', '(40, 0, 40, 41)'], a: 0,
+  e: 'A raiz é o **10**, e o 40 está ligado diretamente a ela: custo **1**. Envia o **40**, pela porta que dá para o 30, a **40**.' },
+{ id: 'rcx-65', t: 'exam', l: 4, les: 'l-switch', reserved: 'exam', calc: true, d: NET_2324, src: 'Exame 2023/24, Parte III.1.1d',
+  q: NET_2324_TXT + 'As portas 30 e 32 estão bloqueadas pelo spanning tree. Com as tabelas vazias: D envia a C, B envia a A, C envia a B e A envia a B. Que entradas tem no fim a tabela do comutador 10?',
+  o: ['B → 10, C → 11 e D → 12', 'A → 10, B → 10, C → 11 e D → 12', 'B → 10 e D → 12', 'B → 12, C → 11 e D → 10'], a: 0,
+  e: 'D chega pela 12. B envia a A, ainda desconhecido, e a trama é inundada: chega pela 10. C está na 11. A trama de A para B fica no comutador 20, que já sabe onde está B: **o 10 nunca vê A**.',
+  w: { 1: 'A só envia para B, que está na mesma porta do comutador 20: a trama não sai de lá.' } },
+{ id: 'rcx-66', t: 'exam', l: 4, les: 'w-csmaca', reserved: 'exam', calc: true, d: CA_2324, src: 'Exame 2023/24, Parte III.1.2a',
+  q: CA_TXT + 'O AP transmite dos 0 aos 50 µs, e A e B ouvem-se. Quando começa cada estação a transmitir?',
+  o: ['A aos 300 µs e B aos 80 µs', 'A aos 150 µs e B aos 80 µs', 'A aos 330 µs e B aos 80 µs', 'A aos 150 µs e B aos 300 µs'], a: 0,
+  e: 'A começa o recuo de 100 aos 50. Aos **80**, B encontra o canal livre e transmite até aos 230. A já contou 30; faltam 70, a partir dos 230: **300**.',
+  w: { 1: '150 seria se A não ouvisse B.', 2: '330 recomeça o recuo do zero.' } },
+{ id: 'rcx-67', t: 'exam', l: 4, les: 'w-csmaca', reserved: 'exam', calc: true, d: CA_2324, src: 'Exame 2023/24, Parte III.1.2b',
+  q: CA_TXT + 'O AP transmite dos 0 aos 50 µs. A e B ouvem o AP, mas **não se ouvem** um ao outro. Quando começa cada estação a transmitir, e têm sucesso?',
+  o: ['A aos 150 e B aos 80; falham as duas', 'A aos 300 e B aos 80; sucesso nas duas', 'A aos 150 e B aos 80; só B tem sucesso', 'A aos 150 e B aos 130; falham as duas'], a: 0,
+  e: 'B transmite 80–230. A não o ouve, o recuo não pára e transmite 150–250. Sobrepõem-se entre os 150 e os 230: perdem-se **as duas**.' },
+{ id: 'rcx-68', t: 'exam', l: 4, les: 'r-dv', reserved: 'exam', calc: true, d: DV_2425, src: 'Exame 2024/25, Parte III.2.1c',
+  q: 'A rede usa vetor-distância e está estável, com os custos da figura. O custo de B–C baixa de 6 para 2. Os nós trocam vetores ao mesmo tempo. Qual é o vetor de B (distâncias a A, B, C, D, E) depois da primeira ronda?',
+  o: ['1, 0, 2, 4, 3', '1, 0, 6, 7, 3', '1, 0, 2, 7, 3', '1, 0, 2, 4, 5'], a: 0,
+  e: 'B usa o novo custo 2 e o vetor que C já tinha anunciado, com D a 2. Para C: **2**. Para D: 2 + 2 = **4**, melhor do que os 7 por E. A (1) e E (3) não mudam.' },
+
+/* ---------- Números novos, para tipos com poucas perguntas reservadas ---------- */
+{ id: 'rcx-70', t: 'exam', l: 3, les: 'h-persist', reserved: 'exam', calc: true,
+  q: 'Um browser descarrega uma página base e 6 imagens pequenas com HTTP/1.0 não persistente e até 3 ligações TCP em paralelo. Despreza os tempos de transmissão. Quantos RTTs demora?',
+  o: ['6 RTT', '14 RTT', '4 RTT', '5 RTT'], a: 0,
+  e: 'Página base: 2 RTT (abrir o TCP e pedir). As 6 imagens vão em 2 grupos de 3, e cada grupo gasta 2 RTT: 2 + 2 × 2 = **6 RTT**.',
+  w: { 1: '14 = 7 × 2 é sem ligações paralelas.', 2: '4 supõe as 6 imagens todas em paralelo.' } },
+{ id: 'rcx-71', t: 'exam', l: 3, les: 'h-persist', reserved: 'exam', calc: true,
+  q: 'Um cliente HTTP/1.1 usa uma só ligação TCP persistente para uma página base e 8 imagens pequenas. Quantos RTTs poupa se usar pipelining?',
+  o: ['7 RTT', '8 RTT', '9 RTT', '16 RTT'], a: 0,
+  e: 'Sem pipelining: 1 (TCP) + 1 (base) + 8 (imagens) = 10. Com pipelining, as 8 imagens pedem-se num só RTT: 1 + 1 + 1 = 3. Poupa **7**.',
+  w: { 1: 'As imagens passam de 8 RTT para 1, não para 0.' } },
+{ id: 'rcx-72', t: 'exam', l: 4, les: 'h-persist', reserved: 'exam', calc: true,
+  q: 'Uma página base de 50 kbit referencia 2 imagens de 100 kbit. Usa-se HTTP/1.1 persistente com pipelining, numa só ligação. RTT de 40 ms e ligação de 10 Mbit/s, sem slow start. Quanto tempo demora a receber tudo?',
+  o: ['145 ms', '185 ms', '120 ms', '105 ms'], a: 0,
+  e: '3 RTT (abrir o TCP, pedir a base, pedir as imagens) = 120 ms. Transmissão: 250 kbit / 10 Mbit/s = 25 ms. Total: **145 ms**.',
+  w: { 1: '185 ms é sem pipelining: um RTT por imagem.', 2: '120 ms esquece a transmissão dos objetos.' } },
+{ id: 'rcx-73', t: 'exam', l: 3, les: 't-rdt', reserved: 'exam', calc: true,
+  q: 'Uma ligação de 10 Mbit/s, com propagação de 2 ms em cada sentido, usa stop-and-wait com tramas de 10 kbit. Despreza a transmissão dos ACKs. Qual é a eficiência?',
+  o: ['20%', '25%', '33%', '50%'], a: 0,
+  e: 'A trama demora 10 kbit / 10 Mbit/s = 1 ms. Cada ciclo dura 1 + 2 + 2 = 5 ms. Eficiência = 1/5 = **20%**.',
+  w: { 1: '1/4 esquece o próprio tempo de transmissão no ciclo.', 2: '1/3 só conta a propagação num sentido.' } },
+{ id: 'rcx-74', t: 'exam', l: 4, les: 't-pipe', reserved: 'exam', calc: true,
+  q: 'Um protocolo de janela deslizante usa pacotes de 10 kbit num canal de 100 Mbit/s, com RTT de 20 ms. Qual é a menor janela, em pacotes, que mantém o canal sempre ocupado?',
+  o: ['201', '200', '100', '20'], a: 0,
+  e: 'Cada pacote demora 0,1 ms. O ACK do primeiro chega ao fim de 0,1 + 20 = 20,1 ms. Para não parar até lá: 20,1 / 0,1 = **201** pacotes.',
+  w: { 1: '200 só cobre o RTT: falta o tempo de transmitir o primeiro pacote.' } },
+{ id: 'rcx-75', t: 'exam', l: 3, les: 't-pipe', reserved: 'exam',
+  q: 'Um emissor com janela 6 envia os pacotes 1 a 6. Só o 3 se perde, e os ACKs chegam todos. Que pacotes são retransmitidos com Go-Back-N e com Selective Repeat?',
+  o: ['GBN: 3, 4, 5 e 6. SR: só o 3', 'GBN: só o 3. SR: 3, 4, 5 e 6', 'GBN: do 1 ao 6. SR: só o 3', 'GBN: 3, 4, 5 e 6. SR: 3 e 4'], a: 0,
+  e: 'No Go-Back-N o recetor descarta o que chega fora de ordem: o emissor repete **desde o 3**. No Selective Repeat o recetor guarda o 4, o 5 e o 6, e só falta **o 3**.' },
+{ id: 'rcx-76', t: 'exam', l: 3, les: 'r-hier', reserved: 'exam',
+  q: 'Um sistema autónomo tem caminhos internos com 20 saltos e quer dar custos diferentes às ligações. Que protocolo de encaminhamento interno serve?',
+  o: ['OSPF', 'RIP', 'BGP', 'DHCP'], a: 0,
+  e: 'O RIP só conta saltos e trata **16 como infinito**: não chega a destinos a 20 saltos. O **OSPF** aceita custos por ligação e redes grandes. O BGP é entre sistemas autónomos.' },
+{ id: 'rcx-77', t: 'exam', l: 3, les: 'r-hier', reserved: 'exam',
+  q: 'O AS 1 usa RIP por dentro e o AS 2 usa OSPF. Como trocam entre si as rotas para as suas redes?',
+  o: ['Com BGP, entre os encaminhadores de fronteira', 'Não podem: têm de usar os dois o mesmo protocolo', 'Com OSPF, que é compatível com as rotas do RIP', 'Com RIP, por ser o mais simples dos dois'], a: 0,
+  e: 'Cada AS escolhe o seu protocolo interno. Entre AS usa-se sempre o mesmo, o **BGP**.' },
+{ id: 'rcx-78', t: 'exam', l: 3, les: 't-mux', reserved: 'exam', calc: true,
+  q: 'Um servidor web escuta no porto 80. Três clientes têm, cada um, 2 ligações TCP abertas com ele. Quantos sockets tem o servidor em uso?',
+  o: ['7', '6', '3', '1'], a: 0,
+  e: 'Um socket por ligação: 3 × 2 = 6. Mais o socket que fica à escuta de novos pedidos: **7**. Estão todos no porto 80; distinguem-se pelo IP e porto do cliente.',
+  w: { 1: 'Falta o socket de escuta, o que é passado ao accept().' } },
+{ id: 'rcx-79', t: 'exam', l: 3, les: 't-mux', reserved: 'exam',
+  q: 'Dois clientes, com IPs diferentes, enviam mensagens UDP para o porto 5000 do mesmo servidor. Como chegam à aplicação?',
+  o: ['Ao mesmo socket; recvfrom() diz de quem são', 'A dois sockets diferentes, um por IP de origem', 'A dois sockets, criados por accept()', 'Só a primeira: o porto fica ocupado'], a: 0,
+  e: 'No UDP o socket é identificado só pelo **IP e porto de destino**: os dois datagramas vão para o mesmo. O endereço de quem enviou vem no recvfrom().',
+  w: { 1: 'Isso é o TCP, que usa também o IP e o porto de origem.' } },
+/* ---------- aula final 2026/27 ---------- */
+{ id: 'rcx-80', t: 'exam', l: 4, les: 'r-bgp', reserved: 'exam', d: { tbl: { h: ['Rota', 'LOCAL_PREF', 'AS_PATH'], r: [['R1', '100', '20 30 40 50'], ['R2', '100', '60 50'], ['R3', '80', '50']] } },
+  q: 'Um router BGP tem estas três rotas para o mesmo prefixo. Qual escolhe?',
+  o: ['R2', 'R1', 'R3', 'Qualquer uma: estão empatadas'], a: 0,
+  e: 'Primeiro o maior **LOCAL_PREF**: ficam R1 e R2 (100). Depois o **AS_PATH** mais curto: R2 tem 2 AS e R1 tem 4. Ganha a **R2**.',
+  w: { 2: 'A R3 tem o caminho mais curto, mas perde logo no LOCAL_PREF.' } },
+{ id: 'rcx-81', t: 'exam', l: 4, les: 'r-bgp', reserved: 'exam',
+  q: 'Uma empresa tem um AS e paga a dois fornecedores de acesso, F1 e F2. O que deve anunciar por BGP a F1?',
+  o: ['Só os seus próprios prefixos', 'Os seus prefixos e as rotas que aprendeu de F2', 'Só as rotas que aprendeu de F2', 'Nada: só os fornecedores podem anunciar'], a: 0,
+  e: 'Se anunciasse a F1 as rotas de F2, o tráfego entre os dois passava pela rede da empresa, que ainda **pagava por ele** dos dois lados.',
+  w: { 3: 'Sem anunciar os seus prefixos, ninguém saberia chegar à empresa.' } },
+{ id: 'rcx-82', t: 'exam', l: 4, les: 'r-sdn', reserved: 'exam', d: { tbl: { h: ['Prioridade', 'Condição', 'Ação'], r: [['300', 'IP destino 10.0.0.5 e porto 22', 'Descartar'], ['200', 'IP destino 10.0.0.0/24', 'Interface 2'], ['100', 'Qualquer pacote', 'Enviar ao controlador']] } },
+  q: 'Um switch SDN tem esta tabela de fluxos. O que faz a um pacote para 10.0.0.5, porto 80, e a outro para 10.0.1.5, porto 22?',
+  o: ['Interface 2; controlador', 'Descarta; controlador', 'Interface 2; descarta', 'Controlador; interface 2'], a: 0,
+  e: 'O primeiro não é para o porto 22: falha a regra 300 e cumpre a 200, **interface 2**. O segundo não está em 10.0.0.0/24 nem é para 10.0.0.5: só cumpre a última, **controlador**.' },
 ]);
 
 /* --- courses/rc/lab.js --- */
@@ -25898,7 +26363,86 @@ STUDY.ids("rc", ["net-01",
 "wf-36",
 "wf-37",
 "wf-38",
-"wf-39"]);
+"wf-39",
+"ln-80",
+"ln-81",
+"ln-82",
+"ln-83",
+"ln-84",
+"ln-85",
+"ln-86",
+"ln-87",
+"ln-88",
+"ln-89",
+"ln-90",
+"ln-91",
+"ln-92",
+"ln-93",
+"ln-94",
+"ln-95",
+"ln-96",
+"ln-97",
+"ln-98",
+"wf-41",
+"wf-42",
+"wf-43",
+"wf-44",
+"wf-45",
+"wf-46",
+"wf-47",
+"wf-48",
+"wf-49",
+"rcx-50",
+"rcx-51",
+"rcx-52",
+"rcx-53",
+"rcx-54",
+"rcx-55",
+"rcx-56",
+"rcx-57",
+"rcx-58",
+"rcx-59",
+"rcx-60",
+"rcx-61",
+"rcx-62",
+"rcx-63",
+"rcx-64",
+"rcx-65",
+"rcx-66",
+"rcx-67",
+"rcx-68",
+"rcx-70",
+"rcx-71",
+"rcx-72",
+"rcx-73",
+"rcx-74",
+"rcx-75",
+"rcx-76",
+"rcx-77",
+"rcx-78",
+"rcx-79",
+"cg-55",
+"rt-53",
+"rt-54",
+"rt-55",
+"rt-60",
+"rt-61",
+"rt-62",
+"rt-63",
+"rt-64",
+"rt-65",
+"rt-66",
+"rt-67",
+"rt-68",
+"rt-70",
+"rt-71",
+"rt-72",
+"rt-73",
+"ln-99",
+"ln-100",
+"rcx-80",
+"rcx-81",
+"rcx-82"]);
 STUDY.ids("ml", ["data-01",
 "data-02",
 "data-03",
@@ -30512,6 +31056,7 @@ const nPast = () => pastList().length || pastGroups().length;
 const BACK = `<button class="btn small" data-act="home" aria-label="Voltar ao início">←</button>`;
 function Ready() {
   const RS = readySummary(); const n = k => RS.rows.filter(x => x.r.state === k).length;
+  const tq = RS.rows.reduce((a, x) => a + x.r.total - x.r.bn, 0), nq = RS.rows.reduce((a, x) => a + x.r.need, 0);
   const groups = Object.entries(TOPICS).map(([t, T]) => {
     const rows = RS.rows.filter(x => x.s.t === t).sort((a, b) => b.w - a.w); if (!rows.length) return '';
     return `<div class="section"><div class="section-h"><h2>${esc(T.label)}</h2></div><div class="skill-list">${rows.map(({ s, r }) => `<div class="skill ${r.state}" style="--c:${T.c}">
@@ -30521,7 +31066,7 @@ function Ready() {
       <button class="btn small${r.state === 'ready' ? '' : ' primary'}" ${r.state !== 'ready' && !r.left && r.bdLeft ? 'data-act="mode" data-k="builds"' : `data-act="skill" data-k="${esc(s.id)}"`}>${r.state === 'ready' ? 'Rever' : !r.left && r.bdLeft ? 'Diagramas' : r.left <= SKILL_FOCUS ? `Fazer ${r.left}` : 'Treinar'}</button></div>`).join('')}</div></div>`; }).join('');
   return `<div class="qhead">${BACK}<span class="eyebrow">Prontidão para ${esc(forWhat())}</span></div>
     <div class="result-grid" style="margin-bottom:10px"><div class="kpi"><b>${Math.round(RS.pct * 100)}%</b><span>pronto (pesa o que sai mais)</span></div><div class="kpi"><b>${n('ready')}</b><span>prontos</span></div><div class="kpi"><b>${n('training')}</b><span>a treinar</span></div><div class="kpi"><b>${n('todo')}</b><span>por começar</span></div></div>
-    <p class="muted" style="font-size:13.5px">Os tipos de problema que saem nos exames, por tema, do mais frequente para o menos. Um tipo fica <b>pronto</b> quando acertaste as perguntas que conta (todas as de exames anteriores) e nenhuma está por rever${bdPartList().length ? ', e quando passaste no papel os seus exercícios da Oficina de diagramas (✎)' : ''}. Conta tudo, com e sem contas.</p>
+    <p class="muted" style="font-size:13.5px">Os tipos de problema que saem nos exames, por tema, do mais frequente para o menos. Um tipo fica <b>pronto</b> quando acertaste as perguntas que conta (todas as de exames anteriores) e nenhuma está por rever${bdPartList().length ? ', e quando passaste no papel os seus exercícios da Oficina de diagramas (✎)' : ''}. Conta tudo, com e sem contas.${nq < tq ? ` No total, a checklist pede <b>${nq} das ${tq} perguntas</b>: as outras ${tq - nq} são prática extra, e aparecem nos níveis e nas rondas dos tipos já prontos.` : ''}</p>
     ${groups}`;
 }
 function Past() {

@@ -119,6 +119,10 @@ for (const id of REG.order) {
     const stag = `${id}/${st.id}`; fxRefs(stag, st.stmt); if (st.sol) fxRefs(`${stag} sol`, st.sol.t);
     for (const s of st.steps || []) { const t = `${stag}/${s.name}`; [s.ask, s.e, ...(s.hints || []), ...(s.miss || []).map(m => m.m)].forEach(x => fxRefs(t, x)); noFx(`${t} name`, s.name); noFx(`${t} also`, s.also); }
   }
+  // Warn when a problem of a past exam has steps with no source: they would not count as past-exam questions.
+  const chains = {}; c.questions.forEach(q => { if (q.ch) (chains[q.ch] = chains[q.ch] || []).push(q); });
+  const loose = Object.values(chains).filter(a => a.some(q => q.src)).flatMap(a => a.filter(q => !q.src));
+  if (loose.length) console.log(`WARN ${id}: ${loose.length} step(s) of a past-exam problem have no src: ${loose.map(q => q.id).join(', ')}`);
   // Warn when the right answer gives itself away by being clearly the longest option.
   const tell = c.questions.filter(q => { if (Array.isArray(q.a) || !Array.isArray(q.o)) return false;
     const L = q.o.map(o => String(o).length), r = L[q.a], others = L.filter((_, i) => i !== q.a);

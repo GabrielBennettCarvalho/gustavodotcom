@@ -125,11 +125,30 @@ STUDY.lessons('rc', [
   <li><b>Inter-AS</b>: <b>BGP</b>, o mesmo para todos: anuncia a alcançabilidade de prefixos entre AS e escolhe rotas por <b>políticas</b> (comerciais), não só por desempenho.</li></ul>
   <p>Por isso A pode usar RIP e B e C OSPF: lá dentro cada um decide; entre eles falam BGP.</p>`,
   key: 'Dentro de cada AS, cada um escolhe (RIP pequeno/DV, OSPF grande/LS). Entre AS, todos usam BGP.' },
+{ id: 'r-bgp', t: 'route', title: 'BGP: que rota escolher entre sistemas autónomos',
+  html: `<p>Cada AS anuncia aos vizinhos os prefixos a que sabe chegar. Não anuncia só uma distância: anuncia a <b>lista de AS</b> até lá, o <b>AS_PATH</b>. Por isso se chama <b>vetor de caminhos</b>.</p>
+  <ul><li>O AS 88 anuncia um prefixo ao AS 7018 com AS_PATH = 88. O AS 7018 acrescenta-se e anuncia ao AS 11: AS_PATH = 7018 88.</li>
+  <li>O <b>NEXT_HOP</b> também muda: é o router de fronteira por onde se entra no AS que fez o anúncio.</li>
+  <li>Os <b>anúncios</b> andam num sentido e os <b>dados</b> no contrário.</li>
+  <li><b>Ciclos</b>: se um AS vê o seu próprio número no AS_PATH, rejeita a rota.</li></ul>
+  <p><b>Escolher</b> entre várias rotas para o mesmo prefixo, por esta ordem:</p>
+  <ol><li>maior <b>LOCAL_PREF</b>, que o próprio AS define (dinheiro: prefere-se um cliente, que paga, a um par);</li>
+  <li><b>AS_PATH</b> mais curto;</li>
+  <li>saída mais próxima, pelo custo interno até ao router de fronteira. Chama-se <b>hot potato</b>: livra-se do pacote o mais cedo possível.</li></ol>
+  <p><b>Anunciar</b> também é uma decisão comercial. Um AS não anuncia a um par as rotas que aprendeu de outro par: ficaria a transportar de graça o tráfego entre os dois.</p>
+  <p><b>AS prepending</b>: um AS repete o seu número (88 88) num dos anúncios, para esse caminho parecer mais longo e o tráfego entrar pelo outro lado. Não é garantido: quem recebe olha primeiro para o seu LOCAL_PREF.</p>
+  <p><b>eBGP</b> corre entre routers de AS diferentes. <b>iBGP</b> leva as rotas aprendidas aos outros routers BGP do mesmo AS.</p>`,
+  key: 'Escolha: LOCAL_PREF maior, depois AS_PATH mais curto, depois saída mais próxima (hot potato). Ciclo = o meu AS já está no AS_PATH.' },
+
 { id: 'r-sdn', t: 'route', title: 'SDN: separar o controlo dos dados',
   html: `<p>Em vez de cada encaminhador decidir sozinho, um <b>controlador logicamente centralizado</b> vê a rede toda, corre as aplicações de rede (encaminhamento, balanceamento de carga, firewall) e instala regras nos equipamentos. Os encaminhadores/comutadores ficam só com o <b>plano de dados</b>.</p>
   <ul><li><b>Tabelas de fluxo</b> com regras <b>match + action</b>: o match pode olhar para campos de várias camadas (MAC, IP, portos); a ação pode ser encaminhar, descartar, modificar ou enviar ao controlador.</li>
   <li><b>OpenFlow</b>: o protocolo entre controlador e comutadores (interface “southbound”).</li>
   <li>Regras <b>reativas</b> (instaladas quando chega o primeiro pacote de um fluxo, que vai ao controlador) vs <b>proativas</b> (instaladas antes). Lab 7.</li></ul>
+  <p><b>Para que serve?</b> No encaminhamento tradicional, o caminho só depende do endereço de destino: mudar os pesos do OSPF muda-o para todo o tráfego. Com SDN, duas regras podem separar fluxos para o mesmo destino:</p>
+  <ul><li>prioridade 200, destino z e DSCP 8 (cópias de segurança): enviar para v;</li>
+  <li>prioridade 100, destino z: enviar para x.</li></ul>
+  <p>Se um pacote cumpre várias regras, aplica-se só a de <b>maior prioridade</b>. E se o controlador falhar, os switches continuam a usar as regras que já têm; só não recebem novas.</p>
   <p>Melhor? Mais flexível e programável, mas o controlador é um ponto crítico (desempenho, fiabilidade, segurança). Depende.</p>`,
   key: 'SDN: controlador centralizado com o plano de controlo; os encaminhadores só fazem o plano de dados (match + action).' },
 { id: 'r-mcast', t: 'route', title: 'Broadcast e multicast',

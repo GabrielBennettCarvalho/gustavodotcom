@@ -26,7 +26,8 @@ STUDY.lessons('rc', [
   <ul><li><b>ALOHA</b>: transmite logo. Simples, sem sincronização, mas uma trama enviada em t₀ colide com qualquer outra que comece entre t₀ − 1 e t₀ + 1 (em tempos de trama): muitas colisões.</li>
   <li><b>Slotted ALOHA</b>: tramas do mesmo tamanho e tempo dividido em slots de uma trama; só se começa no início de um slot, por isso os nós têm de estar <b>sincronizados</b>. Se houver colisão, todos a detetam, e cada nó retransmite em cada slot seguinte com probabilidade <b>p</b>, até conseguir. Um nó sozinho usa o canal todo; mas há slots perdidos em colisões e slots vazios (por azar, ninguém tenta).</li>
   <li><b>CSMA</b> (carrier sense): <b>escuta antes de falar</b>. Canal livre → transmite; ocupado → adia. Ainda há colisões, por causa do <b>atraso de propagação</b>: B pode começar antes de o sinal de A lhe chegar. E quando há colisão, o tempo da trama toda é desperdiçado.</li>
-  <li><b>CSMA/CD</b> (collision detection): continua a escutar <b>enquanto</b> transmite e aborta assim que deteta uma colisão, por isso desperdiça menos. Detetar é fácil com fios (compara o sinal enviado com o que está no fio) e difícil sem fios, onde o próprio sinal abafa os que chegam.</li></ul>`,
+  <li><b>CSMA/CD</b> (collision detection): continua a escutar <b>enquanto</b> transmite e aborta assim que deteta uma colisão, por isso desperdiça menos. Detetar é fácil com fios (compara o sinal enviado com o que está no fio) e difícil sem fios, onde o próprio sinal abafa os que chegam.</li></ul>
+  <p><b>Porque há um tamanho mínimo de trama no CSMA/CD?</b> Para dar pela colisão, o emissor ainda tem de estar a transmitir quando o sinal dela lhe chega. No pior caso, o sinal vai até ao nó mais distante e volta: <b>L / R ≥ 2 × d / v</b>. Exemplo: a 100 Mbit/s, com 400 m e 2×10⁸ m/s, a ida e volta demora 4 µs, e a trama tem de ter pelo menos 400 bits.</p>`,
   key: 'ALOHA: transmite logo. Slotted: só no início de um slot, retransmite com probabilidade p. CSMA: escuta antes. CSMA/CD: também escuta enquanto transmite e aborta.' },
 { id: 'l-backoff', t: 'lan', title: 'O algoritmo da Ethernet: CSMA/CD e recuo exponencial',
   html: `<ol><li>A placa de rede recebe o datagrama da camada de rede e cria a trama.</li>
@@ -84,9 +85,11 @@ STUDY.lessons('rc', [
   html: `<p>Inundar e aprender só funciona sem <b>ciclos</b>. Com um ciclo entre comutadores (muitas vezes posto de propósito, para redundância), uma trama inundada ou um broadcast dá voltas para sempre e multiplica-se, porque a trama Ethernet não tem TTL. E as tabelas baralham-se, porque o mesmo MAC chega por portas diferentes.</p>
   <p>O <b>Spanning Tree Protocol</b> (STP, IEEE 802.1D) bloqueia algumas portas até sobrar uma <b>árvore</b> que liga todos os comutadores sem ciclos:</p>
   <ol><li><b>Raiz</b>: o comutador com o <b>menor identificador</b>.</li>
-  <li>Cada outro comutador escolhe a sua <b>porta raiz</b>: a de menor custo total até à raiz (em empate, a que dá para o vizinho de menor identificador).</li>
+  <li>Cada outro comutador escolhe a sua <b>porta raiz</b>: a de menor custo total até à raiz (em empate, a que dá para o vizinho de menor identificador; se houver duas ligações a esse vizinho, a que chega à porta dele com menor número).</li>
   <li>Em cada ligação há uma <b>porta designada</b>: a do comutador que está mais perto da raiz (em empate, o de menor identificador). Todas as portas da raiz são designadas.</li>
   <li>As portas que não são raiz nem designadas ficam <b>bloqueadas</b>: não reencaminham tramas, mas continuam a ouvir as mensagens do STP.</li></ol>
+  <p>Os comutadores combinam isto com mensagens chamadas <b>BPDU</b>: (raiz, custo até à raiz, quem envia, porta de envio). No início cada um julga que é a raiz e anuncia (ele próprio, 0, ele próprio, porta). Quando ouve uma BPDU melhor (raiz menor; depois custo menor; depois emissor menor), atualiza a sua e passa a anunciá-la.</p>
+  <p>Exemplo: o comutador 35 está a 1 salto da raiz 25. Pela sua porta 36 anuncia <b>(25, 1, 35, 36)</b>. O custo é o do próprio 35, não o de quem recebe. Se o vizinho dessa ligação anunciar algo melhor, a porta 36 bloqueia; se não, é a designada.</p>
   <p>Se uma ligação da árvore falhar, o protocolo volta a correr e desbloqueia uma porta: a ligação redundante passa a ser usada.</p>`,
   key: 'Raiz = menor ID. Porta raiz = menor custo até à raiz. Porta designada (uma por ligação) = lado mais perto da raiz. As restantes ficam bloqueadas.' },
 { id: 'l-vlan', t: 'lan', title: 'VLANs e virtualização de redes',

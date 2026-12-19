@@ -121,7 +121,7 @@ A lesson with no markers works as before: the whole text, then its two easiest q
   all of them were (at least 6; all when it has fewer): `READY_PCT`, `READY_MIN`. The checklist counts against that
   number, not the whole bank, and a round puts the questions still needed first, then fills up with others. The course home shows the summary and the type to train next
   (the first one not ready yet, in course order). A type with 8 or fewer questions left (`SKILL_FOCUS`) trains only those,
-  mistakes first, from the checklist and from the plan; in AMS, a plan level task with fewer than 10 left does the same.
+  mistakes first, from the checklist and from the plan; inside a topic, list the `skills` in the order the lessons teach them; in AMS, a plan level task with fewer than 10 left does the same.
   In any session but the mock exam, a question waiting in review carries an "A rever" badge.
 - **Priority / supplementary**: in a course with `skills`, levels, mastery and the mock exam use only priority questions:
   those whose type has `seen` exams, or whose `src` names an exam. The rest go to "Suplementares". Aprender and Revisão use all.
@@ -135,7 +135,8 @@ A lesson with no markers works as before: the whole text, then its two easiest q
   mistakes. Reaching the end of the session closes the theme (`S.themes`); done without
   calculations, it comes back with just those when there is paper. Without `skills`, a theme is a topic.
 - **Exames anteriores**: questions grouped by the exam in their `src` ("Exame 1 2024/25, 6.b" → "Exame 1 2024/25"),
-  in the exam's order. Works in every course; a `src` naming two exams is left out.
+  in the exam's order. Works in every course; a `src` naming two exams is left out, so name the newest and mention the other
+  in the explanation. Every step of a past problem needs its own `src`: without it the step is not asked by the checklist (the build warns).
 - **Cábula**: the `sheet` of each type you got wrong at least once (or pinned), with your notes. It can be printed.
   In an open-book course (`exam.book`, APRE today) it is also used while solving, as the real sheet would be:
   - practice questions (not Aprender) and each step of a key problem have a "Cábula" fold with that type's entry

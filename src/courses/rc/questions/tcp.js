@@ -122,7 +122,7 @@ STUDY.questions('rc', [
 { id: 'tc-32', t: 'tcp', l: 2, les: 't-tcp',
   q: 'A primeira mensagem do handshake é “SYN 7495”. Qual pode ser a segunda?',
   o: ['(SYN 7496; ACK 7496)', '(SYN 7495; ACK 7495)', '(SYN 7695; ACK 1234)', '(ACK 7495)'], a: 0, src: 'Exame 2020/21, 2.ª época, P9',
-  e: 'O SYN+ACK tem de levar **ACK 7496** (7495 + 1). O seq do servidor é o seu próprio número inicial, que pode ser qualquer valor (até 7496).',
+  e: 'O SYN+ACK tem de levar **ACK 7496** (7495 + 1). O seq do servidor é o seu próprio número inicial, que pode ser qualquer valor: calhou ser também 7496.',
   w: { 1: 'O ACK tem de ser o próximo byte esperado: 7495 + 1 = 7496.', 3: 'Falta o SYN do servidor: o 2.º segmento é SYN+ACK.' } },
 
 /* --- nível 3: contas --- */
@@ -146,16 +146,16 @@ STUDY.questions('rc', [
 /* problema guiado: exame 2021/22, Parte III.1.3 (preencher cabeçalhos) */
 { id: 'tc-45', t: 'tcp', l: 3, les: 't-tcp', calc: true, ch: 'hdr-2122', step: '1/3', src: 'Exame 2021/22, Parte III.1.3b',
   code: 'X → Y:  Src port: ?   Dst port: ?\n        Seq#: 500   ACK#: 2000   Rcv wnd: 25000\n        1000 bytes de dados',
-  q: 'X (browser) e Y (servidor web) já têm a ligação aberta. X envia o segmento acima. Que portos leva?',
+  q: 'X (browser) e Y (servidor web) já têm a ligação aberta. X envia o segmento abaixo. Que portos leva?',
   o: ['Origem: P ∈ [1024, 65535]; destino: 80', 'Origem: 80; destino: P ∈ [1024, 65535]', 'Origem: 80; destino: 80', 'Origem: 500; destino: 2000'], a: 0,
   e: 'X é o cliente: porto **efémero** de origem, destino **80** (HTTP).' },
-{ id: 'tc-46', t: 'tcp', l: 3, les: 't-tcp', calc: true, ch: 'hdr-2122', step: '2/3',
+{ id: 'tc-46', t: 'tcp', l: 3, les: 't-tcp', src: 'Exame 2021/22, Parte III.1.3b', calc: true, ch: 'hdr-2122', step: '2/3',
   code: 'X → Y:  Seq#: 500   ACK#: 2000   1000 bytes de dados\nY → X:  Seq#: ?     ACK#: ?      250 bytes de dados',
   q: 'X (browser) e Y (servidor web) têm uma ligação TCP aberta e trocam os segmentos abaixo. Que Seq# e ACK# leva a resposta de Y?',
   o: ['Seq 2000, ACK 1500', 'Seq 2000, ACK 1501', 'Seq 1500, ACK 2000', 'Seq 2001, ACK 1500'], a: 0,
   e: 'Seq de Y = o que X disse esperar: **2000**. ACK = 500 + 1000 = **1500** (próximo byte que Y espera de X).',
   w: { 1: 'Não se soma 1: o segmento de X leva os bytes 500 a 1499, logo o próximo é 1500.' } },
-{ id: 'tc-47', t: 'tcp', l: 3, les: 't-tcp', calc: true, ch: 'hdr-2122', step: '3/3',
+{ id: 'tc-47', t: 'tcp', l: 3, les: 't-tcp', src: 'Exame 2021/22, Parte III.1.3b', calc: true, ch: 'hdr-2122', step: '3/3',
   code: 'X → Y:  Seq#: 500    ACK#: 2000   1000 bytes\nY → X:  Seq#: 2000   ACK#: 1500   250 bytes\nX → Y:  Seq#: ?      ACK#: ?      500 bytes\nY → X:  Seq#: ?      ACK#: ?      250 bytes',
   q: 'X (browser) e Y (servidor web) têm uma ligação TCP aberta e trocam os segmentos abaixo. Que Seq# e ACK# levam os dois últimos segmentos?',
   o: ['X: Seq 1500, ACK 2250. Y: Seq 2250, ACK 2000', 'X: Seq 1500, ACK 2250. Y: Seq 2250, ACK 2001', 'X: Seq 1501, ACK 2250. Y: Seq 2250, ACK 2000', 'X: Seq 2000, ACK 1500. Y: Seq 1500, ACK 2000'], a: 0,

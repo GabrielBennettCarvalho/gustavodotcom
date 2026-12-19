@@ -221,6 +221,7 @@ const nPast = () => pastList().length || pastGroups().length;
 const BACK = `<button class="btn small" data-act="home" aria-label="Voltar ao início">←</button>`;
 function Ready() {
   const RS = readySummary(); const n = k => RS.rows.filter(x => x.r.state === k).length;
+  const tq = RS.rows.reduce((a, x) => a + x.r.total - x.r.bn, 0), nq = RS.rows.reduce((a, x) => a + x.r.need, 0);
   const groups = Object.entries(TOPICS).map(([t, T]) => {
     const rows = RS.rows.filter(x => x.s.t === t).sort((a, b) => b.w - a.w); if (!rows.length) return '';
     return `<div class="section"><div class="section-h"><h2>${esc(T.label)}</h2></div><div class="skill-list">${rows.map(({ s, r }) => `<div class="skill ${r.state}" style="--c:${T.c}">
@@ -230,7 +231,7 @@ function Ready() {
       <button class="btn small${r.state === 'ready' ? '' : ' primary'}" ${r.state !== 'ready' && !r.left && r.bdLeft ? 'data-act="mode" data-k="builds"' : `data-act="skill" data-k="${esc(s.id)}"`}>${r.state === 'ready' ? 'Rever' : !r.left && r.bdLeft ? 'Diagramas' : r.left <= SKILL_FOCUS ? `Fazer ${r.left}` : 'Treinar'}</button></div>`).join('')}</div></div>`; }).join('');
   return `<div class="qhead">${BACK}<span class="eyebrow">Prontidão para ${esc(forWhat())}</span></div>
     <div class="result-grid" style="margin-bottom:10px"><div class="kpi"><b>${Math.round(RS.pct * 100)}%</b><span>pronto (pesa o que sai mais)</span></div><div class="kpi"><b>${n('ready')}</b><span>prontos</span></div><div class="kpi"><b>${n('training')}</b><span>a treinar</span></div><div class="kpi"><b>${n('todo')}</b><span>por começar</span></div></div>
-    <p class="muted" style="font-size:13.5px">Os tipos de problema que saem nos exames, por tema, do mais frequente para o menos. Um tipo fica <b>pronto</b> quando acertaste as perguntas que conta (todas as de exames anteriores) e nenhuma está por rever${bdPartList().length ? ', e quando passaste no papel os seus exercícios da Oficina de diagramas (✎)' : ''}. Conta tudo, com e sem contas.</p>
+    <p class="muted" style="font-size:13.5px">Os tipos de problema que saem nos exames, por tema, do mais frequente para o menos. Um tipo fica <b>pronto</b> quando acertaste as perguntas que conta (todas as de exames anteriores) e nenhuma está por rever${bdPartList().length ? ', e quando passaste no papel os seus exercícios da Oficina de diagramas (✎)' : ''}. Conta tudo, com e sem contas.${nq < tq ? ` No total, a checklist pede <b>${nq} das ${tq} perguntas</b>: as outras ${tq - nq} são prática extra, e aparecem nos níveis e nas rondas dos tipos já prontos.` : ''}</p>
     ${groups}`;
 }
 function Past() {

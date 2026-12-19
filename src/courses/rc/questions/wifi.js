@@ -12,6 +12,13 @@ const RTS_DIAGRAM = { st: { c: ['A', 'AP', 'B'], T: 5.6, H: 340, m: [
   { f: 1, t: 0, a: 4.8, b: 5.2, l: 'ACK(A)' }],
   k: [{ c: 2, a: 2.4, b: 5.2, l: 'adia' }] } };
 
+// CSMA/CA timing tables of the exams (the student works out when each station starts)
+const CA_H = ['Estação', 'Trama pronta (µs)', 'Duração (µs)', 'Recuo (µs)'];
+const CA_2122 = { tbl: { h: CA_H, r: [['A', '30', '100', '80'], ['B', '90', '250', '150']] } };
+const CA_2021 = { tbl: { h: CA_H, r: [['A', '70', '140', '60'], ['B', '50', '90', '90'], ['C', '130', '50', '100']] } };
+const CA_TXT = 'Wi-Fi com CSMA/CA, desprezando a propagação, DIFS, SIFS e os ACKs. A tabela diz quando cada estação tem uma trama pronta, quanto demora a transmiti-la e o seu tempo de recuo. ';
+const CA_2021_TXT = 'Wi-Fi com CSMA/CA, desprezando a propagação, DIFS, SIFS e os ACKs. O AP transmite dos 0 aos 100 µs. Todos ouvem o AP; A ouve B e C, mas B e C **não se ouvem**. A tabela diz quando cada estação tem a trama pronta, quanto demora a transmiti-la e o seu recuo. ';
+
 STUDY.questions('rc', [
 /* ===== REDES SEM FIOS E WI-FI ===== */
 /* --- nível 1: conceitos --- */
@@ -143,4 +150,49 @@ STUDY.questions('rc', [
   o: ['Ativar o RTS/CTS: ambos ouvem o CTS do AP', 'Usar CSMA/CD: A passa a detetar a colisão', 'Aumentar o DIFS: A espera mais tempo antes', 'Passar A e C para o modo ad hoc'], a: 0,
   e: 'É o terminal escondido com tramas longas, o caso para que o **RTS/CTS** existe: o CTS do AP chega a A e a C.',
   w: { 1: 'A colisão dá-se no AP: A e C nunca a ouviriam, por isso a deteção não funciona.', 2: 'Esperar mais não ajuda: A continua sem ouvir C.' } },
+/* ===== EXAMES DE 2020/21 A 2022/23 =====
+   Those of 2023/24 onwards are in exam.js, reserved for the mock exam. Left out: the 150 km radio link (2021/22 P2), not in
+   this year's slides, and 2020/21 P12, whose published key contradicts the same question one year later (wf-42). */
+{ id: 'wf-41', t: 'wifi', l: 3, les: 'w-csmaca', src: 'Exame 2020/21, P4',
+  q: 'Porque é que um equipamento móvel numa rede Wi-Fi não consegue receber e transmitir ao mesmo tempo?',
+  o: ['O sinal que transmite é muito mais forte do que o que recebe, na mesma banda', 'Os dispositivos móveis não têm processamento para as duas coisas em simultâneo', 'Nenhum equipamento, móvel ou fixo, consegue enviar e receber em simultâneo', 'O ponto de acesso só atribui a cada estação um sentido de transmissão de cada vez'], a: 0,
+  e: 'O sinal próprio está **muitas ordens de grandeza** acima do que chega, e os dois usam a mesma banda: o recebido fica abafado. É por isso que o Wi-Fi não pode detetar colisões. Esta pergunta voltou a sair em 2024/25.',
+  w: { 2: 'Com fios é possível: a Ethernet full duplex faz isso.' } },
+{ id: 'wf-42', t: 'wifi', l: 4, les: 'w-80211', calc: true, src: 'Exame 2021/22, 2.ª época, P10',
+  q: 'Um ponto de acesso Wi-Fi transmite alternadamente tramas do mesmo tamanho para A, a 10 Mbit/s, e para B, a 2 Mbit/s. Qual é o ritmo médio a que transmite?',
+  o: ['No máximo 4 Mbit/s', 'Entre 4 e 6 Mbit/s', 'Exatamente 6 Mbit/s', 'Entre 6 e 10 Mbit/s'], a: 0,
+  e: 'Para duas tramas de L bits, o tempo é L/10 + L/2 = 0,6 L. Ritmo = 2L / 0,6L ≈ **3,3 Mbit/s**. A estação lenta ocupa o canal 5 vezes mais tempo.',
+  w: { 2: '6 é a média simples de 10 e 2. Só valia se o AP passasse o mesmo tempo com cada estação, mas o que é igual é o tamanho das tramas.' } },
+{ id: 'wf-43', t: 'wifi', l: 3, les: 'w-csmaca', src: 'Exame 2022/23, P10',
+  q: 'Em redes locais Wi-Fi (IEEE 802.11):',
+  o: ['Não é possível detetar colisões', 'Não é possível ocorrerem colisões', 'Uma colisão interrompe logo a transmissão', 'As colisões são detetadas pelo AP, que avisa'], a: 0,
+  e: 'O protocolo tenta **evitar** colisões, mas elas acontecem, por exemplo com terminais escondidos. O emissor não as deteta: só sabe que algo falhou quando não chega o ACK.',
+  w: { 2: 'Isso é o CSMA/CD da Ethernet.' } },
+{ id: 'wf-44', t: 'wifi', l: 4, les: 'w-csmaca', calc: true, ch: 'ca-2122', step: '1/3', d: CA_2122, src: 'Exame 2021/22, Parte III.2.2a',
+  q: CA_TXT + 'O AP transmite dos 0 aos 100 µs, e A e B ouvem-se. Quando começa cada estação a transmitir?',
+  o: ['A aos 180 µs e B aos 350 µs', 'A aos 180 µs e B aos 250 µs', 'A aos 110 µs e B aos 240 µs', 'A aos 180 µs e B aos 430 µs'], a: 0,
+  e: 'Os dois recuos começam a contar aos 100. O de A acaba aos **180**, e A transmite até aos 280. B já contou 80 dos 150 e pára; faltam 70, que conta a partir dos 280: **350**.',
+  w: { 1: '250 seria se o recuo de B não parasse enquanto A transmite.', 3: '430 recomeça o recuo do zero. O temporizador pára, mas não volta ao início.' } },
+{ id: 'wf-45', t: 'wifi', l: 4, les: 'w-csmaca', calc: true, ch: 'ca-2122', step: '2/3', d: CA_2122, src: 'Exame 2021/22, Parte III.2.2b',
+  q: CA_TXT + 'O AP transmite dos 0 aos 100 µs, e todos o ouvem. Mas A e B **não se ouvem** um ao outro. O que acontece às tramas de A e de B?',
+  o: ['A (180–280) e B (250–500) colidem: falham as duas', 'A (180–280) tem sucesso e B (350–600) também', 'A (180–280) tem sucesso; só a de B (250–500) falha', 'B (250–500) tem sucesso; só a de A (180–280) falha'], a: 0,
+  e: 'B não ouve A, por isso o seu recuo não pára: começa aos 250. Entre os 250 e os 280 as duas tramas sobrepõem-se no AP e perdem-se **ambas**. Cada emissor só o percebe no fim, quando não chega o ACK.' },
+{ id: 'wf-46', t: 'wifi', l: 3, les: 'w-rts', ch: 'ca-2122', step: '3/3', src: 'Exame 2021/22, Parte III.2.2c',
+  q: 'Na presença do terminal escondido, o CSMA/CA tem o comportamento desejado? Se não, como se melhora?',
+  o: ['Não; acrescentando RTS-CTS', 'Não; passando a usar CSMA/CD', 'Sim; o recuo evita as colisões', 'Não; aumentando o tempo de SIFS'], a: 0,
+  e: 'As estações escondidas não se ouvem e transmitem por cima uma da outra. Com **RTS-CTS**, o CTS do AP chega a todas, e as outras adiam.' },
+{ id: 'wf-47', t: 'wifi', l: 4, les: 'w-csmaca', calc: true, ch: 'ca-2021', step: '1/3', d: CA_2021, src: 'Exame 2020/21, 2.ª época, Parte III.1.1',
+  q: CA_2021_TXT + 'Quando começa cada estação a transmitir?',
+  o: ['A aos 300, B aos 190 e C aos 130', 'A aos 160, B aos 190 e C aos 130', 'A aos 300, B aos 240 e C aos 130', 'A aos 210, B aos 190 e C aos 230'], a: 0,
+  e: 'C encontra o canal livre aos **130** e transmite logo, até aos 180. B não ouve C: 100 + 90 = **190**, até aos 280. A ouve os dois: conta 30 (100–130), 10 (180–190) e os últimos 20 a partir dos 280: **300**.',
+  w: { 1: 'A ouve C, por isso o seu recuo pára aos 130.', 2: 'B não ouve C: o seu recuo não pára entre os 130 e os 180.' } },
+{ id: 'wf-48', t: 'wifi', l: 4, les: 'w-rts', calc: true, ch: 'ca-2021', step: '2/3', d: CA_2021, src: 'Exame 2020/21, 2.ª época, Parte III.1.2a',
+  q: CA_2021_TXT + 'Passa a usar-se RTS-CTS, com mensagens de duração desprezável. Quando começa cada estação a transmitir os dados?',
+  o: ['A aos 210, B aos 380 e C aos 130', 'A aos 300, B aos 190 e C aos 130', 'A aos 210, B aos 240 e C aos 130', 'A aos 300, B aos 380 e C aos 130'], a: 0,
+  e: 'Agora B ouve o CTS do AP e também pára. C: 130–180. A já contou 30 e faltam-lhe 30: **210**, até aos 350. B já contou 30 + 30 e faltam-lhe 30, a partir dos 350: **380**.',
+  w: { 1: 'Estes são os tempos sem RTS-CTS, quando B não sabe que C está a transmitir.' } },
+{ id: 'wf-49', t: 'wifi', l: 4, les: 'w-csmaca', calc: true, ch: 'ca-2021', step: '3/3', d: CA_2021, src: 'Exame 2020/21, 2.ª época, Parte III.1.1',
+  q: CA_2021_TXT + 'C transmite dos 130 aos 180, B dos 190 aos 280 e A dos 300 aos 440. B e C são terminais escondidos. A primeira transmissão de cada um tem sucesso?',
+  o: ['Sim, as três: nunca se sobrepõem', 'Não: B e C colidem, por não se ouvirem', 'Só a de A, porque ouve as outras duas', 'Só a de C, que foi a primeira a começar'], a: 0,
+  e: 'Não se ouvirem só dá colisão se as tramas **coincidirem no tempo**. C acaba aos 180 e B começa aos 190: correu bem, por sorte.' },
 ]);

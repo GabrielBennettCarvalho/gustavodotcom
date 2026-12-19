@@ -47,7 +47,7 @@ STUDY.questions('ieco', [
   o: ['40 €', '80 €', '120 €', '240 €'], a: 1,
   e: 'Imposto = CME no ótimo = **80 €**. Verificação: 340 − 80 = 260 = 100 + 2Q → Q = 80.' },
 { id: 'ext-17', t: 'ext', l: 2, les: 'e-gov', a: [0, 1, 2],
-  q: 'Quais são limitações das políticas do Governo contra externalidades?',
+  q: 'Que limitações têm as políticas do Governo contra as externalidades?',
   o: ['Falta de informação sobre o valor do dano', 'Dificuldade em medir a quota de cada poluidor', 'Lobbying das empresas afetadas', 'Custos de transação entre as vítimas'],
   e: 'Para o Governo: **informação**, **medição** e **lobbying**. Os custos de transação entre as partes são a limitação da **negociação privada**.' },
 

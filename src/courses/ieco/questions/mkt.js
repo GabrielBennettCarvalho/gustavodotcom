@@ -44,7 +44,7 @@ STUDY.questions('ieco', [
   o: ['Porque não contrata ninguém', 'Porque não procura lucro', 'Porque a terra é propriedade pública', 'Porque não vende no mercado'], a: 0,
   e: 'É **produção individual**: vende no mercado e pode ter lucro, mas **não contrata terceiros**, que é um dos traços da empresa.' },
 { id: 'mkt-12', t: 'mkt', l: 3, les: 'm-firms',
-  q: 'Uma escola pública não é uma empresa. Qual a razão certa?',
+  q: 'Porque é que uma escola pública não é uma empresa?',
   o: ['Porque os professores não são contratados, são nomeados', 'Porque não visa lucro e o capital é propriedade pública', 'Porque presta um serviço em vez de produzir bens', 'Porque não cobra propinas aos alunos que a frequentam'], a: 1,
   e: 'É um **órgão governamental**: o objetivo **não é o lucro** e os bens de capital **são propriedade pública**. Os professores são contratados.' },
 { id: 'mkt-13', t: 'mkt', l: 3, les: 'm-firms',

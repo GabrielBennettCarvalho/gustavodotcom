@@ -57,7 +57,7 @@ STUDY.questions('ieco', [
   o: ['O trabalho, a mão de obra empregue', 'A população total do país', 'A terra disponível para produzir', 'Os lucros das empresas do país'], a: 0,
   e: '**L** é o trabalho: a mão de obra, **não** a população toda (crianças e reformados não entram).' },
 { id: 'grow-12', t: 'grow', l: 2, les: 'y-growth',
-  q: 'Como enriqueceram, ao longo do tempo, os países que hoje têm rendimento elevado?',
+  q: 'O que permitiu aos países que hoje têm rendimento elevado enriquecer ao longo do tempo?',
   o: ['Mais capital por trabalhador e melhor tecnologia', 'Mais população e mais horas de trabalho por pessoa', 'Mais exportações de matérias-primas e de energia', 'Menos investimento e mais consumo das famílias'], a: 0,
   e: 'A **produtividade do trabalho** subiu à medida que se tornaram mais **intensivos em capital** (mais K por trabalhador) e com melhor **tecnologia** (A).' },
 { id: 'grow-13', t: 'grow', l: 3, les: 'y-growth',

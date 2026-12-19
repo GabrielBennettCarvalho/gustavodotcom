@@ -37,7 +37,7 @@ STUDY.questions('ieco', [
 
 /* ---------------- QUEM GANHA ---------------- */
 { id: 'trd-06', t: 'trade', l: 2, les: 't-who',
-  q: 'Um país abre-se ao comércio e fica, no total, melhor. O que se pode dizer das pessoas desse país?',
+  q: 'Um país abre-se ao comércio e, no conjunto, fica a ganhar. O que se pode dizer das pessoas desse país?',
   o: ['Todas ficam melhor', 'Umas ganham e outras podem perder', 'Todas ficam pior a curto prazo', 'Só ganham os funcionários públicos'], a: 1,
   e: 'O ganho é do **país como um todo**. Quem trabalha em setores que encolhem pode **perder**: por isso o comércio pode aumentar a desigualdade dentro do país.' },
 { id: 'trd-07', t: 'trade', l: 3, les: 't-who',
@@ -71,7 +71,7 @@ STUDY.questions('ieco', [
   o: ['4', '8', '16', '20'], a: 1,
   e: 'A 4, produzem-se 4 e consomem-se 8: importam-se **8 − 4 = 4**. Receita = 2 × 4 = **8** (a área C). 16 usa as importações de antes da tarifa (10 − 2 = 8).' },
 { id: 'trd-14', t: 'trade', l: 3, les: 't-policy', a: [0, 1, 3],
-  q: 'Quais são efeitos prováveis de uma tarifa sobre um bem importado?',
+  q: 'Que efeitos tem, provavelmente, uma tarifa sobre um bem importado?',
   o: ['O preço sobe para os consumidores do país', 'Os produtores nacionais desse bem vendem mais', 'O volume de importações aumenta', 'Os outros países podem retaliar com tarifas'],
   e: 'O preço interno **sobe** ✓, o que deixa os produtores nacionais vender mais ✓ e faz **cair** as importações ✗. A retaliação é o risco clássico: uma **guerra comercial** ✓.' },
 

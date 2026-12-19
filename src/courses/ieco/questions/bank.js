@@ -54,7 +54,7 @@ STUDY.questions('ieco', [
 
 /* ---------------- BANCOS ---------------- */
 { id: 'bank-01', t: 'bank', l: 1, les: 'b-bank',
-  q: 'Como faz lucro um banco comercial?',
+  q: 'Como é que um banco comercial obtém lucro?',
   o: ['Cobra mais juros nos empréstimos do que paga nos depósitos', 'Imprime moeda e vende-a depois ao banco central europeu', 'Cobra um imposto sobre os depósitos das famílias clientes', 'Compra bens às empresas e revende-os mais caros ao público'], a: 0,
   e: 'O banco pede emprestado (depósitos) e empresta. A taxa **ativa** (empréstimos) é maior do que a **passiva** (depósitos): a diferença é o lucro.' },
 { id: 'bank-02', t: 'bank', l: 1, les: 'b-bank',
@@ -62,8 +62,8 @@ STUDY.questions('ieco', [
   o: ['taxa passiva', 'taxa ativa', 'taxa de desconto', 'taxa de câmbio'], a: 0,
   e: 'Nos depósitos o banco paga a **taxa passiva**; nos empréstimos cobra a **taxa ativa**, mais alta.' },
 { id: 'bank-03', t: 'bank', l: 2, les: 'b-bank',
-  q: 'Como criam moeda os bancos comerciais?',
-  o: ['Ao conceder empréstimos, que viram depósitos', 'Ao imprimir notas com autorização do Governo', 'Ao guardar reservas no banco central', 'Ao vender as suas ações aos clientes'], a: 0,
+  q: 'Como é que os bancos comerciais criam moeda?',
+  o: ['Ao conceder empréstimos, que se tornam depósitos', 'Ao imprimir notas com autorização do Governo', 'Ao guardar reservas no banco central', 'Ao vender as suas ações aos clientes'], a: 0,
   e: 'Quando o banco empresta, credita o valor na conta do cliente: aparece um **depósito novo**, que serve para pagar. É a **moeda bancária**. As notas são emitidas pelo banco central.' },
 { id: 'bank-04', t: 'bank', l: 2, les: 'b-bank', calc: true,
   q: 'Num país, a moeda em sentido lato é 900 mil milhões € e a moeda criada pelos bancos comerciais é 750 mil milhões €. Qual é a base monetária?',

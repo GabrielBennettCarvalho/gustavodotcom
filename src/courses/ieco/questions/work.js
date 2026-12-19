@@ -76,7 +76,7 @@ STUDY.questions('ieco', [
   o: ['Uma pessoa recebe o rendimento todo', 'Todos têm o mesmo rendimento', 'Ninguém paga impostos', 'O rendimento do país é zero'], a: 1,
   e: '**0 = igualdade perfeita**: a curva de Lorenz coincide com a diagonal. O outro extremo, 1, é uma só pessoa com tudo.' },
 { id: 'inq-03', t: 'ineq', l: 2, les: 'q-gini', src: 'Caderno 4.3',
-  q: 'O coeficiente de Gini do rendimento de um país é 25, numa escala de 0 a 100. Como é a desigualdade?',
+  q: 'O coeficiente de Gini do rendimento de um país é 25, numa escala de 0 a 100. Que nível de desigualdade indica este valor?',
   o: ['Baixa', 'Muito alta', 'Máxima', 'Não se pode dizer nada'], a: 0,
   e: '25 em 100 é o mesmo que **0,25**: perto da igualdade, uma desigualdade **baixa** (ao nível dos países nórdicos). Não quer dizer que 25% das pessoas sejam pobres.' },
 { id: 'inq-04', t: 'ineq', l: 2, les: 'q-gini', d: lorenz, src: 'Caderno 4.2 (adaptado)',

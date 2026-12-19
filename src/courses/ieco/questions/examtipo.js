@@ -56,7 +56,7 @@ STUDY.questions('ieco', [
 { id: 'et2-18', t: 'sd', l: 3, les: 's-shift', a: [2, 3], src: 'Exame Tipo 1, 18',
   q: 'Qual/quais destes cenários contribuem para a expansão da oferta de um produto?',
   o: ['Aumento do poder de compra dos consumidores', 'Diminuição do poder de compra dos consumidores', 'Diminuição dos preços das matérias-primas', 'Diminuição do poder negocial dos trabalhadores'],
-  e: 'Matérias-primas mais baratas e salários mais baixos (menos poder negocial dos trabalhadores) **baixam os custos**: a oferta expande ✓✓. O poder de compra dos consumidores mexe na **procura**, não na oferta.' },
+  e: 'Matérias-primas mais baratas e salários mais baixos (menos poder negocial dos trabalhadores) **baixam os custos**: a oferta expande-se ✓✓. O poder de compra dos consumidores mexe na **procura**, não na oferta.' },
 { id: 'et2-19', fixed: true, t: 'env', l: 2, les: 'a-dilemma', a: [0, 2], src: 'Exame Tipo 1, 19',
   q: 'O dilema do prisioneiro é um jogo…',
   o: ['Que se pode aplicar a dilemas ambientais', 'Em que todos os jogadores ganham', 'Em que cada um só vê o seu interesse e todos perdem face à cooperação', 'Nenhuma das anteriores'],

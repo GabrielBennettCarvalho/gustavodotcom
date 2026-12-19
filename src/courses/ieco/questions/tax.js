@@ -3,7 +3,7 @@ const D = [[0, 10], [20, 0]], S = [[0, 2], [18, 11]];
 const taxed = { sd: { r: [20, 12], a: [{ p: [[0, 10], [6, 7], [0, 7]], c: 'cs', l: 'A' }, { p: [[0, 7], [6, 7], [6, 5], [0, 5]], c: 'gov', l: 'B' }, { p: [[0, 5], [6, 5], [0, 2]], c: 'ps', l: 'C' }, { p: [[6, 7], [8, 6], [6, 5]], c: 'dwl', l: 'D' }], ln: [{ n: 'D', p: D, c: 'd' }, { n: 'S', p: S, c: 's' }], g: [[6, 7], [6, 5], [8, 6]] } };
 STUDY.questions('ieco', [
 { id: 'tax-01', t: 'tax', l: 1, les: 'x-tax',
-  q: 'Um imposto por unidade sobre os produtores desloca que curva, e para onde?',
+  q: 'O Governo cobra aos produtores um imposto por unidade. Que curva se desloca, e para onde?',
   o: ['A procura, para a direita', 'A oferta, para cima (esquerda)', 'A oferta, para baixo (direita)', 'Nenhuma: só muda a receita'], a: 1,
   e: 'Para cada quantidade os produtores passam a exigir um preço mais alto (o imposto): a **oferta sobe** no valor do imposto, ou seja, desloca-se para a esquerda.' },
 { id: 'tax-02', t: 'tax', l: 1, les: 'x-welfare',
@@ -47,7 +47,7 @@ STUDY.questions('ieco', [
   o: ['Não há relação nenhuma', 'Quanto mais elástica, maior a carga excedente', 'Quanto mais elástica, menor a carga excedente', 'Só depende da elasticidade da oferta'], a: 1,
   e: 'A redução do excedente total está **positivamente** relacionada com a elasticidade da procura: se os consumidores reagem muito, desaparecem muitas trocas, e a DWL é maior.' },
 { id: 'tax-12', t: 'tax', l: 2, les: 'x-use',
-  q: 'Em que caso pode um imposto aumentar o bem-estar social?',
+  q: 'Em que caso é que um imposto pode aumentar o bem-estar social?',
   o: ['Nunca, porque todo o imposto cria carga excedente', 'Se a receita financiar bens úteis como saúde e educação', 'Só se for cobrado aos consumidores e não às empresas', 'Só se a quantidade transacionada não mudar nada'], a: 1,
   e: 'Os impostos podem **aumentar o bem-estar** se as receitas forem usadas para fornecer bens e serviços benéficos: educação, saúde, segurança, limpeza dos espaços públicos…' },
 { id: 'tax-13', t: 'tax', l: 2, les: 'x-use',

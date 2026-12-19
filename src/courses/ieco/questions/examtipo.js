@@ -1,8 +1,7 @@
 /* Note: Fénix renumbered the two sample exams. Ids et1-* are from what is now Exame Tipo 2, and et2-* from Exame Tipo 1;
    the src says the current name. Ids never change. */
-/* Exame Tipo 1 and 2 (Fénix): only the questions on chapters 1–2 for now.
-   Questions on chapters 3–7 (GDP, unemployment, inflation, banks, policy, trade) come in when those chapters do.
-   Chapters 3 and 5 are in, with their questions in the second block below. */
+/* Exame Tipo 1 and 2 (Fénix): chapters 1–2 here, 3 and 5 in the second block below. The ones on chapters 4, 6 and 7
+   (and two more on 3 and 5) are in work.js, policy.js and world.js. */
 STUDY.questions('ieco', [
 /* ---------------- EXAME TIPO 2 ---------------- */
 { id: 'et1-03', t: 'ext', l: 3, les: 'e-coase', a: [1, 2], src: 'Exame Tipo 2, 3',

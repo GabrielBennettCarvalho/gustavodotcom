@@ -25,6 +25,8 @@ Full field reference and layout are in README.md. Read it only when you need a d
 - `src/engine/calc.js` + `app-calc.js`: the calculator (maths and natural display; the panel). README, Calculator.
 - `src/engine/app-build.js`: Oficina de diagramas, diagrams built from a statement in three turns (README, Diagram workshop).
   Content: `STUDY.builds` in `src/courses/<id>/builds.js`; AMS draws UML with `src/courses/ams/render-uml.js`.
+- `src/engine/app-open.js`: Perguntas abertas, written questions the student marks (README, Open questions).
+  Content: `STUDY.opens` in `src/courses/<id>/open.js`.
 - `src/engine/app-exams.js`: mock exams done (`S.exams`), how they pick reserved questions, and the themes to review after one.
 - `src/engine/graph*.js` + `app-graph.js`: graph labs, animated algorithms with a problem generator (README, Graph labs).
   Content: `STUDY.labs` in `src/courses/<id>/lab.js`.
@@ -48,6 +50,8 @@ Full field reference and layout are in README.md. Read it only when you need a d
 - Exam questions carry `src` starting with an exam name ("Exame 1 2024/25, 6.b"): it drives Exames anteriores and priority.
   In courses with `skills` (ML), a question with no exam type (by lesson or `k`) is supplementary.
 - Long exam problems are split into steps with `ch` (problem id) and `step: 'k/n'`, each step self-contained.
+- IEco's real exam is all "selecione todas as corretas" with partial credit: prefer `a: [..]` there. The sample exams have no
+  official multiple-choice key; when an answer is arguable, its `e` says so.
 - APRE lessons are split into cards with `<!--card-->`, and each question says which with `card: n`. A new question on such
   a lesson needs its `card`; a new card needs at least one question (the build warns).
 - Lessons are trusted HTML. Question text only supports `**bold**`, `` `code` `` and line breaks, so write

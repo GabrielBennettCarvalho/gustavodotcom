@@ -25,7 +25,7 @@
        json = { sl: { lessonId: day }, pt: { typeId: [stage, done, dueDay, { stageId: day }] }, pc: { concept: 0|1 },
                 pa: [s, n, pb, pbn], td: [date, minutes, [plan keys]], md: minutes per day,
                 pd: { partId: 'YYYY-MM-DD' } (each test's date), bd: { buildId: [stage, done, dueDay + 1, lastDay, best %] },
-                fn: { typeId: [day, test date then] } (final review) }
+                fn: { typeId: [day, test date then] } (final review), op: { openId: [day, points had, of] } (open questions) }
        It sits at the end so that an older copy of the app, which stops reading before it, still reads the rest.
    Columns (not rows) because similar bytes side by side compress much better. */
 window.PROGRESS_KEY = (() => {
@@ -112,6 +112,8 @@ window.PROGRESS_KEY = (() => {
     // diagram workshop (app-build.js): stage, done, next due day, last day, best score on paper
     const B = S.bld || {}; if (Object.keys(B).length) o.bd = Object.fromEntries(Object.entries(B).map(([k, b]) => [k, [b.stage | 0, b.done ? 1 : 0, b.due ? toDay(b.due) + 1 : 0, toDay(b.last), b.best | 0]]));
     const F = S.fin || {}; if (Object.keys(F).length) o.fn = Object.fromEntries(Object.entries(F).map(([k, [at, d]]) => [k, [toDay(at), d || '']]));
+    // open questions (app-open.js): day, points had, points there were. The written answer stays on the device.
+    const Q = Object.entries(S.open || {}).filter(x => x[1].d); if (Q.length) o.op = Object.fromEntries(Q.map(([k, r]) => [k, [toDay(r.d), r.ok | 0, r.of | 0]]));
     return Object.keys(o).length ? JSON.stringify(o) : '';
   }
   function extIn(j) {
@@ -125,6 +127,7 @@ window.PROGRESS_KEY = (() => {
     if (o.md) x.minDay = o.md;
     if (o.pd) x.partDates = o.pd;
     if (o.fn) x.fin = Object.fromEntries(Object.entries(o.fn).map(([k, [day, d]]) => [k, [fromDay(day), d || '']]));
+    if (o.op) x.open = Object.fromEntries(Object.entries(o.op).map(([k, [day, ok, of]]) => [k, { d: fromDay(day), ok, of }]));
     if (o.bd) x.bld = Object.fromEntries(Object.entries(o.bd).map(([k, [stage, done, due, last, best]]) => [k, { stage, done: !!done, due: due ? fromDay(due - 1) : 0, last: last ? fromDay(last) : 0, best: best || 0 }]));
     return x;
   }
@@ -214,6 +217,8 @@ window.PROGRESS_KEY = (() => {
     if (X.partDates) { L.settings.partDates = L.settings.partDates || {}; for (const [k, v] of Object.entries(X.partDates)) if (!L.settings.partDates[k]) L.settings.partDates[k] = v; }
     // final review: the latest one of each type wins
     if (X.fin) { L.fin = L.fin || {}; for (const [k, v] of Object.entries(X.fin)) if (!L.fin[k] || v[0] > L.fin[k][0] + 864e5 / 2) L.fin[k] = v; }
+    // an open question: the side with more of its points wins; the answer written on this device stays
+    if (X.open) { L.open = L.open || {}; const pct = r => r && r.d && r.of ? r.ok / r.of : -1; for (const [k, r] of Object.entries(X.open)) if (pct(r) > pct(L.open[k])) { L.open[k] = Object.assign({}, L.open[k], r, { tk: [] }); report.opens = (report.opens || 0) + 1; } }
     // a diagram exercise: the side that worked on it last wins
     if (X.bld) { L.bld = L.bld || {}; for (const [k, b] of Object.entries(X.bld)) if (!L.bld[k] || (b.last || 0) > (L.bld[k].last || 0) + 864e5 / 2) { L.bld[k] = b; report.builds = (report.builds || 0) + 1; } }
   }

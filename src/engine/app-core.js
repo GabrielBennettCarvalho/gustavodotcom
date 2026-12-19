@@ -309,7 +309,7 @@ function renderView() {
   fxClose();
   if (view.name !== 'build' && bdCtl) { bdCtl.destroy(); bdCtl = null; }   // leaving a diagram exercise keeps it where it stopped
   const v = C || view.name === 'sync' ? view.name : 'courses';
-  const html = v === 'courses' ? Courses() : v === 'home' ? Home() : v === 'quiz' ? Quiz() : v === 'lesson' ? LessonScreen() : v === 'results' ? Results() : v === 'library' ? Library() : v === 'reader' ? Reader() : v === 'bank' ? Bank() : v === 'notes' ? Notes() : v === 'learnpick' ? LearnPick() : v === 'reviewpick' ? ReviewPick() : v === 'examreview' ? ExamReview() : v === 'routepick' ? RoutePick() : v === 'brief' ? BriefScreen() : v === 'sync' ? Sync() : v === 'ready' ? Ready() : v === 'past' ? Past() : v === 'sheet' ? Sheet() : v === 'formulas' ? Formulas() : v === 'recap' ? Recap() : v === 'prob' ? ProblemPick() : v === 'problem' ? Problem() : v === 'glab' ? GraphLab() : v === 'builds' ? BuildList() : v === 'build' ? BuildScreen() : Home();
+  const html = v === 'courses' ? Courses() : v === 'home' ? Home() : v === 'quiz' ? Quiz() : v === 'lesson' ? LessonScreen() : v === 'results' ? Results() : v === 'library' ? Library() : v === 'reader' ? Reader() : v === 'bank' ? Bank() : v === 'notes' ? Notes() : v === 'learnpick' ? LearnPick() : v === 'reviewpick' ? ReviewPick() : v === 'examreview' ? ExamReview() : v === 'routepick' ? RoutePick() : v === 'brief' ? BriefScreen() : v === 'sync' ? Sync() : v === 'ready' ? Ready() : v === 'past' ? Past() : v === 'sheet' ? Sheet() : v === 'formulas' ? Formulas() : v === 'recap' ? Recap() : v === 'prob' ? ProblemPick() : v === 'problem' ? Problem() : v === 'glab' ? GraphLab() : v === 'opens' ? OpenList() : v === 'open' ? OpenScreen() : v === 'builds' ? BuildList() : v === 'build' ? BuildScreen() : Home();
   document.documentElement.dataset.course = C && v !== 'courses' && v !== 'sync' ? C.id : '';
   $app.classList.toggle('wide', WIDE_VIEWS.includes(v));   // side-by-side screens get the room a wide window has
   $app.innerHTML = Top() + html;
@@ -391,13 +391,14 @@ function Home() {
   const extras = labs + (C.extras || []).filter(x => !x.hide || !x.hide(api)).map(x => card([x.id, esc(x.title), esc(x.desc), esc(x.meta ? x.meta(api) : ''), glyph(x.icon || 'star')], 'extra')).join('');
   // "Para o exame": readiness checklist, past exams, cheat sheet, supplementary questions
   const RS = SKILLS.length ? readySummary() : null; const PG = pastGroups();
-  const PBS = pbTypes(), BDS = bdPartList();
+  const PBS = pbTypes(), BDS = bdPartList(), OPS = opList();
   const prep = [
     BDS.length ? ['builds', 'Oficina de diagramas', 'Do texto ao diagrama: constróis peça a peça, no dia seguinte desenhas sozinho no papel e corriges com a grelha.', `${BDS.filter(bdDone).length}/${BDS.length} pronto${BDS.length === 1 ? '' : 's'}`, glyph('pen')] : null,
     PBS.length ? ['prob', 'Problemas-chave', 'Os grandes problemas do exame, feitos por ti: escreves os valores, pedes pistas se encravares, e o que já sabes passa a vir feito.', `${PBS.filter(p => S.prob.t[p.id] && S.prob.t[p.id].done).length}/${PBS.length} pronto${PBS.length === 1 ? '' : 's'}`, glyph('star')] : null,
+    OPS.length ? ['opens', 'Perguntas abertas', 'As perguntas de escrever do exame: respondes, vês a resolução e marcas ponto a ponto o que acertaste.', `${OPS.filter(opDone).length}/${OPS.length} feitas`, glyph('pen')] : null,
     RS && RS.rows.length ? ['ready', 'Prontidão', 'A checklist dos tipos de problema que saem nos exames, com o teu estado em cada um.', `${RS.ready}/${RS.rows.length} tipos prontos`, glyph('flag')] : null,
     PG.length ? ['past', 'Exames anteriores', 'Cada exame, pela ordem original, com as perguntas reescritas aqui. Os problemas grandes vêm por partes.', `${PG.length} exame${PG.length === 1 ? '' : 's'}`, glyph('clock')] : null,
-    RS && RS.rows.length ? ['sheet', 'Cábula', 'A folha para levar para o exame: fórmulas, passos e armadilhas dos tipos onde falhaste, mais as tuas notas.', `${partSkills().filter(s => sheetMine(s)).length} na tua cábula`, glyph('pen')] : null,
+    RS && RS.rows.length ? ['sheet', 'Cábula', (C.exam && C.exam.book === false ? 'O resumo para reveres antes do exame, que é sem consulta: ideias' : 'A folha para levar para o exame: fórmulas, passos') + ' e armadilhas dos tipos onde falhaste, mais as tuas notas.', `${partSkills().filter(s => sheetMine(s)).length} na tua cábula`, glyph('pen')] : null,
     C.formulas && Object.keys(C.formulas).length ? ['formulas', 'Formulário', 'Todas as fórmulas da cadeira, com o que quer dizer cada símbolo. Nas lições e nos problemas, toca numa fórmula para ver o mesmo.', `${Object.keys(C.formulas).length} fórmulas`, glyph('pen')] : null,
     nSupp ? ['supp', 'Suplementares', 'Perguntas sobre matéria que ainda não saiu nos exames. Para ir mais fundo, depois do resto.', `${nSupp} perguntas`, glyph('plus')] : null,
   ].filter(Boolean);

@@ -794,4 +794,13 @@ mark.bd-sp{cursor:default;border:0;border-bottom:2px solid var(--good);backgroun
 .ex-q ul.opts{list-style:none;padding:0;margin-bottom:0}.ex-q .opt{cursor:default}.ex-q .opt:hover{border-color:var(--line);background:var(--panel)}
 .ex-q .opt.right:hover{border-color:var(--good);background:var(--good-bg)}.ex-q .opt.wrong:hover{border-color:var(--bad);background:var(--bad-bg)}
 .ex-tag{font-size:13px;font-weight:700;color:var(--muted)}.ex-q.ok .ex-tag{color:var(--good)}.ex-q.ko .ex-tag{color:var(--bad)}
+.ex-q.hf{border-left-color:var(--accent)}.ex-q.hf .ex-tag{color:var(--accent)}
+/* open questions */
+.open-q textarea{width:100%;margin-top:6px;padding:12px;border:1px solid var(--line);border-radius:10px;background:var(--panel);color:var(--ink);font:inherit;line-height:1.5;resize:vertical}
+.open-q textarea:focus-visible{outline:2px solid var(--accent);outline-offset:1px}.open-q textarea[readonly]{opacity:.85}
+.open-q .tbl-wrap{margin-top:14px}.open-q th,.open-q td{padding:7px 12px;border-bottom:1px solid var(--line);white-space:nowrap}.open-q th:first-child,.open-q td:first-child{padding-left:0;white-space:normal;min-width:150px}.open-sol{margin-top:20px;border-top:1px solid var(--line);padding-top:16px}.open-sol .explain{margin-top:8px}
+@media (max-width:560px){.open-q th,.open-q td{padding:7px 6px}.open-q th:first-child,.open-q td:first-child{min-width:104px;font-size:13.5px}}
+.open-rub{border:0;padding:0;margin:18px 0 12px;display:flex;flex-direction:column;gap:4px;min-width:0}.open-rub legend{font-weight:700;margin-bottom:8px;padding:0}
+.open-rub .toggle{align-items:flex-start;padding:9px 0;gap:10px}.open-rub input{margin-top:3px;flex:none}
+.open-note{margin-top:14px;display:flex;align-items:center;gap:12px;flex-wrap:wrap}.open-note p{flex:1;min-width:220px;margin:0}
 .ex-mine{display:block;margin-top:3px;font-size:12.5px;font-weight:600;color:var(--muted)}

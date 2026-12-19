@@ -8,9 +8,7 @@ STUDY.course({
   group: { id: 'hacs', title: 'HACS', eyebrow: 'Fora do plano principal',
     desc: 'Humanidades, Artes e Ciências Sociais: fora da engenharia, mas também para estudar a sério.' },
   tagline: 'Da procura ao planeta.',
-  // Topics by chapter of the programme (1. Mercados e o Papel do Governo, 2. Falhas de Mercado & Ambiente,
-  // 3. Crescimento Económico e Progresso Tecnológico, 5. Inflação, Moeda e Bancos).
-  // Later chapters are added here, before exam, as they arrive.
+  // Topics by chapter of the programme, 1 to 7. The exam types (checklist) are in skills.js.
   topics: {
     mkt:  { label: 'Economias de mercado', short: 'Mercado', c: 'var(--t-mkt)' },
     sd:   { label: 'Procura, oferta e equilíbrio', short: 'Procura e oferta', c: 'var(--t-sd)' },
@@ -27,16 +25,28 @@ STUDY.course({
     cyc:  { label: 'Ciclos económicos e choques', short: 'Ciclos', c: 'var(--t-cyc)' },
     grow: { label: 'Produção, tecnologia e crescimento', short: 'Crescimento', c: 'var(--t-grow)' },
     inov: { label: 'Inovação e patentes', short: 'Inovação', c: 'var(--t-inov)' },
+    // 4. Desemprego e Desigualdade
+    work: { label: 'Emprego e desemprego', short: 'Emprego', c: 'var(--t-work)' },
+    ineq: { label: 'Desigualdade', short: 'Desigualdade', c: 'var(--t-ineq)' },
     // 5. Inflação, Moeda e Bancos
     infl: { label: 'Inflação: definir e medir', short: 'Medir a inflação', c: 'var(--t-infl)' },
     infc: { label: 'Custos e causas da inflação', short: 'Causas da inflação', c: 'var(--t-infc)' },
     money: { label: 'Moeda, juro e empréstimos', short: 'Moeda e juro', c: 'var(--t-money)' },
     bank: { label: 'Bancos e crédito', short: 'Bancos', c: 'var(--t-bank)' },
+    // 6. Política Económica
+    monp: { label: 'Banco Central e política monetária', short: 'Política monetária', c: 'var(--t-monp)' },
+    fisc: { label: 'Política orçamental', short: 'Política orçamental', c: 'var(--t-fisc)' },
+    debt: { label: 'Défice, dívida e Governo', short: 'Dívida pública', c: 'var(--t-debt)' },
+    // 7. Economia Internacional
+    trade: { label: 'Comércio internacional', short: 'Comércio', c: 'var(--t-trade)' },
+    fx:   { label: 'Contas externas e câmbio', short: 'Câmbio', c: 'var(--t-fx)' },
     exam: { label: 'Estilo do exame (caderno de exercícios)', short: 'Exame', c: 'var(--t-iex)' },
   },
   // Nota final = 0,5 projeto + 0,5 exame (mínimo 8 no exame). The study app covers the exam.
-  // Real exam: 1h15 for 20 multiple choice + 2 open questions; the mock has only the multiple choice.
-  exam: { n: 20, min: 50 },
+  // Real exam: 1h15 for 20 multiple choice (15 points) + 2 open questions (5 points, in open.js). Graded as the real one:
+  // partial: half the points when only some of the choice is right; heavy: the first 10 questions are worth double.
+  exam: { n: 20, min: 50, partial: true, heavy: 10, book: false, open: 'O exame real tem mais 2 perguntas abertas, que valem 5 dos 20 valores.',
+    desc: '20 perguntas em 50 minutos, com a cotação real: podem ter várias certas, meia certa vale metade, e as 10 primeiras valem o dobro.' },
   // Sample exams from Fénix, as written at the start of "src".
   past: ['Exame Tipo 1', 'Exame Tipo 2'],
   render: d => ECD.render(d),
@@ -108,6 +118,42 @@ STUDY.course({
     broad: { t: 'bank', name: 'Agregado monetário lato', f: 'Moeda em sentido lato = base monetária + moeda bancária',
       legend: [['base monetária', 'notas, moedas e reservas dos bancos, criadas pelo banco central'], ['moeda bancária', 'a moeda criada pelos bancos comerciais quando concedem empréstimos (depósitos à ordem)']],
       note: 'Em inglês: broad money = base money + bank money. Logo, base monetária = moeda lata − moeda bancária.' },
+    // 4. Desemprego e Desigualdade
+    ativ: { t: 'work', name: 'Taxa de atividade (participação)', f: 'Taxa de atividade = população ativa / população em idade ativa',
+      legend: [['população ativa', 'empregados + desempregados'], ['população em idade ativa', 'quem tem idade para trabalhar, trabalhe ou não']],
+      note: 'Também se chama taxa de participação.' },
+    empr: { t: 'work', name: 'Taxa de emprego', f: 'Taxa de emprego = empregados / população em idade ativa',
+      legend: [['empregados', 'quem tem trabalho'], ['população em idade ativa', 'quem tem idade para trabalhar, inativos incluídos']],
+      note: 'O denominador inclui os inativos: por isso não é 1 − taxa de desemprego.' },
+    dese: { t: 'work', name: 'Taxa de desemprego', f: 'Taxa de desemprego = desempregados / população ativa',
+      legend: [['desempregados', 'quem não tem trabalho, o quer e o procura'], ['população ativa', 'empregados + desempregados, sem os inativos']],
+      note: 'É a única das três taxas que divide pela população ativa.' },
+    gini: { t: 'ineq', name: 'Coeficiente de Gini', f: 'Gini = área entre a diagonal e a curva de Lorenz / área debaixo da diagonal',
+      legend: [['diagonal', 'a linha de igualdade: x% da população tem x% do rendimento'], ['curva de Lorenz', 'a percentagem do rendimento que cabe aos x% mais pobres']],
+      note: '0 é igualdade perfeita e 1 é uma pessoa com tudo. Às vezes aparece de 0 a 100.' },
+    // 6. Política Económica
+    sacr: { t: 'monp', name: 'Custo de desinflacionar', f: 'Perda de PIB (%) = sacrifice ratio × pontos percentuais de inflação a menos',
+      legend: [['sacrifice ratio', 'a percentagem de um PIB anual que se perde por cada ponto percentual a menos de inflação (típico: 5)']],
+      note: 'É uma perda de nível do PIB, não da taxa de crescimento. De 5% para 3% de inflação: 2 × 5 = 10% de um PIB anual.' },
+    pmc: { t: 'fisc', name: 'Propensão marginal a consumir', f: 'PMC = ΔC / ΔYd',
+      legend: [['ΔC', 'quanto sobe o consumo'], ['ΔYd', 'quanto sobe o rendimento disponível (depois de impostos e transferências)']],
+      note: 'Se de mais 100 € se gastam 80 €, a PMC é 0,8. O resto é poupado.' },
+    mult: { t: 'fisc', name: 'Multiplicador dos gastos do Governo', f: 'k = 1 / (1 − c(1 − t) + m)',
+      legend: [['k', 'quanto sobe o PIB por cada euro a mais de gastos do Governo'], ['c', 'a propensão marginal a consumir (PMC)'], ['t', 'a taxa de imposto sobre o rendimento'], ['m', 'a propensão marginal a importar (PMI)']],
+      note: 'Sem impostos nem importações fica 1 / (1 − c). Impostos e importações são fugas: baixam o multiplicador.' },
+    debt: { t: 'debt', name: 'Nível de endividamento', f: 'Endividamento = dívida pública / PIB',
+      legend: [['dívida pública', 'o total acumulado (um stock), em euros'], ['PIB', 'o PIB nominal do ano']],
+      note: 'Desce quando o PIB cresce mais do que a dívida, mesmo com a dívida em euros a subir.' },
+    // 7. Economia Internacional
+    open: { t: 'trade', name: 'Grau de abertura da economia', f: 'Grau de abertura = (X + M) / PIB',
+      legend: [['X', 'exportações'], ['M', 'importações'], ['PIB', 'o produto do país (Y nos slides)']],
+      note: 'Aqui somam-se as duas, porque as duas são comércio. A balança comercial é que é X − M.' },
+    ca: { t: 'fx', name: 'Balança corrente e poupança', f: 'BC = S − I',
+      legend: [['BC', 'o saldo da balança corrente'], ['S', 'a poupança do país (famílias, empresas e Estado)'], ['I', 'o investimento do país']],
+      note: 'BC negativa: falta poupança interna, e a diferença vem do exterior.' },
+    qreal: { t: 'fx', name: 'Taxa de câmbio real', f: 'q = e × P* / P',
+      legend: [['q', 'a taxa de câmbio real: quanto custam os bens de fora face aos nossos'], ['e', 'a taxa de câmbio nominal: moeda nacional por uma unidade de moeda estrangeira'], ['P*', 'o nível de preços no estrangeiro'], ['P', 'o nível de preços no país']],
+      note: 'q sobe (depreciação real): os nossos bens ficam mais baratos em comparação, e exporta-se mais.' },
   },
   // Abbreviations: a tap on the first one in each text explains it (README).
   glossary: {
@@ -116,6 +162,11 @@ STUDY.course({
     PPP: 'Paridade de Poder de Compra (purchasing power parity): corrige as diferenças de preços entre países, para comparar o que o rendimento compra.',
     IPC: 'Índice de Preços no Consumidor: o preço de um cabaz representativo de bens de consumo, face a um ano base (= 100).',
     IHPC: 'Índice Harmonizado de Preços no Consumidor: o IPC calculado da mesma forma em todos os países da União Europeia, para os comparar.',
+    PMC: 'Propensão marginal a consumir: quanto sobe o consumo por cada euro a mais de rendimento disponível.',
+    PMI: 'Propensão marginal a importar: a parte de cada euro a mais de rendimento que se gasta em importações.',
+    BCE: 'Banco Central Europeu: o banco central dos países do euro. Define a taxa de juro de referência da zona euro.',
+    QE: 'Quantitative Easing: o banco central compra ativos financeiros para injetar liquidez quando os juros já estão perto de zero.',
+    DWL: 'Deadweight loss, ou carga excedente: o excedente das trocas que deixam de se fazer e que ninguém recebe.',
   },
   importHelp: {
     notes: 'Usa os termos das aulas (procura, oferta, excedente do consumidor, carga excedente…) em português de Portugal.',

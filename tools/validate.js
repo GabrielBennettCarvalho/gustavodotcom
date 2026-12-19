@@ -99,6 +99,15 @@ for (const id of REG.order) {
     const usedBase = new Set([...used].map(x => String(x).split(':')[0]));
     const loose = [...pieces].filter(x => !usedBase.has(x) && !used.has(x)); if (loose.length && !b.loose) console.log(`WARN ${btag}: pieces no part adds: ${loose.join(', ')}`);
   }
+  // open questions (app-open.js): a statement, a worked answer and what is marked
+  const opIds = new Set();
+  for (const o of c.opens || []) {
+    const t = `${id}/open ${o.id}`; if (!o.id || opIds.has(o.id)) err(`${t}: needs a unique id`); opIds.add(o.id);
+    if (!c.topics[o.t]) err(`${t}: unknown topic "${o.t}"`); if (o.skill && !SK.has(o.skill)) err(`${t}: skill "${o.skill}" does not exist`);
+    if (!o.title || !o.q || !o.m || !(o.rub || []).length || !(o.pts > 0)) err(`${t}: needs title, q, m, rub and pts`);
+    if (o.tbl && o.tbl.r.some(r => r.length !== o.tbl.h.length)) err(`${t}: a table row has a different number of cells from the head`);
+    for (const d of [o.d, o.dm]) if (d && c.render) { try { if (!String(c.render(d)).includes('<svg')) err(`${t}: empty diagram`); } catch (e) { err(`${t}: diagram fails (${e.message})`); } }
+  }
   // formulas with a legend: {f:id} or {f:id|text} must name a formula of the course. Not in options, step names or
   // "also": those are shown as plain text or are buttons themselves.
   const FX = c.formulas || {};
@@ -115,6 +124,7 @@ for (const id of REG.order) {
   for (const l of c.lessons) { fxRefs(`${id}/${l.id}`, l.html); fxRefs(`${id}/${l.id} key`, l.key); }
   for (const s of c.skills || []) fxRefs(`${id}: skill ${s.id} sheet`, s.sheet);
   for (const q of c.questions) { const tag = `${id}/${q.id}`; fxRefs(tag, q.q); fxRefs(tag, q.e); Object.values(q.w || {}).forEach(w => fxRefs(tag, w)); (q.o || []).forEach(o => noFx(`${tag} option`, o)); }
+  for (const o of c.opens || []) [o.q, o.m, ...(o.rub || [])].forEach(x => fxRefs(`${id}/open ${o.id}`, x));
   for (const p of c.problems || []) for (const st of p.stages || []) {
     const stag = `${id}/${st.id}`; fxRefs(stag, st.stmt); if (st.sol) fxRefs(`${stag} sol`, st.sol.t);
     for (const s of st.steps || []) { const t = `${stag}/${s.name}`; [s.ask, s.e, ...(s.hints || []), ...(s.miss || []).map(m => m.m)].forEach(x => fxRefs(t, x)); noFx(`${t} name`, s.name); noFx(`${t} also`, s.also); }
@@ -142,6 +152,6 @@ for (const id of REG.order) {
   const skOf = q => q.k !== undefined ? q.k : lesSk[q.les];
   const core = q => !SK.size || /^(exame|teste|map|mini|repescagem)/i.test(q.src || '') || !!(SK.get(skOf(q)) && (SK.get(skOf(q)).core || (SK.get(skOf(q)).seen || []).length));
   const pr = SK.size ? `, ${SK.size} problem types, ${c.questions.filter(core).length} priority / ${c.questions.filter(q => !core(q)).length} supplementary` : '';
-  console.log(`${id}: ${c.lessons.length} lessons, ${c.questions.length} questions (${res} reserved for the exam), ${c.extras.length} extra(s)${(c.problems || []).length ? `, ${c.problems.length} key problem(s)` : ''}${(c.builds || []).length ? `, ${c.builds.length} diagram exercise(s)` : ''}${pr}${added.length ? `, +${added.length} new ids` : ''}`);
+  console.log(`${id}: ${c.lessons.length} lessons, ${c.questions.length} questions (${res} reserved for the exam), ${c.extras.length} extra(s)${(c.problems || []).length ? `, ${c.problems.length} key problem(s)` : ''}${(c.opens || []).length ? `, ${c.opens.length} open question(s)` : ''}${(c.builds || []).length ? `, ${c.builds.length} diagram exercise(s)` : ''}${pr}${added.length ? `, +${added.length} new ids` : ''}`);
 }
 process.exit(errs ? 1 : 0);

@@ -10,6 +10,7 @@
       the training once they are all seen; a key problem stays its own task; a topic's lessons outside every type come
       after that topic's types; a course without types (AMS) goes topic by topic, then level by level;
    3. when everything is ready, the final review (Revisão final, below: one question per type), then the mock exam.
+   A course with open questions (app-open.js) gets one a day at most, for the types already ready.
    New types come NEW_DAY at a time (more when the days left need it), so the list never jumps across many topics; with
    those done and minutes left, the next ones come. The day ends when its minutes do ("Fazer mais um pouco" then opens more).
    With the test date and the minutes per day, the work left is spread over the days left. Nothing is ever dropped: what
@@ -196,6 +197,8 @@ function planAll() {
     }
     // a final review left half way is already in the plan, as "Continuar"
     const fin = rs && rs.mode === 'final' ? null : finTask(extraLeft, np); if (fin) T.splice(nFront, 0, fin);
+    // one open question a day, of a type already ready: before today's new types, so the writing is not left for the last day
+    const op = opTask(np); if (op) T.splice(nFront + (fin ? 1 : 0), 0, op);
     if (!T.length && !np) T.push({ key: 'exam', kind: 'exam', label: 'Exame simulado', why: 'Todos os tipos estão prontos.', min: examCfg().min, fq: 0, fl: 0 });
   } else {
     Object.keys(TOPICS).filter(k => pt.includes(k)).forEach(k => { const L = unseen(LESSONS.filter(l => l.t === k).map(l => l.id)), B = learnBatch(L);
@@ -217,14 +220,15 @@ function planAll() {
 function planPace(T) {
   const d = daysLeft(), per = S.settings.minDay || 30;
   // minutes: reading, the questions with the mistakes they will bring back, a key problem's own time
-  const err = errRate(), work = t => (t.xmin || 0) + (t.kind === 'pb' || t.kind === 'exam' || t.kind === 'build' ? taskMin(t) : 0) + (t.fl + t.fq * (t.rep ? 1 : 1 + err * TRAIN_CLEAR)) / 60;
+  const err = errRate(), work = t => (t.xmin || 0) + (['pb', 'exam', 'build', 'open'].includes(t.kind) ? taskMin(t) : 0) + (t.fl + t.fq * (t.rep ? 1 : 1 + err * TRAIN_CLEAR)) / 60;
   // one mock exam and its review, unless the plan already holds it
   const X = examCfg(), mock = !T.some(t => t.kind === 'exam') && X && X.min ? X.min + X.n * err * EXAM_CLEAR * paceH() / 60 : 0;
   // the diagram exercises' turns still ahead that are not in the list yet (the paper turn of tomorrow, the next exercise)
   const bdAhead = Math.max(0, partSkills().reduce((a, s) => a + bdWorkLeft(s.id), 0) - T.filter(t => t.kind === 'build').reduce((a, t) => a + taskMin(t), 0));
   // the final review, unless the plan already holds it
   const fin = T.some(t => t.kind === 'final') || !SKILLS.length ? 0 : qSec(finList(readySummary().rows.filter(x => !finDone(x.s.id)))) * (1 + err * TRAIN_CLEAR) / 60;
-  const total = T.reduce((a, t) => a + work(t), 0) + fin + mock + bdAhead;
+  const opAhead = Math.max(0, opLeft() - T.filter(t => t.kind === 'open').reduce((a, t) => a + taskMin(t), 0));
+  const total = T.reduce((a, t) => a + work(t), 0) + fin + mock + bdAhead + opAhead;
   if (d === null || d < 1) return { d, total, per, later: [] };
   const budget = d * per; let need = total; const later = [];
   // a base type (in no past exam) stays in its place: the types after it build on it
@@ -271,6 +275,7 @@ function planRun(i, more) {
   else if (t.kind === 'level') start('level', Object.assign(o, { level: t.level }));
   else if (t.kind === 'pb') pbStart(t.id, t.key);
   else if (t.kind === 'build') bdStart(t.id, t.key, t.mode);
+  else if (t.kind === 'open') opStart(t.id, t.key);
   else if (t.kind === 'sheet') { planLog(t.key, 0, 0, 0, true); save(); go('sheet'); }
 }
 // After a session: time studied today, what was done, and the student's pace.

@@ -35,6 +35,7 @@ src/
     graph-algos.js       graph lab algorithms, as animated steps: Dijkstra, distance vector (Bellman-Ford)
     graph-sound.js       small synthesized sound effects (window.SFX), mutable
     app-graph.js         graph lab player (GPLAYER) and the lab screen (view 'glab')
+    app-open.js          Perguntas abertas: written questions the student marks with a worked answer
     app-exams.js         mock exams done (kept to read again), which questions they take, themes to review after one
     app-build.js         diagram workshop (Oficina de diagramas): building a diagram from a statement (views 'builds', 'build')
     style.css
@@ -58,7 +59,8 @@ src/
                          problems.js and problems-more.js are the key problems (Problemas-chave)
     so/                  Sistemas Operativos (route.js: the exam route; skills.js: past exams and problem types;
                          render.js: address fields and page tables / TLB)
-    ieco/                Introdução à Economia, a HACS (render.js draws supply and demand plots with shaded surplus areas)
+    ieco/                Introdução à Economia, a HACS (render.js draws supply and demand plots with shaded areas, curves and bar charts;
+                         skills.js: exam types; open.js: open questions; questions/mock.js: only for the mock exam)
   vendor/qrcode.js       QR code generator (MIT, Kazuhiko Arase)
 tools/validate.js        content checks, used by build.py
 ```
@@ -199,6 +201,19 @@ Write the legend in the notation of the lectures, and say in `note` when the sli
 text: wherever an abbreviation appears (questions, explanations, lessons, cheat sheets), its first occurrence in each text
 is underlined like a formula and a tap opens a card with the meaning. Answer options are left plain (they are buttons),
 and so is text inside a formula, a link or `code`. Matching is case-sensitive and on whole words.
+
+## Open questions (Perguntas abertas)
+
+For exams with written questions (`src/engine/app-open.js`; content in `STUDY.opens(id, [...])`, see `src/courses/ieco/open.js`).
+Each has `id, t, skill, title, src, pts, min, calc, q`, an optional table (`tbl: { h, r }`) and diagram (`d`), the worked
+answer (`m`, with `dm`) and `rub`, the points that are marked. The student writes here or on paper, opens the answer and ticks
+what theirs had; with 60% of the points it is done and stays done, below that it comes back on another day. The plan brings one a day at most,
+once its type is ready. `paper: true` marks one that asks for a drawing (left out with "Sem papel"). Progress is in `S.open`; the
+progress key carries the points, not the text.
+
+**Partial credit in the mock exam**: `exam: { partial: true, heavy: 10 }` (IEco) shows every question as "select all", gives half
+the points when only some of the choice is right (zero with only wrong ones or with everything picked), and counts the first
+`heavy` questions twice. `exam.open` is the note about the written part, shown with the result. `exam.book: false` says the exam is closed book.
 
 ## Key problems (Problemas-chave)
 
@@ -358,7 +373,7 @@ shows "Ronda a meio" with Continuar / Descartar (not for the mock exam, which ha
 
 The **Outro dispositivo** screen packs it into a key
 (link + QR on the site, text in the local file) that another device merges in; nothing is ever overwritten.
-Besides the answers, notes, XP and test date, it carries the lessons seen, the key problems, the diagram exercises, each test's date, the pace and today's plan,
+Besides the answers, notes, XP and test date, it carries the lessons seen, the key problems, the diagram exercises, the points of the open questions, each test's date, the pace and today's plan,
 in a block at the end that older copies of the app skip. Format details are at the top of `src/engine/progress-key.js`.
 
 ## Rules that must not be broken

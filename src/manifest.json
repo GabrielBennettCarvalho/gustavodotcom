@@ -17,6 +17,7 @@
     "engine/app-graph.js",
     "engine/app-build.js",
     "engine/app-exams.js",
+    "engine/app-open.js",
     "engine/app-views.js"
   ],
   "courses": {
@@ -171,7 +172,7 @@
         "lessons/markets.js",
         "lessons/failures.js",
         "lessons/growth.js",
-        "lessons/money.js",
+        "lessons/work.js", "lessons/money.js", "lessons/policy.js", "lessons/world.js",
         "questions/mkt.js",
         "questions/sd.js",
         "questions/surp.js",
@@ -183,7 +184,7 @@
         "questions/infl.js",
         "questions/bank.js",
         "questions/exam.js",
-        "questions/examtipo.js"
+        "questions/examtipo.js", "questions/work.js", "questions/policy.js", "questions/world.js", "questions/mock.js", "skills.js", "open.js"
       ]
     }
   }

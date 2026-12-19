@@ -4,7 +4,8 @@
    - Done (S.exams, newest last, EX_KEEP at most): the whole exam is kept, as it was asked, to be read again question by
      question. Local only, like S.sessions: it is not in the progress key.
      { d: end time, part, n, g: grade, r: grade without the penalty, ms, q: [[id, option order, picked, state]] }
-     state: EX_KO wrong, EX_OK right, EX_BLANK left blank, EX_LATE never reached (time ran out or handed in early).
+     state: EX_KO wrong, EX_OK right, EX_BLANK left blank, EX_LATE never reached (time ran out or handed in early),
+     EX_HALF worth half (a course with partial credit).
    - Themes: a mistake rarely comes alone, so each one sends its whole theme to review: the theory (the lesson of the
      mistake first) and questions of the theme other than the ones of the exam. Those come back apart, in "Erros de exame",
      the wrong ones and the ones left blank.
@@ -12,7 +13,7 @@
      It is open while the last mock exam that asked it has a mistake in it and it was not reviewed since (S.themes[key]).
      Reviewed without calculations ("Sem papel", "Só teoria") a theme that has some is only half done (S.themes[key + ':np']):
      it leaves the plan until there is paper, and then comes back with just its calculations. */
-const EX_KEEP = 12, EX_KO = 0, EX_OK = 1, EX_BLANK = 2, EX_LATE = 3;
+const EX_KEEP = 12, EX_KO = 0, EX_OK = 1, EX_BLANK = 2, EX_LATE = 3, EX_HALF = 4;
 const TH_LES = 3, TH_Q = 5, TH_SHOW = 4;   // lessons and questions in one theme session; themes listed before "ver mais"
 
 const themeOf = q => { const k = skillOf(q); if (k && SKBYID[k]) return 'k:' + k; const L = LBYID[q.les]; return 't:' + (L && TOPICS[L.t] ? L.t : q.t); };
@@ -30,6 +31,19 @@ function examSpread(qs, n) {
   return out;
 }
 
+/* ---------- partial credit (exam: { partial: true, heavy: n }) ----------
+   As in IEco's exams: full marks for all the right options and only those; half when some right one was picked but not
+   exactly that; zero with only wrong ones, or with every option picked when not all are right. The first `heavy`
+   questions are worth double. Contradictory choices (zero in the real exam) can't be told apart here. */
+const isMulti = q => Array.isArray(q.a) || !!(ses && ses.mode === 'exam' && examCfg().partial);
+const isHalf = r => { if (r.ok || r.skipped) return false; const q = BYID[r.id], right = Array.isArray(q.a) ? q.a : [q.a], p = r.picked || [];
+  return p.length < q.o.length && p.some(oi => right.includes(oi)); };
+function examPartial(items, results) {
+  const X = examCfg(), w = i => i < (X.heavy || 0) ? 2 : 1; let pts = 0, max = 0;
+  items.forEach((it, i) => { const r = results.find(y => y.item === it); max += w(i); if (r) pts += w(i) * (r.ok ? 1 : isHalf(r) ? .5 : 0); });
+  return max ? Math.round(pts / max * 200) / 10 : 0;
+}
+
 /* ---------- keeping a finished mock exam ---------- */
 // asked in an exam that is kept: its page shows the answers, so these are not new any more, even if left blank or never reached
 const examAsked = () => new Set((S.exams || []).flatMap(rec => rec.q.map(x => x[0])));
@@ -37,7 +51,7 @@ function examKeep() {
   if (!ses.results.length) return;   // handed in without a look: nothing to review, and its questions stay new
   ses.results.filter(r => r.skipped).forEach(r => { const s = st(r.id); s.ew++; s.eb = 0; s.last = Date.now(); });   // a blank goes to "Erros de exame" too
   const rec = { d: Date.now(), part: S.settings.part, n: ses.items.length, g: ses.grade, r: ses.rawGrade, ms: Date.now() - ses.startedAt,
-    q: ses.items.map(it => { const r = ses.results.find(x => x.item === it); return [it.id, it.order, r ? r.picked || [] : [], !r ? EX_LATE : r.skipped ? EX_BLANK : r.ok ? EX_OK : EX_KO]; }) };
+    q: ses.items.map(it => { const r = ses.results.find(x => x.item === it); return [it.id, it.order, r ? r.picked || [] : [], !r ? EX_LATE : r.skipped ? EX_BLANK : r.ok ? EX_OK : examCfg().partial && isHalf(r) ? EX_HALF : EX_KO]; }) };
   S.exams = [...(S.exams || []), rec].slice(-EX_KEEP);
   ses.rec = rec.d;
 }
@@ -57,7 +71,10 @@ function examThemes(rec) {
   const w = x => { const s = themeSkill(x.key); return x.miss * Math.max(1, ((s && s.seen) || []).length); };
   return Object.values(by).filter(x => x.miss && (themeLes(x).length || themePool(x).length)).sort((a, b) => w(b) - w(a));
 }
-const themeDone = (key, d) => ((S.themes || {})[key] || 0) > d;
+// C.typesLate: the course got its exam types after people had done mock exams in it, and their reviews are under the topic
+const themeDone = (key, d) => { const M = S.themes || {}; if ((M[key] || 0) > d) return true;
+  if (!C.typesLate || !key.startsWith('k:')) return false;
+  const np = key.endsWith(':np') ? ':np' : '', t = themeTopic(np ? key.slice(0, -3) : key); return (M['t:' + t + np] || 0) > d; };
 const themeHalf = (key, d) => !themeDone(key, d) && themeDone(key + ':np', d);   // only the calculations are left
 // the plan's name for a session: the exam in it, so a theme missed again the same day is a new task
 const themeKey = x => `theme:${x.key}:${x.d}${noCalcNow() ? ':np' : ''}`;
@@ -118,10 +135,10 @@ function ThemeList(rec, quiet) {   // quiet: the screen already has its main but
 function ExamHistory() {
   const E = [...(S.exams || [])].reverse(); if (!E.length) return '';
   return `<div class="section"><div class="section-h"><h2>Exames simulados feitos</h2></div><div class="lesson-list">${E.map(rec => { const c = s => examCount(rec, s), nb = c(EX_BLANK) + c(EX_LATE);
-    return `<button class="lesson-item" style="--c:var(--accent)" data-act="examOpen" data-d="${rec.d}"><span class="sw"></span><span class="lt">${examDate(rec.d)}<span class="muted" style="font-weight:400;font-size:12.5px;display:block">${examPartName(rec) ? `${esc(examPartName(rec))} · ` : ''}${c(EX_OK)} certas, ${c(EX_KO)} erradas, ${nb} em branco</span></span><span class="lc">${rec.g.toFixed(1)} / 20</span></button>`; }).join('')}</div></div>`;
+    return `<button class="lesson-item" style="--c:var(--accent)" data-act="examOpen" data-d="${rec.d}"><span class="sw"></span><span class="lt">${examDate(rec.d)}<span class="muted" style="font-weight:400;font-size:12.5px;display:block">${examPartName(rec) ? `${esc(examPartName(rec))} · ` : ''}${c(EX_OK)} certas, ${c(EX_HALF) ? `${c(EX_HALF)} a metade, ` : ''}${c(EX_KO)} erradas, ${nb} em branco</span></span><span class="lc">${rec.g.toFixed(1)} / 20</span></button>`; }).join('')}</div></div>`;
 }
 // One exam, whole: every question as it was asked, the student's answer, the right one and why
-const EX_TAG = { [EX_KO]: ['ko', 'Errada'], [EX_OK]: ['ok', 'Certa'], [EX_BLANK]: ['bl', 'Em branco'], [EX_LATE]: ['bl', 'Não chegaste a ela'] };
+const EX_TAG = { [EX_HALF]: ['hf', 'Metade'], [EX_KO]: ['ko', 'Errada'], [EX_OK]: ['ok', 'Certa'], [EX_BLANK]: ['bl', 'Em branco'], [EX_LATE]: ['bl', 'Não chegaste a ela'] };
 function ExamReview() {
   const rec = examRec(view.d); if (!rec) return ReviewPick();
   const all = rec.q.map((x, i) => ({ x, i })).filter(o => BYID[o.x[0]]), miss = all.filter(o => o.x[3] !== EX_OK), only = !!view.miss && miss.length;

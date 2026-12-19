@@ -7,11 +7,11 @@ const qIndex = () => ses.items.slice(0, ses.i + 1).filter(x => x.kind === 'q').l
 
 /* ---------- QUIZ ---------- */
 function Quiz() {
-  const it = curItem(), q = BYID[it.id]; const T = TOPICS[q.t]; const multi = Array.isArray(q.a);
+  const it = curItem(), q = BYID[it.id]; const T = TOPICS[q.t]; const multi = isMulti(q);
   const isExam = ses.mode === 'exam';
   const prog = `<div class="progress" aria-hidden="true">${ses.items.filter(x => x.kind === 'q').map((x, i) => { const r = ses.results.find(rr => rr.item === x); const cur = x === it; return `<i class="${r ? (r.skipped ? 'sk' : isExam ? 'cur' : r.ok ? 'ok' : 'ko') : cur ? 'cur' : ''}"></i>`; }).join('')}</div>`;
   const skipBtn = `<button class="btn small skip" data-act="skip" title="${isExam ? 'Deixar em branco (não desconta)' : 'Saltar: fica na lista Saltadas para fazeres depois'}">${isExam ? 'Deixar em branco' : 'Saltar'} ⤼</button>`;
-  const opts = it.order.map((oi, pos) => { let cls = ''; const isRight = multi ? q.a.includes(oi) : q.a === oi; const chosen = ses.picked.has(oi);
+  const opts = it.order.map((oi, pos) => { let cls = ''; const isRight = Array.isArray(q.a) ? q.a.includes(oi) : q.a === oi; const chosen = ses.picked.has(oi);
     if (ses.answered && !isExam) { if (isRight) cls = 'right'; else if (chosen) cls = 'wrong'; } else if (chosen) cls = 'sel';
     return `<button class="opt ${cls}" data-act="opt" data-oi="${oi}" ${ses.answered ? 'disabled' : ''}><span class="k">${multi ? (chosen ? '✓' : pos + 1) : pos + 1}</span><span class="txt">${md(q.o[oi], true)}</span></button>`; }).join('');
   let fb = '';
@@ -19,7 +19,7 @@ function Quiz() {
   const foot = ses.answered ? (isExam ? '' : `<div class="qfoot next-bar"><button class="btn primary" data-act="next" id="nextBtn">${ses.i >= ses.items.length - 1 ? 'Ver resultado' : 'Seguinte'} →</button><span class="kbd">Enter</span><span class="spacer"></span><button class="btn ghost small" data-act="quit">Terminar ronda</button></div>`)
     : `<div class="qfoot">${multi ? `<button class="btn primary" data-act="confirm" ${ses.picked.size ? '' : 'disabled'}>Confirmar</button>` : ''}${skipBtn}<span class="muted keys" style="font-size:12.5px">Teclas <span class="kbd">1</span>–<span class="kbd">${q.o.length}</span>${multi ? ' marcam, <span class="kbd">Enter</span> confirma' : ''} · <span class="kbd">S</span> ${isExam ? 'branco' : 'salta'}</span><span class="spacer"></span>${isExam ? `<button class="btn ghost small" data-act="finish">Entregar exame</button>` : `<button class="btn ghost small" data-act="quit">Terminar ronda</button>`}</div>`;
   const cabBtn = isExam && openBook() ? `<button class="btn small cab-btn" data-act="cabExam" aria-pressed="${!!ses.cab}">Cábula</button>` : '';
-  return `${cabBtn ? `<div class="cab-bar">${cabBtn}<span class="muted">O tempo continua a contar.</span></div>` : ''}<div class="qhead"><button class="btn small" data-act="home" aria-label="Voltar ao início">←</button><span class="badge" style="--c:${T.c}"><span class="sw"></span>${T.short}</span><span class="badge">N${q.l}</span>${KINDS[q.kind] ? `<span class="badge kind">${KINDS[q.kind]}</span>` : ''}${q.calc ? `<span class="badge calc" title="Pergunta com contas">Contas${q.step && !isExam ? ` · ${esc(q.step)}` : ''}</span>` : ''}${it.rev && !isExam ? `<span class="badge rev" title="Já falhaste esta pergunta: sai da revisão quando a acertares ${TRAIN_CLEAR} vezes seguidas">↻ A rever</span>` : ''}${prog}${(isExam) ? `<span class="timer" id="timer">${fmt(ses.timeLimit - Math.floor((Date.now() - ses.startedAt) / 1000))}</span>` : ''}<span class="mono muted">${qIndex()}/${qCount()}</span></div>
+  return `${cabBtn ? `<div class="cab-bar">${cabBtn}<span class="muted">O tempo continua a contar.</span></div>` : ''}<div class="qhead"><button class="btn small" data-act="home" aria-label="Voltar ao início">←</button><span class="badge" style="--c:${T.c}"><span class="sw"></span>${T.short}</span><span class="badge">N${q.l}</span>${isExam && ses.items.indexOf(it) < (examCfg().heavy || 0) ? `<span class="badge">Vale o dobro</span>` : ''}${KINDS[q.kind] ? `<span class="badge kind">${KINDS[q.kind]}</span>` : ''}${q.calc ? `<span class="badge calc" title="Pergunta com contas">Contas${q.step && !isExam ? ` · ${esc(q.step)}` : ''}</span>` : ''}${it.rev && !isExam ? `<span class="badge rev" title="Já falhaste esta pergunta: sai da revisão quando a acertares ${TRAIN_CLEAR} vezes seguidas">↻ A rever</span>` : ''}${prog}${(isExam) ? `<span class="timer" id="timer">${fmt(ses.timeLimit - Math.floor((Date.now() - ses.startedAt) / 1000))}</span>` : ''}<span class="mono muted">${qIndex()}/${qCount()}</span></div>
     <article class="card" id="qcard">
       <span class="eyebrow">${it.recall ? 'Revisão rápida · cartões anteriores' : esc(qTitle(q))}</span>
       <p class="qtext" style="margin-top:6px">${md(q.q)}</p>
@@ -81,12 +81,18 @@ function afterQuizRender() { labQPadRestore(); const n = document.getElementById
 
 function choose(oi) {
   if (!ses || ses.answered) return; const q = BYID[curItem().id];
-  if (Array.isArray(q.a)) { ses.picked.has(oi) ? ses.picked.delete(oi) : ses.picked.add(oi); renderView(); return; }
+  if (isMulti(q)) { ses.picked.has(oi) ? ses.picked.delete(oi) : ses.picked.add(oi); renderView(); return; }
   ses.picked = new Set([oi]); grade();
 }
 function grade() {
+  record();
+  if (ses.mode === 'exam') { next(); return; }
+  renderView();
+}
+// marks the question on screen with the options picked
+function record() {
   const it = curItem(), q = BYID[it.id]; const picked = [...ses.picked];
-  const ok = Array.isArray(q.a) ? (picked.length === q.a.length && q.a.every(x => ses.picked.has(x))) : picked[0] === q.a;
+  const right = Array.isArray(q.a) ? q.a : [q.a], ok = picked.length === right.length && right.every(x => ses.picked.has(x));
   ses.answered = true; ses.results.push({ item: it, id: q.id, ok, picked }); sesKeep();
   const s = st(q.id); s.last = Date.now();
   if (S.skipped && S.skipped[q.id]) delete S.skipped[q.id];   // answered: leaves the "Saltadas" list
@@ -96,8 +102,6 @@ function grade() {
   if (ses.mode === 'final' && skillOf(q)) { if (!S.fin) S.fin = {}; S.fin[skillOf(q)] = [Date.now(), testDate()]; }   // this type is reviewed (app-plan.js)
   if (ses.mode !== 'exam') { const gain = ok ? XP[q.l] + (s.c === 1 && !s.w && !s.ew ? 5 : 0) : 0; S.xp += gain; ses.xp += gain; }
   save();
-  if (ses.mode === 'exam') { next(); return; }
-  renderView();
 }
 // Skip: in training it goes to the "Saltadas" list (not a mistake, no XP); in the mock exam it is a blank answer.
 function skip() {
@@ -144,12 +148,17 @@ function sesStrip() {
     <div class="row"><button class="btn primary small" data-act="sesResume">Continuar</button><button class="btn ghost small" data-act="sesDrop">Descartar</button></div></div>`;
 }
 function finish() {
-  if (!ses || ses.ended) return; ses.ended = true; clearInterval(tick); S.sesCur = null;
+  if (!ses || ses.ended) return;
+  // the mock exam ends (time, handing in, leaving) with options ticked and not confirmed: they count, as on paper
+  if (ses.mode === 'exam' && !ses.answered && ses.picked.size) record();
+  ses.ended = true; clearInterval(tick); S.sesCur = null;
   if (ses.mode === 'exam') { const tot = ses.items.length, ok = ses.results.filter(r => r.ok).length; const X = examCfg();
     // real grading: a wrong answer costs 1/(number of options), or a fixed fraction (exam: { penalty: 1/3 }); blank is 0
     const cost = q => typeof X.penalty === 'number' ? X.penalty : 1 / q.o.length;
     const pen = X.penalty ? ses.results.filter(r => !r.ok && !r.skipped).reduce((a, r) => a + cost(BYID[r.id]), 0) : 0;
-    ses.penalty = pen; ses.grade = Math.max(0, Math.round((ok - pen) / tot * 200) / 10); ses.rawGrade = Math.round(ok / tot * 200) / 10; const g = ses.results.filter(r => r.ok).reduce((a, r) => a + XP[BYID[r.id].l], 0); S.xp += g; ses.xp = g; examKeep(); }
+    ses.penalty = pen; ses.grade = Math.max(0, Math.round((ok - pen) / tot * 200) / 10); ses.rawGrade = Math.round(ok / tot * 200) / 10;
+    if (X.partial) { ses.half = ses.results.filter(isHalf).length; ses.grade = ses.rawGrade = examPartial(ses.items, ses.results); }
+    const g = ses.results.filter(r => r.ok).reduce((a, r) => a + XP[BYID[r.id].l], 0); S.xp += g; ses.xp = g; examKeep(); }
   if (ses.mode === 'theme' && ses.theme && ses.i >= ses.items.length - 1) themeFinish();   // to the end: the theme is reviewed
   if (ses.mode === 'route' && ses.stop) { if (!S.route) S.route = {}; S.route[ses.stop] = Date.now(); }
   S.rounds++; S.sessions.push({ m: ses.mode, d: Date.now(), n: ses.results.length, ok: ses.results.filter(r => r.ok).length }); if (S.sessions.length > 400) S.sessions = S.sessions.slice(-400);
@@ -177,7 +186,7 @@ function Results() {
   let big = `${ok}/${tot}`, sub = tot ? `${Math.round(ok / tot * 100)}% de acerto` : 'sem respostas';
   if (!ses.mode.startsWith('exam') && skipped.length) sub += ` · ${skipped.length} saltada${skipped.length === 1 ? '' : 's'}`;
   if (ses.mode === 'exam') { const blank = ses.items.length - tot; big = `${ses.grade.toFixed(1)}`;
-    sub = `valores em 20 · ${ok} certas, ${wrong.length} erradas, ${blank} em branco${ses.penalty ? ` · os erros descontaram ${(ses.penalty / ses.items.length * 20).toFixed(1)} valores (sem desconto: ${ses.rawGrade.toFixed(1)})` : ''}`; }
+    sub = `valores em 20 · ${ok} certas, ${ses.half ? `${ses.half} a metade, ` : ''}${wrong.length - (ses.half || 0)} erradas, ${blank} em branco${ses.penalty ? ` · os erros descontaram ${(ses.penalty / ses.items.length * 20).toFixed(1)} valores (sem desconto: ${ses.rawGrade.toFixed(1)})` : ''}`; }
   const list = wrong.map(x => { const q = BYID[x.id]; const ans = (Array.isArray(q.a) ? q.a : [q.a]).map(i => md(q.o[i])).join(' · ');
     return `<div class="review-item"><span class="badge" style="--c:${TOPICS[q.t].c};align-self:flex-start"><span class="sw"></span>${TOPICS[q.t].short} · N${q.l}</span><p class="q">${md(q.q)}</p>${q.code ? codeBlock(q.code) : ''}${q.d ? `<div class="diagram">${renderD(q.d)}</div>` : ''}<p class="a">Resposta: <b>${ans}</b></p><p class="x">${md(q.e)}</p></div>`; }).join('');
   return `<div class="qhead"><button class="btn small" data-act="home" aria-label="Voltar ao início">←</button><span class="eyebrow">${esc(ses.title)} · resultado</span></div>
@@ -189,6 +198,7 @@ function Results() {
       ${ses.mode === 'final' ? finNote(r) : ''}
       <div class="row">${ses.rec ? `<button class="btn${ses.planKey ? '' : ' primary'}" data-act="examOpen" data-d="${ses.rec}">Rever o exame todo</button>` : ''}${planNextBtn(!!ses.planKey)}${wrong.length ? `<button class="btn${ses.planKey || ses.rec ? '' : ' primary'}" data-act="retryWrong">${wrong.length === 1 ? 'Repetir a errada' : `Repetir as ${wrong.length} erradas`}</button>` : ''}${skipped.length ? `<button class="btn${wrong.length || ses.planKey || ses.rec ? '' : ' primary'}" data-act="retrySkipped">${skipped.length === 1 ? `Tentar a ${ses.mode === 'exam' ? 'que ficou em branco' : 'saltada'} agora` : `Tentar as ${skipped.length} ${ses.mode === 'exam' ? 'em branco' : 'saltadas'} agora`}</button>` : ''}${ses.mode === 'route' ? routeNextBtn() : ''}${lvl ? `<button class="btn" data-act="level" data-n="${nowUnlocked ? lvl + 1 : lvl}">${nowUnlocked ? `Ir para o nível ${lvl + 1}` : `Outra ronda do nível ${lvl}`}</button>` : ''}${ses.skill ? `<button class="btn" data-act="skill" data-k="${esc(ses.skill)}">Outra ronda deste tipo</button><button class="btn" data-act="mode" data-k="ready">Checklist</button>` : ''}<button class="btn" data-act="home">Início</button></div>
     </article>
+    ${ses.mode === 'exam' && opList().length ? `<div class="card open-note"><p>${esc(examCfg().open || 'O exame real tem ainda perguntas abertas.')}</p><button class="btn small" data-act="mode" data-k="opens">Treinar uma aberta</button></div>` : ''}
     ${ses.rec && examRec(ses.rec) ? ThemeList(examRec(ses.rec), true) : ''}
     ${wrong.length ? `<div class="section"><h2>O que falhaste, explicado</h2>${list}</div>` : `<div class="section"><p class="muted">Sem erros nesta ronda.</p></div>`}`;
 }
@@ -463,6 +473,10 @@ document.addEventListener('click', async ev => {
     case 'openC': if (openCourse(b.dataset.id)) { save(); go('home'); } break;
     case 'extra': start('extra', { extra: b.dataset.k }); break;
     case 'startReview': start(b.dataset.k); break;
+    case 'openQ': opStart(b.dataset.k); break;
+    case 'openShow': opKeepTxt(); view.shown = true; renderView(); break;
+    case 'openSave': opSave(); break;
+    case 'openBack': go(view.planKey ? 'home' : 'opens'); break;
     case 'examOpen': go('examreview', { d: +b.dataset.d }); break;
     case 'examOnly': view.miss = !!b.dataset.k; renderView(); break;
     case 'themeGo': themeStart(b.dataset.k, +b.dataset.d); break;
@@ -479,7 +493,7 @@ document.addEventListener('click', async ev => {
     case 'cabExam': if (ses) { ses.cab = !ses.cab; renderView(); if (ses.cab) { const c = document.querySelector('.cab-exam'); if (c) c.scrollIntoView({ block: 'start' }); } } break;
     case 'level': { const n = +b.dataset.n; if (!unlocked(n)) { toast(`Bloqueado: precisas de ${Math.round(UNLOCK * 100)}% do nível ${n - 1} (ou ativa “Desbloquear todos”).`); return; } start('level', { level: n }); break; }
     case 'routeStop': start('route', { stop: b.dataset.k }); break;
-    case 'mode': { const k = b.dataset.k; if (k === 'builds') { go('builds'); break; } if (k === 'route') { ses = null; go('routepick'); } else if (k === 'learn') go('learnpick'); else if (k === 'library') go('library'); else if (k === 'review') go('reviewpick'); else if (['ready', 'past', 'sheet', 'prob', 'formulas'].includes(k)) go(k); else start(k); break; }
+    case 'mode': { const k = b.dataset.k; if (k === 'builds' || k === 'opens') { go(k); break; } if (k === 'route') { ses = null; go('routepick'); } else if (k === 'learn') go('learnpick'); else if (k === 'library') go('library'); else if (k === 'review') go('reviewpick'); else if (['ready', 'past', 'sheet', 'prob', 'formulas'].includes(k)) go(k); else start(k); break; }
     case 'learn': start('learn', { topic: b.dataset.k }); break;
     case 'library': go('library'); break;
     case 'read': go('reader', { id: b.dataset.id }); break;
@@ -536,7 +550,7 @@ document.addEventListener('keydown', ev => {
     const it = curItem(); const k = ev.key;
     if (/^[1-6]$/.test(k) && !ses.answered) { const pos = +k - 1; if (it.order[pos] !== undefined) { ev.preventDefault(); choose(it.order[pos]); } }
     else if ((k === 's' || k === 'S') && !ses.answered && !ev.ctrlKey && !ev.metaKey) { ev.preventDefault(); skip(); }
-    else if (k === 'Enter') { ev.preventDefault(); if (!ses.answered && Array.isArray(BYID[it.id].a) && ses.picked.size) grade(); else if (ses.answered) next(); }
+    else if (k === 'Enter') { ev.preventDefault(); if (!ses.answered && isMulti(BYID[it.id]) && ses.picked.size) grade(); else if (ses.answered) next(); }
   } else if ((view.name === 'lesson' || view.name === 'brief') && ev.key === 'Enter') { ev.preventDefault(); next(); }
 });
 

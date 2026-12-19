@@ -114,6 +114,8 @@ window.PROGRESS_KEY = (() => {
     const F = S.fin || {}; if (Object.keys(F).length) o.fn = Object.fromEntries(Object.entries(F).map(([k, [at, d]]) => [k, [toDay(at), d || '']]));
     // open questions (app-open.js): day, points had, points there were. The written answer stays on the device.
     const Q = Object.entries(S.open || {}).filter(x => x[1].d); if (Q.length) o.op = Object.fromEntries(Q.map(([k, r]) => [k, [toDay(r.d), r.ok | 0, r.of | 0]]));
+    // Grind Mode (app-grind.js): done, right, last day, spacing level, day the level last moved
+    const Gd = S.grind || {}; if (Object.keys(Gd).length) o.gr = Object.fromEntries(Object.entries(Gd).map(([k, r]) => [k, [r.n | 0, r.ok | 0, toDay(r.last), r.lv | 0, r.d || '']]));
     return Object.keys(o).length ? JSON.stringify(o) : '';
   }
   function extIn(j) {
@@ -125,6 +127,7 @@ window.PROGRESS_KEY = (() => {
       if (a.length >= 10) Object.assign(x.pace, { q: a[4], qn: a[5], h: a[6], hn: a[7], lr: a[8], ln: a[9] }); }
     if (o.td) x.today = { d: o.td[0], ms: o.td[1] * 60000, did: o.td[2] || [] };
     if (o.md) x.minDay = o.md;
+    if (o.gr) x.grind = Object.fromEntries(Object.entries(o.gr).map(([k, [n, ok, last, lv, d]]) => [k, { n, ok, last: fromDay(last), lv, d: d || '', v: {} }]));
     if (o.pd) x.partDates = o.pd;
     if (o.fn) x.fin = Object.fromEntries(Object.entries(o.fn).map(([k, [day, d]]) => [k, [fromDay(day), d || '']]));
     if (o.op) x.open = Object.fromEntries(Object.entries(o.op).map(([k, [day, ok, of]]) => [k, { d: fromDay(day), ok, of }]));
@@ -219,6 +222,8 @@ window.PROGRESS_KEY = (() => {
     if (X.fin) { L.fin = L.fin || {}; for (const [k, v] of Object.entries(X.fin)) if (!L.fin[k] || v[0] > L.fin[k][0] + 864e5 / 2) L.fin[k] = v; }
     // an open question: the side with more of its points wins; the answer written on this device stays
     if (X.open) { L.open = L.open || {}; const pct = r => r && r.d && r.of ? r.ok / r.of : -1; for (const [k, r] of Object.entries(X.open)) if (pct(r) > pct(L.open[k])) { L.open[k] = Object.assign({}, L.open[k], r, { tk: [] }); report.opens = (report.opens || 0) + 1; } }
+    // Grind Mode: the side that did more of it wins
+    if (X.grind) { L.grind = L.grind || {}; for (const [k, r] of Object.entries(X.grind)) if (!L.grind[k] || r.n > L.grind[k].n) L.grind[k] = Object.assign({}, L.grind[k], r, { v: (L.grind[k] || {}).v || {} }); }
     // a diagram exercise: the side that worked on it last wins
     if (X.bld) { L.bld = L.bld || {}; for (const [k, b] of Object.entries(X.bld)) if (!L.bld[k] || (b.last || 0) > (L.bld[k].last || 0) + 864e5 / 2) { L.bld[k] = b; report.builds = (report.builds || 0) + 1; } }
   }

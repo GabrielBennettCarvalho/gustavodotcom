@@ -4,8 +4,9 @@
    Rules:
    - a step that is stuck never blocks: hint after hint, and in the end the answer;
    - a concept (step.c) done cleanly last time is filled in next time, so nobody repeats arithmetic they have shown they can do;
-   - a clean first problem finishes the type; otherwise the next stage comes the next day;
-   - a finished type comes back once, alone, as a review;
+   - a type is solved only with a problem done alone, no answer seen (a slip found and fixed is fine). A clean first
+     problem goes straight to the alone one; otherwise the next stage comes the next day;
+   - a solved type comes back a week later, alone, as a review; seeing the answer then sends it back to a stage with help;
    - the end screen shows the whole worked solution, and the stage's final result (stage.sol: { t, d }) when it has one.
    Progress lives in S.prob = { t: { typeId: { stage, done, due, last: { stageId: ms } } }, con: { concept: 1 | 0 } }.
    A problem left half done (back button, closed tab, refresh) is kept in S.pbCur and picks up where it stopped. */
@@ -21,12 +22,22 @@ const pbLater = ms => { const d = Math.ceil((ms - Date.now()) / PB_DAY); return 
 const pbOldest = (p, T) => p.stages.map((s, i) => [T.last[s.id] || 0, i]).sort((a, b) => a[0] - b[0])[0][1];
 // a type can have several "alone" stages: the next one is the alone stage seen longest ago, so a retry gets new data
 const pbAfter = (p, T, si) => { const n = si + 1; if (!p.stages[n] || !p.stages[n].alone) return Math.min(n, p.stages.length - 1);
-  return p.stages.map((s, i) => [s.alone ? T.last[s.id] || 0 : Infinity, i]).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0][1]; };
+  return pbFirstAlone(p, T); };
 // after a failed alone stage, back to the last stage that still has help
 const pbHelp = (p, si) => { for (let i = si - 1; i >= 0; i--) if (!p.stages[i].alone) return i; return 0; };
+/* Solved: a whole problem done alone (an "alone" stage), with no answer seen. The exam type is ready only then
+   (readiness, app-core.js): getting the steps right with help, or as multiple choice, is not yet solving it on paper.
+   Older progress could be "done" after one guided problem: it still owes the alone one. */
+const pbAlone = p => p.stages.some(s => s.alone);
+const pbSolved = p => { const T = S.prob.t[p.id]; return !!(T && T.done && (!pbAlone(p) || p.stages.some(s => s.alone && T.last[s.id]))); };
+const pbFirstAlone = (p, T) => p.stages.map((s, i) => [s.alone ? T.last[s.id] || 0 : Infinity, i]).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0][1];
+const pbOfSkill = k => (C.problems || []).find(p => p.skill === k) || null;
+// problems still to do until the type is solved, if they go well: one with help (when it needs it), then one alone
+const pbLeft = p => { if (pbSolved(p)) return 0; const T = S.prob.t[p.id]; return !T ? (pbAlone(p) ? 2 : 1) : p.stages[pbStatus(p).stage].alone || !pbAlone(p) ? 1 : 2; };
 function pbStatus(p) {
   const T = S.prob.t[p.id], now = Date.now();
   if (!T) return { k: 'new', label: 'Por começar', due: true, stage: 0 };
+  if (T.done && !pbSolved(p)) { const i = pbFirstAlone(p, T); return { k: 'next', label: `A seguir: ${PB_KIND[p.stages[i].kind]}`, due: true, stage: i }; }
   if (T.done) return { k: T.due <= now ? 'review' : 'done', label: T.due <= now ? 'Revisão: sem ajudas' : `Pronto · revisão ${pbLater(T.due)}`, due: T.due <= now, stage: pbOldest(p, T) };
   return { k: T.due <= now ? 'next' : 'wait', label: T.due <= now ? `A seguir: ${PB_KIND[p.stages[T.stage].kind]}` : `Volta ${pbLater(T.due)}`, due: T.due <= now, stage: T.stage };
 }
@@ -134,13 +145,16 @@ function pbFinish() {
   const cons = {}; typed.forEach(x => { if (x.s.c) cons[x.s.c] = cons[x.s.c] !== 0 && x.state === 'clean' ? 1 : 0; }); Object.assign(S.prob.con, cons);
   const T = S.prob.t[pb.p.id] || (S.prob.t[pb.p.id] = { stage: 0, done: false, due: 0, last: {} }), N = pb.p.stages.length;
   T.last[pb.stage.id] = now;
+  const wasAlone = !!pb.stage.alone || (!pbAlone(pb.p) && pb.si === N - 1);
   let next;
   if (pb.review) {
     if (clean) { T.done = true; T.due = now + 3 * PB_REVIEW; next = 'Continua a saber. Só volta daqui a 3 semanas.'; }
+    else if (!heavy) { T.due = now + PB_REVIEW; next = 'Continua a saber, com um deslize. Volta daqui a uma semana.'; }
     else { T.done = false; T.stage = Math.min(1, N - 1); T.due = now + PB_DAY; next = 'Vale a pena mais uma volta: amanhã há um problema com mais ajuda.'; }
-  } else if (clean && (pb.si === 0 || pb.stage.alone || pb.si === N - 1)) { T.done = true; T.due = now + PB_REVIEW; next = 'Este tipo está pronto. Volta uma vez daqui a uma semana, sem ajudas.'; }
-  else if (clean) { T.stage = pbAfter(pb.p, T, pb.si); T.due = now + PB_DAY; next = 'Amanhã, o último: sem pistas, como no exame.'; }
-  else if (pb.stage.alone || pb.si === N - 1) { T.stage = pbHelp(pb.p, pb.si); T.due = now + PB_DAY; next = 'Amanhã há outro com mais ajuda, e depois tentas sozinho outra vez.'; }
+  } else if (wasAlone && !heavy) { T.done = true; T.due = now + PB_REVIEW; next = `${clean ? 'Resolveste sozinho' : 'Resolveste sozinho, e corrigiste tu o que falhou'}. Volta uma vez daqui a uma semana, sem ajudas.`; }
+  else if (clean && pb.si === 0 && pbAlone(pb.p)) { T.done = false; T.stage = pbFirstAlone(pb.p, T); T.due = now + PB_DAY; next = 'Amanhã fazes um sozinho, sem pistas, como no exame. É o que falta neste problema.'; }
+  else if (clean) { T.done = false; T.stage = pbAfter(pb.p, T, pb.si); T.due = now + PB_DAY; next = 'Amanhã, o último: sem pistas, como no exame.'; }
+  else if (pb.stage.alone || pb.si === N - 1) { T.done = false; T.stage = pbHelp(pb.p, pb.si); T.due = now + PB_DAY; next = 'Amanhã há outro com mais ajuda, e depois tentas sozinho outra vez.'; }
   else { T.stage = pbAfter(pb.p, T, pb.si); T.due = now + PB_DAY; next = heavy ? 'Amanhã há outro parecido, com mais ajuda onde precisaste.' : 'Amanhã há outro parecido, e já não repetes o que fizeste bem.'; }
   planLog(pb.planKey || 'pb:' + pb.p.id, now - pb.startedAt, pb.steps.length, pbNominal(pb.p));
   S.pbCur = null; S.rounds++; save();
@@ -157,7 +171,7 @@ function ProblemPick() {
     return `<div class="pb-type" style="--c:${TOPICS[p.t].c}"><div class="pb-type-main"><h3>${esc(p.title)}</h3><p class="muted">${esc(p.sub || '')}</p><span class="meta"><span class="pb-dots" aria-hidden="true">${dots}</span>${half ? `A meio, no passo ${pbSaved(p).i + 1} de ${pbSaved(p).st.length}` : esc(st.label)} · ${esc(p.time || '5 a 8 min')}</span></div>
       <button class="btn ${st.due ? 'primary' : ''}" data-act="pbGo" data-k="${esc(p.id)}">${go_} →</button></div>`; }).join('');
   return `<div class="qhead">${BACK}<span class="eyebrow">Problemas-chave</span></div>
-    <p class="muted" style="font-size:13.5px;margin-bottom:12px">Os grandes problemas do exame, feitos por ti. Escreves só os valores que importam, pedes pistas quando encravares, e o que já mostraste que sabes passa a vir feito. Se resolveres à primeira, fica pronto.</p>
+    <p class="muted" style="font-size:13.5px;margin-bottom:12px">Os grandes problemas do exame, feitos por ti. Escreves só os valores que importam, pedes pistas quando encravares, e o que já mostraste que sabes passa a vir feito. Um problema fica pronto quando resolves um sozinho, sem ver a resposta.</p>
     <div class="stack">${list}</div>`;
 }
 function Problem() {

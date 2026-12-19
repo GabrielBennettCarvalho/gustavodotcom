@@ -4,7 +4,8 @@ const fs = require('fs'), path = require('path'), vm = require('vm');
 const [, , contentFile, coursesDir] = process.argv;
 const ctx = { console }; ctx.window = ctx; vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(contentFile, 'utf8'), ctx);
-const REG = ctx.STUDY; let errs = 0; const err = m => { console.error('ERROR ' + m); errs++; };
+vm.runInContext(fs.readFileSync(path.join(coursesDir, '..', 'engine', 'grind.js'), 'utf8'), ctx); const GR = ctx.GRIND;   // the generators' maths
+const GRIND_SEEDS = 400; const REG = ctx.STUDY; let errs = 0; const err = m => { console.error('ERROR ' + m); errs++; };
 for (const id of REG.order) {
   const c = REG.courses[id];
   if (!c.topics) { err(`${id}: missing STUDY.course({...})`); continue; }
@@ -108,6 +109,24 @@ for (const id of REG.order) {
     if (o.tbl && o.tbl.r.some(r => r.length !== o.tbl.h.length)) err(`${t}: a table row has a different number of cells from the head`);
     for (const d of [o.d, o.dm]) if (d && c.render) { try { if (!String(c.render(d)).includes('<svg')) err(`${t}: empty diagram`); } catch (e) { err(`${t}: diagram fails (${e.message})`); } }
   }
+  // Grind Mode: every generator runs with many seeds. The answer must be finite and checkable, and a known mistake must never be right.
+  const grIds = new Set();
+  for (const g of c.grinds || []) {
+    const gt = `${id}/grind ${g.id}`; if (!g.id || grIds.has(g.id)) err(`${gt}: needs a unique id`); grIds.add(g.id);
+    if (!SK.has(g.skill)) err(`${gt}: skill "${g.skill}" does not exist`); if (!g.name || !(g.vars || []).length) err(`${gt}: needs name and vars`);
+    for (const v of g.vars || []) { const t = `${gt}/${v.id}`, seen = new Set(); let bad = '';
+      for (let seed = 1; seed <= GRIND_SEEDS && !bad; seed++) { try {
+        const x = v.gen(GR.rng(seed * 7919)); seen.add(x.q + JSON.stringify([x.d, x.res.map(r => r.pick)])); const all = [x.q, x.e, ...x.res.flatMap(r => [...(r.pick || []), ...(r.miss || []).map(m => m.m)])].join(' ');
+        if (!x.q || !x.e || !x.res.length) bad = 'needs q, e and res'; if (/NaN|undefined|Infinity|\d\.\d/.test(all)) bad = `bad text: ${all.match(/.{0,40}(NaN|undefined|Infinity|\d\.\d).{0,20}/)[0]}`;
+        if (x.d && c.render && [].concat(x.d).some(d => !String(c.render(d)).includes('<svg'))) bad = 'empty diagram';
+        for (const r of x.res) {
+          if (r.pick) { if (!(r.a >= 0 && r.a < r.pick.length)) bad = 'pick needs a'; continue; }
+          if (!r.name) bad = 'a result needs a name';
+          if (r.ans) { if (!r.ans.length || [r.ans, ...(r.alt || [])].some(A => A.length !== r.ans.length || A.some(n => !Number.isFinite(n)))) bad = `${r.name}: the answer is not a number`; if ((r.miss || []).some(m => m.v.length !== r.ans.length || [r.ans, ...(r.alt || [])].some(A => m.v.every((n, i) => Math.abs(n - A[i]) <= (r.tol || 0.011))))) bad = `${r.name}: a known mistake is right, or has another size`; }
+          else { if (!GR.same(GR.parse(r.as), r.f, r.out)) bad = `${r.name}: "${r.as}" is not the formula f`; if ((r.miss || []).some(m => [-1.7, 0.45, 1.6].every(p => Math.abs(m.f(p) - r.f(p)) < 1e-6))) bad = `${r.name}: a known mistake is right`; }
+        } } catch (e) { bad = e.message; } if (bad) bad = `seed ${seed}: ${bad}`; }
+      if (bad) err(`${t}: ${bad}`); else if (seen.size < GRIND_SEEDS / 20) console.log(`WARN ${t}: only ${seen.size} different exercises in ${GRIND_SEEDS}`); }
+  }
   // formulas with a legend: {f:id} or {f:id|text} must name a formula of the course. Not in options, step names or
   // "also": those are shown as plain text or are buttons themselves.
   const FX = c.formulas || {};
@@ -152,6 +171,6 @@ for (const id of REG.order) {
   const skOf = q => q.k !== undefined ? q.k : lesSk[q.les];
   const core = q => !SK.size || /^(exame|teste|map|mini|repescagem)/i.test(q.src || '') || !!(SK.get(skOf(q)) && (SK.get(skOf(q)).core || (SK.get(skOf(q)).seen || []).length));
   const pr = SK.size ? `, ${SK.size} problem types, ${c.questions.filter(core).length} priority / ${c.questions.filter(q => !core(q)).length} supplementary` : '';
-  console.log(`${id}: ${c.lessons.length} lessons, ${c.questions.length} questions (${res} reserved for the exam), ${c.extras.length} extra(s)${(c.problems || []).length ? `, ${c.problems.length} key problem(s)` : ''}${(c.opens || []).length ? `, ${c.opens.length} open question(s)` : ''}${(c.builds || []).length ? `, ${c.builds.length} diagram exercise(s)` : ''}${pr}${added.length ? `, +${added.length} new ids` : ''}`);
+  console.log(`${id}: ${c.lessons.length} lessons, ${c.questions.length} questions (${res} reserved for the exam), ${c.extras.length} extra(s)${(c.problems || []).length ? `, ${c.problems.length} key problem(s)` : ''}${(c.grinds || []).length ? `, ${c.grinds.length} grind(s)` : ''}${(c.opens || []).length ? `, ${c.opens.length} open question(s)` : ''}${(c.builds || []).length ? `, ${c.builds.length} diagram exercise(s)` : ''}${pr}${added.length ? `, +${added.length} new ids` : ''}`);
 }
 process.exit(errs ? 1 : 0);

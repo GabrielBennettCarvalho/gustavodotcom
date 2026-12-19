@@ -25,6 +25,9 @@ Full field reference and layout are in README.md. Read it only when you need a d
 - `src/engine/calc.js` + `app-calc.js`: the calculator (maths and natural display; the panel). README, Calculator.
 - `src/engine/app-build.js`: Oficina de diagramas, diagrams built from a statement in three turns (README, Diagram workshop).
   Content: `STUDY.builds` in `src/courses/<id>/builds.js`; AMS draws UML with `src/courses/ams/render-uml.js`.
+- `src/engine/app-grind.js` + `grind.js`: Grind Mode, endless generated exercises under an exam type (README, Grind Mode).
+  Content: `STUDY.grinds` in `src/courses/<id>/grind*.js`. New types go there; keep them short (one idea, one result asked,
+  no repeated arithmetic), with clean numbers and real mistakes in `miss`.
 - `src/engine/app-open.js`: Perguntas abertas, written questions the student marks (README, Open questions).
   Content: `STUDY.opens` in `src/courses/<id>/open.js`.
 - `src/engine/app-exams.js`: mock exams done (`S.exams`), how they pick reserved questions, and the themes to review after one.

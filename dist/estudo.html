@@ -404,6 +404,30 @@ textarea.key{min-height:84px;word-break:break-all}
 .pb-actions{position:sticky;bottom:0;display:flex;align-items:center;gap:8px;margin:14px -20px -20px;padding:12px 20px;background:var(--panel);border-top:1px solid var(--line);border-radius:0 0 14px 14px}
 .pb-sign{font:600 16px var(--f-mono);min-width:44px}
 @media (pointer:fine){.pb-sign{display:none}}
+/* Grind Mode (app-grind.js): endless generated exercises */
+.gr-card{margin-top:6px}
+.gr-top{align-items:center;gap:8px;flex-wrap:wrap}
+.gr-sel{font-size:13px;color:var(--muted);display:inline-flex;align-items:center;gap:6px}
+.gr-sel select{font:600 13px var(--f-body,inherit);color:var(--ink);background:var(--panel-2);border:1px solid var(--line);border-radius:8px;padding:6px 8px;max-width:210px}
+.gr-run{color:var(--good);font-weight:600;font-size:13px}
+.gr-f{flex-wrap:nowrap}
+.gr-expr.pb-cell{flex:1;width:auto;min-width:0;max-width:460px;text-align:left;padding:0 12px}
+.gr-keys{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.gr-keys .btn{font-family:var(--f-mono);min-width:40px;min-height:40px}
+.gr-read{font-size:13px;margin-top:8px;overflow-wrap:anywhere}
+.gr-lines{display:flex;flex-direction:column;gap:6px;margin-top:14px}
+.gr-line{display:flex;gap:12px;align-items:baseline;text-align:left;font:inherit;font-size:15px;color:var(--ink);background:var(--panel-2);border:1.5px solid var(--line);border-radius:9px;padding:11px 13px;cursor:pointer;min-width:0}
+.gr-line>span:last-child{min-width:0;overflow-wrap:anywhere}
+.gr-line:not([disabled]):hover,.gr-line:focus-visible{border-color:var(--accent)}
+.gr-line[disabled]{cursor:default}
+.gr-line.good{border-color:var(--good);background:var(--good-bg)}
+.gr-line.bad{border-color:var(--bad);background:var(--bad-bg)}
+.gr-card .pb-actions{flex-wrap:wrap}
+.gr-d{display:flex;flex-direction:column;align-items:center;gap:10px}
+.gr-card .feedback{scroll-margin:12px 0 90px}
+/* its line under a type, in the checklist */
+.sk-grind{display:flex;align-items:center;gap:10px;margin:-4px 0 4px 30px;padding:7px 12px;border-left:2px solid var(--line);font-size:13px}
+.sk-grind .sk-g-t{flex:1;min-width:0}
 .pb-end{margin-top:6px}
 .pb-score{margin-top:12px;font-family:var(--f-display);font-size:18px}
 .pb-score b{font-size:40px;font-weight:800;font-stretch:118%;color:var(--good)}
@@ -3336,19 +3360,21 @@ var qrcode = function() {
      STUDY.labs(id, [ ... ])                           → graph labs: animated algorithms with a problem generator
      STUDY.builds(id, [ ... ])                         → diagram exercises (Oficina de diagramas, app-build.js)
      STUDY.opens(id, [ ... ])                          → open questions, marked by the student (app-open.js)
+     STUDY.grinds(id, [ ... ])                         → generated exercises, by exam type (Grind Mode, app-grind.js)
    The order of these calls doesn't matter. Each course is wrapped in its own scope by the build. */
 window.STUDY = (() => {
   const courses = {}, order = [];
   const get = id => {
-    if (!courses[id]) { order.push(id); courses[id] = { id, lessons: [], questions: [], problems: [], labs: [], builds: [], opens: [], extras: [] }; }
+    if (!courses[id]) { order.push(id); courses[id] = { id, lessons: [], questions: [], problems: [], labs: [], builds: [], opens: [], grinds: [], extras: [] }; }
     return courses[id];
   };
   return {
     courses, order,
-    course(cfg) { const c = get(cfg.id); const { lessons, questions, problems, labs, builds, opens } = c; Object.assign(c, cfg, { lessons, questions, problems, labs, builds, opens }); if (!c.extras) c.extras = []; },
+    course(cfg) { const c = get(cfg.id); const { lessons, questions, problems, labs, builds, opens, grinds } = c; Object.assign(c, cfg, { lessons, questions, problems, labs, builds, opens, grinds }); if (!c.extras) c.extras = []; },
     labs(id, arr) { get(id).labs.push(...arr); },
     builds(id, arr) { get(id).builds.push(...arr); },
     opens(id, arr) { get(id).opens.push(...arr); },
+    grinds(id, arr) { get(id).grinds.push(...arr); },
     lessons(id, arr) { get(id).lessons.push(...arr); },
     questions(id, arr) { get(id).questions.push(...arr); },
     problems(id, arr) { get(id).problems.push(...arr); },
@@ -16540,8 +16566,8 @@ STUDY.course({
       seen: ['Exame 2 2022/23', 'Exame 1 2022/23', 'Exame 2 2021/22', 'Exame 1 2021/22'],
       sheet: '<p><b>{f:bayes}</b>: escolhe a classe com o maior produto (MAP). p(x) só é preciso para normalizar.</p><p>Naive Bayes: {f:nb}. Atributo contínuo: {f:gauss}, com μ e σ estimados nessa classe.</p><p>Sem independência: p(x|c) pela frequência conjunta (ou gaussiana multivariada).</p><p><b>Armadilhas:</b> ML ignora p(c), MAP usa-o; uma contagem 0 anula o produto (Laplace).</p>' },
     { id: 'knn', t: 'knn', les: ['k-dist', 'k-knn'], label: 'Classificar com kNN e distâncias',
-      seen: ['Exame 2 2021/22'],
-      sheet: '<ul><li>Euclidiana {f:d2}</li><li>Manhattan {f:d1}</li><li>Hamming = nº de posições diferentes</li><li>Cosseno, uma semelhança e não uma distância (maior = mais parecidos): {f:cos}</li></ul><p>Classificar: os k mais próximos votam (uniforme, ou com peso 1/d). Regressão: média dos k valores.</p><p><b>Armadilhas:</b> normalizar os atributos antes; em leave-one-out o ponto deixado de fora não é vizinho de si próprio.</p>' },
+      seen: ['Exame 2 2022/23', 'Exame 2 2021/22', 'Exame 1 2021/22'],
+      sheet: '<ul><li>Euclidiana {f:d2}</li><li>Manhattan {f:d1}</li><li>Hamming = nº de posições diferentes</li><li>Cosseno, uma semelhança e não uma distância (maior = mais parecidos): {f:cos}</li></ul><p>Classificar: os k mais próximos votam (uniforme, ou com peso 1/d). Regressão: média dos k valores (ou mediana, se o enunciado a pedir).</p><p><b>Armadilhas:</b> normalizar os atributos antes; em leave-one-out o ponto deixado de fora não é vizinho de si próprio.</p>' },
     { id: 'lr-fit', t: 'linreg', les: ['lr-ls', 'lr-basis'], label: 'Regressão linear com funções base: pesos, previsões e erro',
       seen: ['Exame 1 2025/26', 'Exame 1 2024/25', 'Exame 1 2022/23', 'Exame 2 2021/22', 'Exame 1 2021/22'],
       sheet: '<p>Matriz de design Φ: uma linha por exemplo, [1, φ(x), φ(x)², …]. Sem funções base cada linha é [1, x₁, x₂, …] e os slides chamam-lhe X; as fórmulas são as mesmas.</p><p>Normas que aparecem como φ(x) (transformam o vetor x num número). Para x = (3, −4):</p><ul><li>‖x‖₁ = soma dos valores absolutos = |3| + |−4| = 7 (Manhattan)</li><li>‖x‖₂ = comprimento = √(3² + (−4)²) = 5 (euclidiana)</li><li>‖x‖<sub>∞</sub> = maior valor absoluto = max(3, 4) = 4 (máximo)</li></ul><p><b>{f:ls}</b> (ridge: {f:ridge}). Previsão ŷ = wᵀφ(x).</p><ul><li>MAE = (1/N)Σ|t − ŷ|</li><li>{f:mse}</li><li>RMSE = √MSE</li></ul><p>Inversa 2 × 2: [[a, b], [c, d]]⁻¹ = (1/(ad − bc))·[[d, −b], [−c, a]].</p><p><b>Armadilhas:</b> esquecer a coluna de 1 (bias); aplicar φ (por exemplo ‖x‖₁) antes de elevar ao grau.</p>' },
@@ -16552,16 +16578,16 @@ STUDY.course({
       seen: ['Exame 2 2022/23', 'Exame 1 2021/22'],
       sheet: '<p><b>{f:gd}</b>. Com E = ½Σ(t − o)², o = f(net) (nos slides φ(net)), net = wᵀx: {f:gdq}.</p><p>Linear: Δw = ηΣ(t − o)x. Sigmoide: f′ = o(1 − o). Outra f (por exemplo (wᵀx)² ou exp(…)): regra da cadeia, deriva f em ordem a net e multiplica por x.</p><p>Batch: soma todos os exemplos e atualiza uma vez. Estocástico: atualiza a cada exemplo.</p>' },
     { id: 'lg', t: 'logreg', les: ['lg-sig', 'lg-soft'], label: 'Regressão logística e softmax: probabilidades e atualização',
-      seen: ['Exame 1 2025/26', 'Exame 1 2024/25', 'Exame 1 2021/22'],
+      seen: ['Exame 1 2025/26', 'Exame 1 2024/25', 'Exame 1 2022/23', 'Exame 1 2021/22'],
       sheet: '<p>p(t = 1|x) = {f:sig}; classe 1 se ≥ 0,5, ou seja wᵀx ≥ 0.</p><p>Entropia cruzada {f:ce} (log natural) → <b>{f:lgupd}</b>.</p><p>Softmax {f:softmax}; com entropia cruzada, ∂E/∂netⱼ = oⱼ − tⱼ.</p><p><b>Armadilha:</b> o sinal: (o − t) com menos, ou (t − o) com mais.</p>' },
     { id: 'mlp-fwd', t: 'mlp', les: ['m-fwd'], label: 'Forward propagation numa MLP',
       seen: ['Exame 1 2025/26', 'Exame 1 2024/25', 'Exame 2 2022/23', 'Exame 1 2022/23', 'Exame 2 2021/22', 'Exame 1 2021/22'],
       sheet: '<p><b>{f:fwd}</b>, com x[0] a entrada.</p><p>Faz camada a camada e guarda z e x: o backprop precisa deles.</p><p>W[l] tem (nº de unidades da camada l) × (nº da camada anterior). Parâmetros: Σ(nₗ₋₁ + 1)·nₗ.</p>' },
     { id: 'mlp-bp', t: 'mlp', les: ['m-bp'], label: 'Backpropagation: deltas e atualizar os pesos',
-      seen: ['Exame 1 2025/26', 'Exame 1 2024/25', 'Exame 2 2021/22', 'Exame 1 2021/22'],
+      seen: ['Exame 1 2025/26', 'Exame 1 2024/25', 'Exame 2 2022/23', 'Exame 1 2022/23', 'Exame 2 2021/22', 'Exame 1 2021/22'],
       sheet: '<p>Saída: δ[L] = ∂E/∂z[L]. Softmax ou sigmoide com entropia cruzada, ou linear com erro quadrático: <b>{f:dout}</b>. Sigmoide com erro quadrático: (x[L] − t)∘x[L]∘(1 − x[L]).</p><p>Escondidas: <b>{f:dhid}</b>.</p><ul><li>{f:grad}</li><li>∂E/∂b[l] = δ[l]</li><li>W ← W − η∂E/∂W</li></ul><ul><li>σ′ = σ(1 − σ)</li><li>tanh′ = 1 − tanh²</li><li>ReLU′ = 1 se z > 0, senão 0</li></ul><p>Nos slides o delta tem o sinal trocado: δₖₜ = yₖₜ − oₖₜ e Δw = +ηΣδV. Dá os mesmos pesos.</p><p><b>Armadilha:</b> os deltas usam os pesos antigos; atualiza tudo só no fim.</p>' },
     { id: 'mlp-theory', t: 'mlp', les: ['m-univ'], label: 'O que uma MLP consegue representar',
-      seen: ['Exame 1 2024/25', 'Exame 1 2022/23', 'Exame 1 2021/22'],
+      seen: ['Exame 1 2024/25', 'Exame 1 2022/23', 'Exame 2 2021/22', 'Exame 1 2021/22'],
       sheet: '<p>Uma camada escondida chega para qualquer função booleana (forma normal disjuntiva: uma unidade por mintermo e um OR na saída) e para aproximar qualquer função contínua, com unidades suficientes.</p><p>Cada unidade escondida (degrau ou sigmoide) é um hiperplano; a saída combina-os.</p><p>Mais unidades e camadas → mais parâmetros → mais risco de overfitting.</p>' },
     { id: 'km', t: 'clust', les: ['c-kmeans'], label: 'Iterações do k-means',
       seen: ['Exame 1 2024/25', 'Exame 1 2022/23', 'Exame 2 2021/22', 'Exame 1 2021/22'],
@@ -17289,6 +17315,22 @@ STUDY.lessons('ml', [
   <li><b>Gaussiano</b> com σ = 1: ‖x − x<sub>i</sub>‖² = (1 − 3)² + (2 − 1)² = 5 → k = exp(−5/2) ≈ 0,082. Pontos longe dão perto de 0, iguais dão 1.</li></ul>
   <p>Uma SVM com kernel gaussiano parece uma rede RBF, e com kernel sigmoide uma rede de duas camadas, mas o número de “neurónios” (vetores de suporte) é decidido pelo treino.</p>`,
   key: 'k(x, xᵢ) = Φ(x)ᵀΦ(xᵢ) sem calcular Φ. Polinomial (xᵀxᵢ + 1)ᵖ, gaussiano exp(−‖x − xᵢ‖²/2σ²).' },
+{ id: 's-rbf', t: 'svm', title: 'Redes RBF (matéria antiga)',
+  html: `<p>As redes RBF saíram nos dois exames de 2021/22, mas os slides atuais só falam delas de passagem. Deixa esta lição para o fim.</p>
+  <p>Uma rede RBF junta duas coisas que já conheces: o <b>k-means</b> escolhe os centros e uma unidade simples, como o <b>perceptrão</b>, decide.</p>
+  <ol><li><b>Camada escondida</b>: uma unidade por cluster. Em vez de wᵀx, mede a proximidade ao centro: <b>φ<sub>k</sub>(x) = exp(−‖x − c<sub>k</sub>‖²/(2σ²))</b>. Vale 1 em cima do centro e cai para 0 ao afastar-se.</li>
+  <li><b>Saída</b>: uma unidade normal, com bias, aplicada a (1, φ₁(x), φ₂(x), …).</li></ol>
+  <p><b>Exemplo</b>: centros c₁ = (0, 0) e c₂ = (3, 0), σ = 1 e x = (1, 0).</p>
+  <ul><li>‖x − c₁‖² = 1 → φ₁ = exp(−1/2) = 0,607.</li>
+  <li>‖x − c₂‖² = 4 → φ₂ = exp(−4/2) = 0,135.</li>
+  <li>A saída recebe (1; 0,607; 0,135): x está mais perto do 1.º centro.</li></ul>
+  <p>Neste espaço novo, classes que não se separavam com uma reta podem passar a separar-se.</p>
+  <!--card--><p><b>Treinar em duas fases.</b> Primeiro o k-means dá os centros, sem olhar para as classes. Depois os centros ficam fixos e treinam-se só os pesos da saída, com a regra do costume, mas usando φ(x) no lugar de x. Para o perceptrão: w ← w + η(t − o)·(1, φ₁, φ₂, …).</p>
+  <p><b>Contar parâmetros</b>, com entradas de dimensão m e k clusters:</p>
+  <ul><li>Cada unidade escondida tem o centro (m valores) e a variância (1 valor): m + 1. A camada tem <b>k(m + 1)</b>.</li>
+  <li>Uma saída tem mais k pesos e 1 bias.</li></ul>
+  <p>Mais clusters dão mais parâmetros, e por isso mais risco de overfitting.</p>`,
+  key: 'φₖ(x) = exp(−‖x − cₖ‖²/(2σ²)), com os centros do k-means; a saída é uma unidade normal sobre (1, φ₁, φ₂, …).' },
 
 /* ---------------- DEEP LEARNING ---------------- */
 { id: 'dl-why', t: 'deep', title: 'Redes profundas e o gradiente que desaparece',
@@ -18168,6 +18210,30 @@ STUDY.questions('ml', [
   o: ['12, um por vetor de suporte', '500, um por exemplo de treino', '1, com o vetor w já calculado', '500², a matriz de Gram toda'], a: 0,
   e: 'o = sgn(Σᵢ αᵢtᵢ k(x, xᵢ) + b), e αᵢ = 0 em todos os pontos que não são vetores de suporte: só os **12** contam. Com RBF não há um w explícito (Φ tem dimensão infinita), por isso não dá para calcular wᵀx diretamente.',
   w: { 1: 'Os exemplos com αᵢ = 0 não entram na soma.', 2: 'Com kernel RBF, w vive num espaço de dimensão infinita: não se calcula.', 3: 'A matriz de Gram serve para treinar, não para classificar um ponto.' } },
+
+/* ===== REDES RBF =====
+   Asked in both 2021/22 exams, but only mentioned in passing in the current slides: supplementary on purpose.
+   That is why their "src" does not start with the name of the exam. */
+{ id: 'rb-01', t: 'svm', l: 1, les: 's-rbf', card: 1,
+  q: 'Numa rede RBF, o que mede cada unidade da camada escondida?',
+  o: ['A proximidade de x a um centro', 'O lado de um hiperplano onde x está', 'A probabilidade de cada classe', 'A variância de um dos atributos'], a: 0,
+  e: 'φₖ(x) = exp(−‖x − cₖ‖²/(2σ²)) vale 1 em cima do centro e cai para 0 ao longe. É uma medida de **proximidade**, e não uma soma pesada das entradas.',
+  w: { 1: 'Isso é o que faz uma unidade de uma MLP, com wᵀx + b.' } },
+{ id: 'rb-02', t: 'svm', l: 3, les: 's-rbf', card: 2, src: 'Matéria antiga (Exame 2 2021/22, 4)',
+  q: 'Uma rede RBF recebe m atributos e tem k clusters, cada um com o seu centro e a sua variância. Quantos parâmetros tem a camada escondida?',
+  o: ['k(m + 1)', 'k + m + 1', 'm(k + 1)', 'k·m'], a: 0,
+  e: 'Cada cluster tem um centro com m coordenadas e 1 variância: m + 1 parâmetros. Com k clusters são **k(m + 1)**. A saída soma-lhes ainda os seus pesos e o bias.',
+  w: { 2: 'Trocaste os papéis: há k unidades, cada uma com m + 1 parâmetros.', 3: 'Faltou a variância de cada cluster.' } },
+{ id: 'x22-rbf-1', t: 'svm', l: 3, les: 's-rbf', card: 1, calc: true, ch: 'x22-rbf', step: '1/2', src: 'Matéria antiga (Exame 1 2021/22, 5.b)',
+  q: 'Rede RBF com centros c₁ = (2, 2, 0, 0) e c₂ = (0, 0, 0, 2) e σ = 1. Quanto valem (φ₁; φ₂) para x = (1, 2, 0, 0)?',
+  o: ['(0,607; 0,011)', '(0,607; 0,223)', '(0,368; 0,0001)', '(0,011; 0,607)'], a: 0,
+  e: '**Dados:** φₖ(x) = exp(−‖x − cₖ‖²/(2σ²)), σ = 1, x = (1, 2, 0, 0).\n**1. Distância a c₁ ao quadrado:** (1 − 2)² + 0 + 0 + 0 = 1 → φ₁ = exp(−1/2) = **0,607**.\n**2. Distância a c₂ ao quadrado:** 1² + 2² + 0 + (0 − 2)² = 9 → φ₂ = exp(−9/2) = **0,011**.\nx está perto de c₁ e longe de c₂, e os valores mostram isso.',
+  w: { 1: 'Em φ₂ usaste a distância 3 em vez do quadrado, 9.', 2: 'Faltou dividir por 2σ² = 2.', 3: 'Trocaste os centros: x está mais perto de c₁.' } },
+{ id: 'x22-rbf-2', t: 'svm', l: 4, les: 's-rbf', card: 2, calc: true, ch: 'x22-rbf', step: '2/2', src: 'Matéria antiga (Exame 1 2021/22, 5.b)',
+  q: 'A saída de uma rede RBF é um perceptrão (sinal, −1 ou 1) com todos os pesos a −1, bias incluído, e η = 1. Chega um exemplo com (φ₁; φ₂) = (0,607; 0,011) e alvo t = 1. Como ficam os pesos (bias primeiro)?',
+  o: ['(1; 0,21; −0,98)', '(0; −0,39; −0,99)', '(−3; −2,21; −1,02)', '(−1; −1; −1)'], a: 0,
+  e: '**Dados:** w = (−1, −1, −1), φ = (1; 0,607; 0,011), t = 1, η = 1.\n**1. Saída:** net = −1 − 0,607 − 0,011 = −1,618 → o = −1. Errou.\n**2. Erro:** t − o = 1 − (−1) = 2.\n**3. Atualizar:** w + η·2·φ = (−1 + 2; −1 + 1,214; −1 + 0,022) = **(1; 0,21; −0,98)**.',
+  w: { 1: 'Usaste t − o = 1, mas a saída era −1: a diferença é 2.', 2: 'Sinal trocado: a regra soma η(t − o)·φ.', 3: 'Só não muda quando acerta, e aqui a saída era −1 com alvo 1.' } },
 ]);
 
 /* --- courses/ml/questions/deep.js --- */
@@ -18579,6 +18645,82 @@ STUDY.questions('ml', [
   q: 'Um MLP tem todos os pesos e biases a zero, f(z) = z² em todas as unidades e erro quadrático. O que acontece no treino?',
   o: ['Não aprende: todos os δ são 0', 'Aprende só a última camada', 'Aprende, mas muito devagar', 'Diverge: os pesos explodem'], a: 0,
   e: 'Com tudo a zero, z = 0 em todas as camadas e f′(z) = 2z = **0**. O δ da saída é (x − t)·f′(z) = 0 e os outros também: nenhum peso nem bias muda.' },
+]);
+
+/* --- courses/ml/questions/exam-2123.js --- */
+/* ===== EXAMES DE 2021/22 (1.º) E 2022/23: as alíneas que faltavam =====
+   The parts of these three exams that had no question of their own, in the original order.
+   The RBF network of "Exame 1 2021/22, 5.b" is in svm-dft.js, as supplementary: the current slides no longer teach it. */
+const X22_TBL = { tbl: { h: ['', 'y₁', 'y₂', 'z'], r: [['x₁', '3', '1', '0,1'], ['x₂', '1', '2', '0,4'], ['x₃', '3', '3', '0,3'], ['x₄', '1', '0', '0,7']] } };
+const X23B_TBL = { tbl: { h: ['', 'y₁', 'y₂', 'z'], r: [['x₁', '0', '3', 'A'], ['x₂', '2', '1', 'C'], ['x₃', '3', '1', 'B'], ['x₄', '2', '3', 'B']] } };
+const X23B_NN_TXT = 'Rede 3-2-3:\n• camada escondida: W[1] = [[−1, 1, 1], [1, 1, 1]], b[1] = (1, 0), sigmoide;\n• saída: W[2] = [[1, 1], [−1, 1], [1, 1]], b[2] = (1, 0, −1), softmax;\n• entropia cruzada com logaritmo natural;\n• exemplo: x[0] = (2, −1, 1), t = (0, 1, 0).';
+
+STUDY.questions('ml', [
+/* ----- Exame 1 2021/22 ----- */
+{ id: 'x22-knn', t: 'exam', l: 3, les: 'k-knn', card: 3, calc: true, src: 'Exame 1 2021/22, 4.a.i', d: X22_TBL,
+  q: 'Com as 4 observações da tabela, que valor de z prevê um kNN para x = (1, 1), com k = 3, distância euclidiana, pesos uniformes e o estimador mediana?',
+  o: ['0,4', '0,35', '0,3', '0,7'], a: 0,
+  e: '**Dados:** x₁ = (3, 1), x₂ = (1, 2), x₃ = (3, 3), x₄ = (1, 0); ponto novo x = (1, 1); k = 3.\n**1. Distâncias a x:** x₁: 2; x₂: 1; x₃: √(4 + 4) = 2,83; x₄: 1.\n**2. Os 3 mais próximos:** x₂, x₄ e x₁. O x₃ fica de fora.\n**3. Os valores de z deles:** 0,4; 0,7; 0,1.\n**4. Mediana:** por ordem, 0,1; 0,4; 0,7 → o do meio é **0,4**.',
+  w: { 1: 'É a mediana dos 4 exemplos: só contam os 3 mais próximos.', 2: 'Incluíste x₃, que é o mais afastado, em vez de x₄.', 3: 'É o valor de um dos vizinhos mais próximos, ou seja k = 1.' } },
+{ id: 'x22-rg', t: 'exam', l: 2, les: 'lr-basis', card: 2, calc: true, src: 'Exame 1 2021/22, 4.a.ii',
+  q: 'Uma regressão linear usa φ(x) = ‖x‖₂² e w = (−0,2; 0,5), com o bias primeiro. Que valor prevê para x = (1, 1)?',
+  o: ['0,8', '0,51', '0,3', '1'], a: 0,
+  e: '**Dados:** φ(x) = ‖x‖₂² (a norma euclidiana **ao quadrado**), w₀ = −0,2, w₁ = 0,5, x = (1, 1).\n**1. Aplicar φ:** ‖x‖₂² = 1² + 1² = 2. O quadrado cancela a raiz.\n**2. Modelo:** ẑ = w₀ + w₁·φ(x) = −0,2 + 0,5·2 = **0,8**.',
+  w: { 1: 'Usaste ‖x‖₂ = √2, sem o quadrado.', 2: 'Usaste φ(x) = 1, o maior valor absoluto (norma do máximo).', 3: 'Faltou o bias −0,2.' } },
+{ id: 'x22-pca-1', t: 'exam', l: 4, les: 'pc-cov', card: 1, calc: true, ch: 'x22-pca', step: '1/2', src: 'Exame 1 2021/22, 4.b',
+  q: 'A covariância de uns dados é C = [[1,333; 0,667], [0,667; 1,667]], com λ₁ = 2,187 e λ₂ = 0,813. Qual é o vetor próprio normalizado da componente mais informativa?',
+  o: ['(0,615; 0,788)', '(−0,788; 0,615)', '(0,788; 0,615)', '(0,667; 0,854)'], a: 0,
+  e: '**Dados:** C = [[1,333; 0,667], [0,667; 1,667]]. A componente mais informativa é a do maior valor próprio, λ₁ = 2,187.\n**1. Equação:** (C − λ₁I)u = 0. A 1.ª linha dá (1,333 − 2,187)·a + 0,667·b = 0 → b = (0,854/0,667)·a = 1,28a.\n**2. Escolher a = 1:** u = (1; 1,28).\n**3. Normalizar:** ‖u‖ = √(1 + 1,28²) = 1,625 → u₁ = (1/1,625; 1,28/1,625) = **(0,615; 0,788)**.\n**4. Verificar:** 1,333·0,615 + 0,667·0,788 = 1,345 = 2,187·0,615.\nO vetor com os dois sinais trocados também servia.',
+  w: { 1: 'É o vetor próprio de λ₂ = 0,813, a componente menos informativa.', 2: 'Trocaste as duas coordenadas: confirma com Cu = λu.', 3: 'Tem a direção certa, mas falta normalizar (a norma não é 1).' } },
+{ id: 'x22-pca-2', t: 'exam', l: 3, les: 'pc-pca', card: 2, calc: true, ch: 'x22-pca', step: '2/2', src: 'Exame 1 2021/22, 4.b', d: X22_TBL,
+  q: 'A 1.ª componente principal de (y₁, y₂) é u₁ = (0,615; 0,788) e a 2.ª é u₂ = (−0,788; 0,615). Projeta as 4 observações numa só dimensão, como nos slides (sem subtrair a média). O que obténs?',
+  o: ['(2,63; 2,19; 4,21; 0,62)', '(−1,75; 0,44; −0,52; −0,79)', '(0,22; −0,22; 1,80; −1,80)', '(2,98; 2,02; 4,21; 0,79)'], a: 0,
+  e: '**Dados:** x₁ = (3, 1), x₂ = (1, 2), x₃ = (3, 3), x₄ = (1, 0); u₁ = (0,615; 0,788).\n**1. Uma dimensão** = só a componente mais informativa, a 1.ª.\n**2. Projetar:** y = u₁ᵀx para cada ponto.\n• x₁: 0,615·3 + 0,788·1 = 2,63\n• x₂: 0,615·1 + 0,788·2 = 2,19\n• x₃: 0,615·3 + 0,788·3 = 4,21\n• x₄: 0,615·1 + 0 = 0,62\nResultado: **(2,63; 2,19; 4,21; 0,62)**.',
+  w: { 1: 'Projetaste em u₂, a componente com menos variância.', 2: 'Subtraíste a média, e o enunciado pede sem subtrair.', 3: 'Trocaste as coordenadas de u₁.' } },
+{ id: 'x22-km', t: 'exam', l: 2, les: 'c-kmeans', card: 3, calc: true, src: 'Exame 1 2021/22, 5.a',
+  q: 'k-means com k = 2 nos pontos x₁ = (1, 2, 0, 0), x₂ = (3, 2, 0, 0) e x₃ = (0, 0, 0, 2). Os centros iniciais são c₁ = (1, 2, 0, 0) e c₂ = (0, 0, 0, 1). Quais são os centros finais?',
+  o: ['(2, 2, 0, 0) e (0, 0, 0, 2)', '(1, 2, 0, 0) e (0, 0, 0, 1)', '(4, 4, 0, 0) e (0, 0, 0, 2)', '(2, 2, 0, 0) e (0, 0, 0, 1)'], a: 0,
+  e: '**Dados:** x₁ e x₂ só têm valores nas 2 primeiras coordenadas, x₃ só na última. Por isso vê-se sem contas quem fica com quem.\n**1. Atribuir:** x₁ está em cima de c₁; x₂ está a 2 de c₁ e muito mais longe de c₂; x₃ está a 1 de c₂. Clusters {x₁, x₂} e {x₃}.\n**2. Novos centros:** c₁ = média de x₁ e x₂ = ((1 + 3)/2, (2 + 2)/2, 0, 0) = **(2, 2, 0, 0)**; c₂ = x₃ = **(0, 0, 0, 2)**.\n**3. 2.ª iteração:** ninguém muda de cluster → convergiu.',
+  w: { 1: 'São os centros iniciais: falta recalculá-los com a média dos pontos.', 2: 'Somaste x₁ e x₂, mas falta dividir por 2.', 3: 'O c₂ também se atualiza: passa a ser x₃, o único ponto do cluster.' } },
+
+/* ----- Exame 1 2022/23 ----- */
+{ id: 'x23-cm', t: 'exam', l: 3, les: 'ev-cm', card: 3, calc: true, src: 'Exame 1 2022/23, II.2.b', d: { tbl: { h: ['Nº de exemplos', 'y₁ = A', 'y₁ = B', 'y₁ = C'], r: [['Classe P (doente)', '1', '3', '4'], ['Classe N (saudável)', '3', '1', '2']] } },
+  q: 'Uma árvore tem duas regras: y₁ = A dá P; y₁ = B ou C dá N. Com os 14 exemplos da tabela, qual é a matriz de confusão (linhas = previsto P, N; colunas = real P, N)?',
+  o: ['[[1, 3], [7, 3]]', '[[1, 7], [3, 3]]', '[[3, 1], [3, 7]]', '[[7, 3], [1, 3]]'], a: 0,
+  e: 'Passa por cada regra e separa os exemplos pela classe real.\n**1. y₁ = A, prevê P:** 1 é mesmo P → TP = 1; 3 são N → FP = 3.\n**2. y₁ = B ou C, prevê N:** 3 + 4 = 7 são P → FN = 7; 1 + 2 = 3 são N → TN = 3.\n**3. Montar:** linha “previsto P” = [TP, FP] = [1, 3]; linha “previsto N” = [FN, TN] = [7, 3] → **[[1, 3], [7, 3]]**.\n**4. Verificar:** a coluna P soma 8 e a coluna N soma 6, como na tabela.',
+  w: { 1: 'Está transposta: tem o real nas linhas.', 2: 'Trocaste as colunas: a 1.ª é a dos que são mesmo P.', 3: 'Trocaste as linhas: quem tem y₁ = A é previsto P.' } },
+
+/* ----- Exame 2 2022/23 ----- */
+{ id: 'x23b-knn', t: 'exam', l: 3, les: 'k-knn', card: 3, calc: true, src: 'Exame 2 2022/23, II.3', d: X23B_TBL,
+  q: 'Classifica x = (2, 0) com kNN, k = 3, distância euclidiana sobre (y₁, y₂) e votos pesados por 1/d. Que classe ganha?',
+  o: ['B, com 1,04 contra 1 de C', 'C, com 1 contra 0,71 de B', 'C, com 1 contra 0,61 de B', 'C, com 3 contra 2,41 de B'], a: 0,
+  e: '**Dados:** x₁ = (0, 3) A, x₂ = (2, 1) C, x₃ = (3, 1) B, x₄ = (2, 3) B; x = (2, 0); k = 3.\n**1. Distâncias:** x₁: √(4 + 9) = √13 = 3,61; x₂: 1; x₃: √(1 + 1) = √2; x₄: 3.\n**2. Os 3 mais próximos:** x₂ (C), x₃ (B), x₄ (B).\n**3. Somar 1/d por classe:** C = 1/1 = 1; B = 1/√2 + 1/3 = 0,707 + 0,333 = 1,04.\n**4. Ganha B**, por pouco, apesar de o vizinho mais próximo ser C.',
+  w: { 1: 'Só contaste x₃ para B: o x₄ também é um dos 3 vizinhos.', 2: 'Esse é o resultado com pesos 1/d².', 3: 'Aí um voto mais afastado pesa mais: o peso é 1/d, não d.' } },
+{ id: 'x23b-em', t: 'exam', l: 3, les: 'c-em', card: 2, calc: true, src: 'Exame 2 2022/23, II.4.a', d: { tbl: { h: ['', 'x₁', 'x₂', 'x₃', 'x₄'], r: [['p(x|c₁)', '0,03', '0,1', '0,4', '0,03'], ['p(x|c₂)', '0,01', '0,4', '0,1', '0,01']] } },
+  q: 'EM com 2 clusters e priors π₁ = π₂ = 0,5. A tabela dá as verosimilhanças dos 4 pontos. Quais são os novos priors depois do passo M?',
+  o: ['π₁ = 0,625; π₂ = 0,375', 'π₁ = 0,52; π₂ = 0,48', 'π₁ = 2,5; π₂ = 1,5', 'π₁ = 0,5; π₂ = 0,5'], a: 0,
+  e: 'A tabela tem p(x|c), e o passo M precisa das responsabilidades p(c|x): falta aplicar Bayes a cada ponto.\n**1. Responsabilidades do cluster 1:** γ₁ = p(x|c₁)π₁ / (p(x|c₁)π₁ + p(x|c₂)π₂). Como os priors são iguais, cortam-se:\n• x₁: 0,03/(0,03 + 0,01) = 0,75\n• x₂: 0,1/(0,1 + 0,4) = 0,2\n• x₃: 0,4/(0,4 + 0,1) = 0,8\n• x₄: 0,03/(0,03 + 0,01) = 0,75\n**2. Somar:** N₁ = 0,75 + 0,2 + 0,8 + 0,75 = 2,5; N₂ = 4 − 2,5 = 1,5.\n**3. Novos priors:** π₁ = 2,5/4 = **0,625**; π₂ = 1,5/4 = **0,375**.\nA resolução oficial escreve responsabilidades com metade destes valores, mas os priors finais são os mesmos.',
+  w: { 1: 'Somaste as verosimilhanças diretamente, sem as normalizar ponto a ponto.', 2: 'Isso são N₁ e N₂: falta dividir pelos 4 pontos.', 3: 'São os priors antigos: o passo M atualiza-os.' } },
+{ id: 'x23b-pur', t: 'exam', l: 2, les: 'c-valid', card: 1, calc: true, src: 'Exame 2 2022/23, II.4.b', d: X23B_TBL,
+  q: 'Um clustering deu {x₁, x₂} e {x₃, x₄}. Com a coluna z como verdade, qual é a pureza da solução?',
+  o: ['0,75', '0,5', '1', '0,25'], a: 0,
+  e: '**1. Classes de cada cluster:** {x₁, x₂} tem A e C; {x₃, x₄} tem B e B.\n**2. Classe mais comum de cada um:** no 1.º há empate, por isso conta 1; no 2.º conta 2.\n**3. Pureza** = (1 + 2)/4 = **0,75**.',
+  w: { 1: 'Só contaste o 2.º cluster: o 1.º também contribui, com 1 ponto.', 2: 'O 1.º cluster mistura A com C: não é puro.' } },
+{ id: 'x23b-ln', t: 'exam', l: 4, les: 'p-gd', card: 2, src: 'Exame 2 2022/23, III.6',
+  q: 'Uma unidade tem o = ln(net² + 1), com net = wᵀx, e erro quadrático E = ½Σ(t − o)². Qual é a regra de treino Δwⱼ?',
+  o: ['2η Σ (t − o)·net·xⱼ/(net² + 1)', 'η Σ (t − o)·xⱼ/(net² + 1)', '2η Σ (t − o)·net·xⱼ·ln(net² + 1)', '2η Σ (t − o)·net·xⱼ'], a: 0,
+  e: 'Regra geral para uma ativação o = f(net): Δwⱼ = η Σ (t − o)·f′(net)·xⱼ. Só falta derivar f.\n**1. f(net) = ln(u)**, com u = net² + 1. A derivada de ln(u) é u′/u.\n**2. u′ = 2·net**, por isso f′(net) = 2·net/(net² + 1).\n**3. Juntar:** Δwⱼ = **2η Σ (t − o)·net·xⱼ/(net² + 1)**.',
+  w: { 1: 'Faltou a derivada de dentro: net² dá 2·net.', 2: 'A derivada de ln(u) é u′/u: o logaritmo desaparece.', 3: 'Só derivaste a parte de dentro: falta dividir por net² + 1.' } },
+{ id: 'x23b-nn-1', t: 'exam', l: 4, les: 'm-fwd', card: 2, calc: true, ch: 'x23b-nn', step: '1/2', src: 'Exame 2 2022/23, III.7.a',
+  q: X23B_NN_TXT + '\nUsa σ(−1) = 0,27 e σ(2) = 0,88. O exemplo é bem classificado?',
+  o: ['Não: sai (0,74; 0,16; 0,10)', 'Sim: sai (0,16; 0,74; 0,10)', 'Não: sai (0,10; 0,16; 0,74)', 'Sim: sai (0,10; 0,74; 0,16)'], a: 0,
+  e: '**Dados:** x[0] = (2, −1, 1), t = (0, 1, 0): a classe certa é a 2.ª.\n**1. Camada 1:** z[1] = (−2 − 1 + 1 + 1; 2 − 1 + 1 + 0) = (−1; 2) → x[1] = (0,27; 0,88).\n**2. Camada 2:** z[2] = (0,27 + 0,88 + 1; −0,27 + 0,88 + 0; 0,27 + 0,88 − 1) = (2,15; 0,61; 0,15).\n**3. Softmax:** e^2,15 = 8,58; e^0,61 = 1,84; e^0,15 = 1,16; soma 11,58 → x[2] = (0,74; 0,16; 0,10).\n**4. Comparar:** a maior probabilidade é a da 1.ª classe, e a certa é a 2.ª → **não** é bem classificado.',
+  w: { 1: 'Trocaste as duas primeiras saídas: z[2] = (2,15; 0,61; 0,15), por isso a 1.ª é a maior.', 2: 'A 3.ª saída tem o menor z (b = −1), não o maior.' } },
+{ id: 'x23b-nn-2', t: 'exam', l: 4, les: 'm-bp', card: 1, calc: true, ch: 'x23b-nn', step: '2/2', src: 'Exame 2 2022/23, III.7.b',
+  q: X23B_NN_TXT + '\nA forward dá x[2] = (0,74; 0,16; 0,10). Com um passo de descida do gradiente estocástica e η = 1, como fica b[2]?',
+  o: ['(0,26; 0,84; −1,10)', '(1,74; −0,84; −0,90)', '(0,26; −0,16; −1,10)', '(0,74; −0,84; 0,10)'], a: 0,
+  e: '**Dados:** x[2] = (0,74; 0,16; 0,10), t = (0, 1, 0), b[2] = (1, 0, −1), η = 1.\n**1. Delta da saída** (softmax com entropia cruzada): δ[2] = x[2] − t = (0,74; −0,84; 0,10).\n**2. Gradiente do bias:** ∂E/∂b[2] = δ[2].\n**3. Atualizar:** b[2] − η·δ[2] = (1 − 0,74; 0 + 0,84; −1 − 0,10) = **(0,26; 0,84; −1,10)**.\nO enunciado também pede a perda: L = −ln(0,16) ≈ 1,83.\nA resolução oficial tem dois enganos: dá −0,9 no último bias e 0,8 na perda (usou log₁₀ em vez de ln).',
+  w: { 1: 'Sinal trocado: descer o gradiente é subtrair η·δ.', 2: 'Usaste δ = x[2], sem subtrair o alvo t.', 3: 'Isso é δ[2]: falta atualizar o bias com ele.' } },
 ]);
 
 /* --- courses/ml/questions/prep.js --- */
@@ -19189,6 +19331,509 @@ STUDY.problems('ml', [
       { name: 'u₂', c: 'pca-eig', ask: 'Quanto vale **u₂** (de λ = 0)? (Componentes não negativas.)', ans: [0, 1], e: 'Cu = 0 obriga a u₁ = 0: **(0; 1)**.' },
     ] },
   ] },
+]);
+
+/* --- courses/ml/grind.js --- */
+/* ===== GRIND MODE: generated exercises, by exam type =====
+   Each generator receives R (src/engine/grind.js: seeded random numbers and number formatting) and returns one exercise.
+   Short on purpose: one idea each, only the result that matters is asked, and no arithmetic that just repeats (one
+   input and the bias, two examples at most). Numbers are drawn until the sums come out clean. The build runs every
+   generator with hundreds of seeds (tools/validate.js). "miss" are known mistakes, each with its own explanation; the
+   ones that happen to give the right answer are dropped by clean(). The other types are in grind-*.js. */
+
+// known mistakes that give the right value with these numbers would be wrong to show
+const gdClean = (ans, miss) => miss.filter(m => m.v.some((v, i) => Math.abs(v - ans[i]) > 0.03));
+const gdCleanF = (f, miss) => miss.filter(m => [-1.7, -0.9, 0.45, 1.6].some(p => Math.abs(m.f(p) - f(p)) > 1e-6));
+const gdK = a => a === 1 ? '' : String(a);
+const gdSig = x => 1 / (1 + Math.exp(-x));
+const GD_INNER = 'Falta a derivada de dentro: pela regra da cadeia, multiplica-se por ela.';
+const GD_COPY = 'Isso é f(net), sem derivar.';
+
+/* ---------- descent: the activations an exam can ask to derive ----------
+   o: the output as text; d, as: the derivative, as a function and as text; why: how to get there; miss: known mistakes */
+const GD_FUN = [
+  R => { const a = R.int(1, 4); return { o: `${gdK(a)}net²`, out: n => a * n * n, d: n => 2 * a * n, as: `${2 * a}·net`, why: `A derivada de net² é 2·net${a > 1 ? `, e o ${a} fica a multiplicar: ${a}·2·net` : ''}.`,
+    miss: [{ f: n => a * n, m: 'O expoente 2 desce a multiplicar.' }, { f: n => a * n * n, m: GD_COPY }, { f: n => 2 * n, m: `O ${a} que multiplica net² também fica na derivada.` }] }; },
+  R => { const a = R.int(1, 2); return { o: `${gdK(a)}net³`, out: n => a * n ** 3, d: n => 3 * a * n * n, as: `${3 * a}·net²`, why: `A derivada de net³ é 3·net²${a > 1 ? `, e o ${a} fica a multiplicar` : ''}.`,
+    miss: [{ f: n => a * n * n, m: 'O expoente 3 desce a multiplicar.' }, { f: n => 3 * a * n, m: 'O expoente só baixa 1: de net³ passa a net².' }, { f: n => a * n ** 3, m: GD_COPY }] }; },
+  R => { const a = R.int(1, 3), b = R.int(1, 4); return { o: `(${gdK(a)}net + ${b})²`, out: n => (a * n + b) ** 2, d: n => 2 * a * (a * n + b), as: `${2 * a}·(${gdK(a)}net + ${b})`,
+    why: `Por fora é um quadrado: 2·(${gdK(a)}net + ${b}). Por dentro, a derivada de ${gdK(a)}net + ${b} é ${a}.`, miss: [{ f: n => 2 * (a * n + b), m: GD_INNER }, { f: n => 2 * a * n, m: `O + ${b} continua dentro do parênteses.` }] }; },
+  R => { const a = R.int(1, 3); return { o: `exp(${gdK(a)}net)`, out: n => Math.exp(a * n), d: n => a * Math.exp(a * n), as: `${a > 1 ? a + '·' : ''}exp(${gdK(a)}net)`,
+    why: a > 1 ? `A exponencial deriva-se nela própria, vezes a derivada de dentro, que é ${a}.` : 'A exponencial de net deriva-se nela própria.', miss: [{ f: n => Math.exp(a * n), m: GD_INNER }, { f: () => a, m: 'A exponencial não desaparece: fica igual e multiplica.' }] }; },
+  R => { const b = R.int(1, 3); return { o: `exp(net² + ${b})`, out: n => Math.exp(n * n + b), d: n => 2 * n * Math.exp(n * n + b), as: `2·net·exp(net² + ${b})`,
+    why: `A exponencial fica igual, vezes a derivada de dentro: a de net² + ${b} é 2·net.`, miss: [{ f: n => Math.exp(n * n + b), m: GD_INNER }, { f: n => 2 * n, m: 'A exponencial não desaparece: fica igual e multiplica.' }, { f: n => 2 * n * Math.exp(n * n), m: `O + ${b} continua dentro da exponencial.` }] }; },
+  R => { const b = R.int(1, 5); return { o: `ln(net² + ${b})`, out: n => Math.log(n * n + b), d: n => 2 * n / (n * n + b), as: `2·net/(net² + ${b})`,
+    why: `A derivada de ln(u) é u′/u. Com u = net² + ${b}, u′ = 2·net.`, miss: [{ f: n => 1 / (n * n + b), m: GD_INNER }, { f: n => 2 * n, m: `Falta dividir por net² + ${b}: a derivada de ln(u) é u′/u.` }, { f: n => 2 * n * Math.log(n * n + b), m: 'O logaritmo desaparece: a derivada de ln(u) é u′/u.' }] }; },
+  R => { const a = R.int(1, 3); return { o: `tanh(${gdK(a)}net)`, out: n => Math.tanh(a * n), d: n => a * (1 - Math.tanh(a * n) ** 2), as: `${a > 1 ? a + '·' : ''}(1 − tanh²(${gdK(a)}net))`,
+    why: `A derivada de tanh(u) é 1 − tanh²(u)${a > 1 ? `, vezes a derivada de dentro, que é ${a}` : ''}. Também se escreve ${a > 1 ? a + '·' : ''}(1 − o²).`, miss: [{ f: n => 1 - Math.tanh(a * n) ** 2, m: GD_INNER }, { f: n => a * Math.tanh(a * n) * (1 - Math.tanh(a * n)), m: 'Essa é a derivada da sigmoide. A da tanh é 1 − tanh².' }] }; },
+  R => { const a = R.int(1, 3), s = n => gdSig(a * n); return { o: `σ(${gdK(a)}net)`, out: s, d: n => a * s(n) * (1 - s(n)), as: `${a > 1 ? a + '·' : ''}σ(${gdK(a)}net)·(1 − σ(${gdK(a)}net))`,
+    why: `A derivada de σ(u) é σ(u)·(1 − σ(u))${a > 1 ? `, vezes a derivada de dentro, que é ${a}` : ''}. Também se escreve ${a > 1 ? a + '·' : ''}o·(1 − o).`, miss: [{ f: n => s(n) * (1 - s(n)), m: GD_INNER }, { f: n => a * (1 - s(n) ** 2), m: 'Essa é a forma da tanh. A da sigmoide é σ·(1 − σ).' }, { f: n => a * (1 - s(n)), m: 'Falta multiplicar também por σ.' }] }; },
+  R => { const b = R.int(1, 4); return { o: `√(net² + ${b})`, out: n => Math.sqrt(n * n + b), d: n => n / Math.sqrt(n * n + b), as: `net/√(net² + ${b})`,
+    why: `A derivada de √u é u′/(2√u). Com u = net² + ${b}, u′ = 2·net, e o 2 corta.`, miss: [{ f: n => 1 / (2 * Math.sqrt(n * n + b)), m: GD_INNER }, { f: n => 2 * n / Math.sqrt(n * n + b), m: 'A derivada de √u tem um 2 no denominador, que corta com o de 2·net.' }] }; },
+];
+const gdRule = R => { const F = R.pick(GD_FUN)(R);
+  return { q: `Uma unidade tem **o = ${F.o}**, com net = wᵀx, e erro quadrático E = ½Σ(t − o)².\nA regra de treino é Δwⱼ = η Σ (t − o)·f′(net)·xⱼ. Quanto é **f′(net)**?`,
+    res: [{ name: 'f′(net)', f: F.d, out: F.out, as: F.as, miss: gdCleanF(F.d, F.miss) }],
+    e: `**1. Função:** o = f(net) = ${F.o}.\n**2. Derivar:** ${F.why}\nf′(net) = **${F.as}**\n**3. Regra completa:** Δwⱼ = η Σ (t − o)·${/^[^(]* [+−] /.test(F.as) ? `(${F.as})` : F.as}·xⱼ.` }; };
+
+/* ---------- one update ---------- */
+// the units: how the output and its derivative are worked out with numbers
+const GD_UNIT = {
+  lin: { o: 'net', f: n => n, d: () => 1, ot: (n, R) => `net = ${R.num(n)}`, dt: () => '1 (a unidade é linear)' },
+  sq: { o: 'net²', f: n => n * n, d: n => 2 * n, ot: (n, R) => `${R.par(n)}² = ${R.num(n * n)}`, dt: (n, R) => `2·net = ${R.num(2 * n)}` },
+  sq2: { o: '2net²', f: n => 2 * n * n, d: n => 4 * n, ot: (n, R) => `2·${R.par(n)}² = ${R.num(2 * n * n)}`, dt: (n, R) => `4·net = ${R.num(4 * n)}` },
+  sig: { o: 'σ(net)', f: n => Math.round(gdSig(n) * 1000) / 1000, d: n => { const o = Math.round(gdSig(n) * 1000) / 1000; return o * (1 - o); }, ot: (n, R) => `σ(${R.num(n)}) = ${R.num(gdSig(n))}`,
+    dt: (n, R) => { const o = R.num(gdSig(n)); return `o·(1 − o) = ${o}·${R.num(1 - Math.round(gdSig(n) * 1000) / 1000)} = ${R.num(GD_UNIT.sig.d(n))}`; } },
+};
+const gdNet = (w, x) => w.reduce((a, b, i) => a + b * x[i], 0);
+const gdNetT = (w, x, R) => `${R.num(w[0])} + ${R.par(w[1])}·${R.par(x[1])} = ${R.num(gdNet(w, x))}`;
+// One input and the bias: a second input would only repeat the same sum. x comes with its 1 for the bias.
+const gdDraw = (R, U) => R.until(() => ({ w: [R.nz(-2, 2), R.nz(-2, 2)], x: [1, R.nz(-2, 3)], t: U === GD_UNIT.sig ? R.int(0, 1) : R.int(-2, 9), eta: R.pick([0.1, 0.1, 0.5, 1]) }),
+  k => { const n = gdNet(k.w, k.x), e = k.t - U.f(n), s = k.eta * e * U.d(n); return n !== 0 && Math.abs(n) <= 3 && Math.abs(e) >= 0.05 && Math.abs(s) >= 0.03 && Math.abs(s) <= 4 && k.x[1] !== 1; });
+// the new weights; s = −1 moves them the wrong way, n and o can be wrong on purpose
+const gdStep = (k, U, s = 1, n = gdNet(k.w, k.x), o = U.f(n)) => { const m = s * k.eta * (k.t - o) * U.d(n); return k.w.map((b, i) => b + m * k.x[i]); };
+const gdOne = R => { const U = GD_UNIT[R.pick(['lin', 'sq', 'sq', 'sq2', 'sig', 'sig'])], k = gdDraw(R, U), n = gdNet(k.w, k.x), o = U.f(n), d = U.d(n), e = k.t - o, dw = k.x.map(v => k.eta * e * d * v), nw = gdStep(k, U);
+  return { q: `Unidade com **o = ${U.o}**, net = w₀ + w₁x e erro E = ½(t − o)².\n**w = ${R.vec(k.w)}**, com o bias primeiro, e **η = ${R.num(k.eta)}**.\nComo ficam os pesos depois de uma atualização com **x = ${R.num(k.x[1])}** e **t = ${R.num(k.t)}**?${U === GD_UNIT.sig ? '\nUsa σ(1) = 0,731; σ(2) = 0,881; σ(3) = 0,953 e σ(−z) = 1 − σ(z).' : ''}`,
+    res: [{ name: 'w novo', ans: nw, miss: gdClean(nw, [{ v: gdStep(k, U, -1), m: 'Sinal trocado: com (t − o), a atualização soma-se.' }, ...(U === GD_UNIT.lin ? [] : [{ v: k.w.map((b, i) => b + k.eta * e * k.x[i]), m: 'Faltou multiplicar por f′(net).' }, { v: gdStep(k, U, 1, n, n), m: `Usaste net no lugar de o: falta aplicar ${U.o}.` }]),
+        { v: k.w.map((b, i) => b + e * d * k.x[i]), m: 'Faltou a taxa de aprendizagem η.' }, { v: [k.w[0], nw[1]], m: 'O bias também se atualiza, com x₀ = 1.' }, { v: gdStep(k, U, 1, n - k.w[0]), m: 'Faltou somar o bias em net.' }, { v: dw, m: 'Isso é Δw: falta somar aos pesos antigos.' }]) }],
+    e: `**1. Saída:** net = ${gdNetT(k.w, k.x, R)}${U === GD_UNIT.lin ? ', e o = net' : `; o = ${U.ot(n, R)}`}. Erro: t − o = ${R.num(e)}.\n**2. Derivada:** f′(net) = ${U.dt(n, R)}.\n**3. Atualizar:** w + η·(t − o)·f′(net)·(1; x) = ${R.vec(k.w)} + ${R.num(k.eta)}·${R.par(e)}·${R.par(d)}·${R.vec(k.x)} = **${R.vec(nw)}**.` }; };
+
+/* ---------- two examples: batch or stochastic, linear unit ---------- */
+const gdMany = R => { const sgd = R.chance(0.5), L = GD_UNIT.lin;
+  const run = y => { const a = gdStep({ w: y.w, x: y.X[0], t: y.T[0], eta: y.eta }, L); return [a, gdStep({ w: a, x: y.X[1], t: y.T[1], eta: y.eta }, L)]; };
+  const all = y => { const e = y.X.map((x, i) => y.T[i] - gdNet(y.w, x)), g = [0, 1].map(j => e[0] * y.X[0][j] + e[1] * y.X[1][j]); return { e, g, b: y.w.map((v, j) => v + y.eta * g[j]) }; };
+  const k = R.until(() => ({ w: [R.int(-2, 2), R.nz(-2, 2)], X: [[1, R.int(-2, 3)], [1, R.int(-2, 3)]], T: [R.int(-2, 5), R.int(-2, 5)], eta: R.pick([0.1, 0.1, 0.5]) }),
+    y => { const A = all(y), [s1, s2] = run(y);
+      return y.X[0][1] !== y.X[1][1] && A.e.every(v => v && Math.abs(v) <= 4) && A.g.every(v => Math.abs(v) <= 9) && s2.some((v, j) => Math.abs(v - A.b[j]) > 0.05) && Math.abs(y.T[1] - gdNet(s1, y.X[1])) > 0.01; });
+  const { e, g, b } = all(k), [s1, s2] = run(k), o = k.X.map(x => gdNet(k.w, x));
+  const q = `Unidade linear (o = w₀ + w₁x) com erro E = ½Σ(t − o)², **w = ${R.vec(k.w)}** com o bias primeiro, e **η = ${R.num(k.eta)}**.\nExemplos: **x = ${R.num(k.X[0][1])}** com t = ${R.num(k.T[0])}, e depois **x = ${R.num(k.X[1][1])}** com t = ${R.num(k.T[1])}.\n`;
+  if (sgd) return { q: `${q}Como ficam os pesos depois de uma época **estocástica**, pela ordem dada?`,
+    res: [{ name: 'w final', ans: s2, miss: gdClean(s2, [{ v: b, m: 'Isso é batch. Na estocástica, o 2.º exemplo já usa os pesos atualizados com o 1.º.' }, { v: s1, m: 'Isso é só depois do 1.º exemplo: falta o 2.º.' }]) }],
+    e: `Atualiza-se depois de **cada** exemplo, e o seguinte já usa os pesos novos.\n**1. 1.º exemplo:** o = ${R.num(o[0])}, t − o = ${R.num(e[0])} → w = ${R.vec(k.w)} + ${R.num(k.eta)}·${R.par(e[0])}·${R.vec(k.X[0])} = ${R.vec(s1)}.\n**2. 2.º exemplo:** o = ${gdNetT(s1, k.X[1], R)}, t − o = ${R.num(k.T[1] - gdNet(s1, k.X[1]))} → w = **${R.vec(s2)}**.\nEm batch dava ${R.vec(b)}.` };
+  return { q: `${q}Como ficam os pesos depois de uma atualização **batch**?`,
+    res: [{ name: 'w novo', ans: b, miss: gdClean(b, [{ v: s2, m: 'Isso é a estocástica: no batch os dois exemplos usam os pesos iniciais.' }, { v: k.w.map((v, j) => v + k.eta * g[j] / 2), m: 'Aqui soma-se, não se faz a média: E = ½Σ(t − o)².' }, { v: k.w.map((v, j) => v + k.eta * e[1] * k.X[1][j]), m: 'Só contaste o último exemplo: no batch somam-se todos.' },
+      { v: s1, m: 'Só contaste o 1.º exemplo: no batch somam-se todos.' }, { v: k.w.map((v, j) => v - k.eta * g[j]), m: 'Sinal trocado: com (t − o), a atualização soma-se.' }, { v: k.w.map((v, j) => v + g[j]), m: 'Faltou a taxa de aprendizagem η.' }]) }],
+    e: `Os dois exemplos usam os **mesmos** pesos, e só se atualiza no fim.\n**1. Erros:** o = ${R.num(o[0])} e ${R.num(o[1])}, logo t − o = ${R.num(e[0])} e ${R.num(e[1])}.\n**2. Somar (t − o)·(1; x):** ${R.par(e[0])}·${R.vec(k.X[0])} + ${R.par(e[1])}·${R.vec(k.X[1])} = ${R.vec(g)}.\n**3. Atualizar:** ${R.vec(k.w)} + ${R.num(k.eta)}·${R.vec(g)} = **${R.vec(b)}**.` }; };
+
+/* ---------- find the mistake: one wrong line, and the next ones carry its value on ---------- */
+// [the wrong line, what went wrong]
+const GD_BUG = [[0, 'Faltou o bias w₀ no cálculo de net.'], [1, 'A função foi mal aplicada: o quadrado é net·net.'], [2, 'A derivada de net² é 2·net: faltou o 2.'], [3, 'O erro é t − o, e aqui está o − t.'], [3, 'Faltou multiplicar pela taxa de aprendizagem η.'], [4, 'Com (t − o), a atualização soma-se: w + Δw.']];
+const gdBug = R => { const a = R.int(0, 5), U = GD_UNIT.sq;
+  // bug: which mistake is made (−1: none). Returns the values and the lines as text
+  const work = (k, bug) => { const n = gdNet(k.w, k.x) - (bug === 0 ? k.w[0] : 0), o = bug === 1 ? 2 * n : n * n, d = bug === 2 ? n : 2 * n, e = bug === 3 ? o - k.t : k.t - o, dw = k.x.map(v => (bug === 4 ? 1 : k.eta) * e * d * v), nw = k.w.map((b, i) => bug === 5 ? b - dw[i] : b + dw[i]);
+    return { n, o, d, e, dw, nw, L: [`net = ${bug === 0 ? '' : `${R.num(k.w[0])} + `}${R.par(k.w[1])}·${R.par(k.x[1])} = ${R.num(n)}`, `o = net² = ${R.num(o)}`, `f′(net) = ${bug === 2 ? 'net' : '2·net'} = ${R.num(d)}`,
+      `Δw = ${bug === 4 ? '' : `${R.num(k.eta)}·`}${bug === 3 ? `(${R.num(o)} − ${R.par(k.t)})` : `(${R.num(k.t)} − ${R.par(o)})`}·${R.par(d)}·${R.vec(k.x)} = ${R.vec(dw)}`, `w novo = ${R.vec(k.w)} ${bug === 5 ? '−' : '+'} ${R.vec(dw)} = ${R.vec(nw)}`] }; };
+  const k = R.until(() => Object.assign(gdDraw(R, U), { eta: R.pick([0.1, 0.5]) }), y => { const g = work(y, -1), b = work(y, a); return Math.abs(g.n) !== 2 && b.n && g.e && b.e && Math.max(...[...g.nw, ...b.nw].map(Math.abs)) <= 60; });
+  const b = work(k, a), g = work(k, -1), [line, why] = GD_BUG[a];
+  return { q: `Unidade com **o = net²**, net = w₀ + w₁x, erro E = ½(t − o)², **w = ${R.vec(k.w)}** com o bias primeiro e **η = ${R.num(k.eta)}**. Exemplo **x = ${R.num(k.x[1])}** com **t = ${R.num(k.t)}**.\nUma linha está errada, e as seguintes usam o valor dela. **Qual é?**`,
+    res: [{ pick: b.L, a: line }], e: `**Linha ${line + 1}:** ${why}\nCerto: ${g.L[line]}.\n${line < 4 ? `No fim, w novo = ${R.vec(g.nw)}.` : ''}`.trim() }; };
+
+STUDY.grinds('ml', [
+  { id: 'gd', skill: 'gd-rule', name: 'descida do gradiente', vars: [
+    { id: 'rule', label: 'Derivar a regra', gen: gdRule },
+    { id: 'one', label: 'Atualizar com um exemplo', gen: gdOne },
+    { id: 'many', label: 'Batch e estocástica', gen: gdMany },
+    { id: 'bug', label: 'Encontrar o erro', gen: gdBug },
+  ] },
+]);
+
+/* --- courses/ml/grind-trees.js --- */
+/* ===== GRIND MODE: trees, evaluation, Bayes, kNN and regression =====
+   Same rules as grind.js, whose helpers it uses: one idea, only the final result, at most 3 steps in the solution. */
+const GS = ['₁', '₂', '₃', '₄', '₅', '₆', '₇'];
+// one result asked: its name, the answer and the known mistakes
+const gOne = (name, ans, miss) => [{ name, ans: [].concat(ans), miss: gdClean([].concat(ans), miss.map(([v, m]) => ({ v: [].concat(v), m }))) }];
+const gSum = a => a.reduce((x, y) => x + y, 0);
+const gMean = a => gSum(a) / a.length;
+const gShuf = (R, a) => { const b = [...a]; for (let i = b.length - 1; i > 0; i--) { const j = R.int(0, i); [b[i], b[j]] = [b[j], b[i]]; } return b; };
+// a 2 × 2 (or any) matrix as the app writes it
+const gMat = (M, R) => `[${M.map(r => `[${r.map(x => R.num(x)).join('; ')}]`).join(', ')}]`;
+
+/* ---------- entropy and information gain ---------- */
+const gH = c => { const n = gSum(c); return -gSum(c.filter(x => x).map(x => x / n * Math.log2(x / n))); };
+const G_HTAB = 'Entropias úteis: 1 contra 2 = 0,918; 1 contra 3 = 0,811; 1 contra 4 = 0,722; 2 contra 3 = 0,971.';
+const gNode = c => `[${c[0]}+, ${c[1]}−]`;
+const gtH = R => { const c = R.pick([[1, 1], [2, 2], [3, 3], [2, 1, 1], [4, 2, 2], [1, 1, 1, 1], [3, 1], [6, 2], [4, 2, 1, 1], [3, 3, 6], [5, 0], [2, 2, 2, 2]]), L = gShuf(R, ['A', 'B', 'C', 'D']), h = gH(c), n = gSum(c);
+  const ex = gShuf(R, c.flatMap((k, i) => Array(k).fill(L[i]))), real = c.map((k, i) => [k, L[i]]).filter(x => x[0]);
+  return { q: `Um nó de uma árvore tem exemplos destas classes: **${ex.join(', ')}**.\nQual é a entropia do nó, em bits?`,
+    res: gOne('H', h, [[h * Math.LN2, 'Usaste ln: a entropia em bits usa log₂.'], [h * Math.log10(2), 'Usaste log₁₀: a entropia em bits usa log₂.'], [1 - gSum(c.map(x => (x / n) ** 2)), 'Isso é o índice de Gini, não a entropia.'], ...(real.length > 1 ? [[-h, 'A entropia nunca é negativa: falta o menos da fórmula.']] : [[1, 'Só com uma classe não há incerteza nenhuma.']])]),
+    e: real.length === 1 ? 'Todos os exemplos são da mesma classe: não há incerteza, H = **0**.'
+      : `**1. Frequências:** ${real.map(([k, l]) => `${l}: ${k}/${n}`).join(', ')}.\n**2. Entropia:** H = −Σ p·log₂p = **${R.num(h)}** bits.${new Set(c).size === 1 ? `\nCom ${c.length} classes em partes iguais, H = log₂${c.length}, que é o máximo.` : ''}` }; };
+const gtIG = R => { const k = R.until(() => { const V = R.chance(0.7) ? ['a', 'b'] : ['a', 'b', 'c']; return { V, r: Array.from({ length: 6 }, () => [R.pick(V), R.pick(['+', '−'])]) }; },
+    y => { const b = y.V.map(v => ['+', '−'].map(c => y.r.filter(x => x[0] === v && x[1] === c).length)), t = ['+', '−'].map(c => y.r.filter(x => x[1] === c).length), g = gH(t) - gSum(b.map(x => gSum(x) / 6 * gH(x))); y.b = b; y.t = t; return b.every(x => gSum(x)) && Math.min(...t) >= 2 && g > 0.08 && b.some(x => x[0] && x[1]); });
+  const h = gH(k.t), rem = gSum(k.b.map(x => gSum(x) / 6 * gH(x))), g = h - rem;
+  return { q: `Qual é o ganho de informação do atributo **y**?\n${G_HTAB}`, d: { tbl: { h: ['', 'y', 'Classe'], r: k.r.map((x, i) => [`x${GS[i]}`, ...x]) } },
+    res: gOne('IG(y)', g, [[rem, 'Isso é a entropia depois de dividir: falta subtraí-la à de antes.'], [h, 'Isso é só a entropia antes de dividir.'], [h - gMean(k.b.map(gH)), 'A média das entropias é pesada pelo tamanho de cada ramo.'], [h - gSum(k.b.map(gH)), 'Cada ramo pesa pelo seu tamanho: falta multiplicar por n/6.'], [-g, 'A ordem é antes menos depois: o ganho nunca é negativo.']]),
+    e: `**1. Antes:** ${gNode(k.t)} → H = ${R.num(h)}.\n**2. Depois:** ${k.V.map((v, i) => `y = ${v}: ${gNode(k.b[i])} → ${R.num(gH(k.b[i]))}`).join('; ')}.\n**3. Ganho:** ${R.num(h)} − (${k.b.map(x => `${gSum(x)}/6·${R.num(gH(x))}`).join(' + ')}) = **${R.num(g)}**.` }; };
+const gtRoot = R => { const k = R.until(() => { const p = R.int(3, 5), n = 8 - p; return { p, n, A: Array.from({ length: 3 }, () => { const a = R.int(0, p), b = R.int(0, n); return [[a, b], [p - a, n - b]]; }) }; },
+    y => { y.g = y.A.map(s => gH([y.p, y.n]) - gSum(s.map(b => gSum(b) / 8 * gH(b)))); const s = [...y.g].sort((a, b) => b - a); return y.A.every(a => a.every(b => gSum(b))) && s[0] - s[1] > 0.12 && s[0] < 0.95; });
+  const a = k.g.indexOf(Math.max(...k.g));
+  return { q: `Um nó com ${gNode([k.p, k.n])} pode ser dividido por três atributos, cada um com dois ramos.\n**Qual é que o ID3 escolhe?** Tenta ver sem fazer as contas todas.`,
+    res: [{ pick: k.A.map((s, i) => `y${GS[i]}: ${s.map(gNode).join(' e ')}`), a, say: `O ID3 escolhe y${GS[a]}.` }],
+    e: `O ID3 escolhe o maior ganho, ou seja, os ramos mais **puros** (com mais exemplos numa só classe).\nGanhos: ${k.g.map((x, i) => `y${GS[i]}: ${i === a ? '**' : ''}${R.num(x)}${i === a ? '**' : ''}`).join('; ')}.` }; };
+
+/* ---------- confusion matrix ---------- */
+const G_MET = { prec: ['precisão', 'TP/(TP + FP)', c => c.tp / (c.tp + c.fp)], rec: ['sensibilidade', 'TP/(TP + FN)', c => c.tp / (c.tp + c.fn)], acc: ['accuracy', '(TP + TN)/total', c => (c.tp + c.tn) / (c.tp + c.tn + c.fp + c.fn)] };
+const G_METE = { prec: 'Isso é a precisão: divide pelos que foram previstos positivos.', rec: 'Isso é a sensibilidade: divide pelos que são mesmo positivos.', acc: 'Isso é a accuracy: conta as duas classes.' };
+const gcLeaf = R => { const k = R.until(() => ({ L: Array.from({ length: 3 }, (_, i) => ({ c: i < 2 ? 'PN'[i] : R.pick(['P', 'N']), ok: R.int(2, 6), ko: R.int(0, 3) })), m: R.pick(['prec', 'rec', 'acc']) }),
+    y => { const s = (c, f) => gSum(y.L.filter(l => l.c === c).map(l => l[f])); y.c = { tp: s('P', 'ok'), fp: s('P', 'ko'), fn: s('N', 'ko'), tn: s('N', 'ok') }; return y.c.fp && y.c.fn && y.c.fp !== y.c.fn; });
+  const [name, f, get] = G_MET[k.m], c = k.c, v = get(c);
+  return { q: `Uma árvore tem 3 folhas, com estes exemplos de treino:\n${k.L.map((l, i) => `• folha ${i + 1}: prevê **${l.c}**, ${l.ok} certos e ${l.ko} errado${l.ko === 1 ? '' : 's'}`).join('\n')}\nCom P como classe positiva, qual é a **${name}** no treino?`,
+    res: gOne(name, v, [...Object.keys(G_MET).filter(m => m !== k.m).map(m => [G_MET[m][2](c), G_METE[m]]), [c.tn / (c.tn + c.fp), 'Isso é a especificidade, a taxa de acerto nos negativos.']]),
+    e: `**1. Contar:** folha que prevê P: certos são TP, errados são FP. Folha que prevê N: certos são TN, errados são FN.\nTP = ${c.tp}, FP = ${c.fp}, TN = ${c.tn}, FN = ${c.fn}.\n**2. ${name[0].toUpperCase() + name.slice(1)}** = ${f} = **${R.num(v)}**.` }; };
+const gcMulti = R => { const k = R.until(() => ({ M: Array.from({ length: 3 }, (_, i) => Array.from({ length: 3 }, (_, j) => i === j ? R.int(3, 9) : R.int(0, 4))), c: R.int(0, 2), pr: R.chance(0.5), m: R.pick(['prec', 'rec']) }),
+    y => { y.row = gSum(y.M[y.c]); y.col = gSum(y.M.map(r => r[y.c])); return y.row !== y.col && y.row > y.M[y.c][y.c] && y.col > y.M[y.c][y.c]; });
+  const L = ['A', 'B', 'C'], hit = k.M[k.c][k.c], byRow = (k.m === 'prec') === k.pr, d = byRow ? k.row : k.col, o = byRow ? k.col : k.row, all = gSum(k.M.flat()), name = k.m === 'prec' ? 'precisão' : 'sensibilidade';
+  const line = byRow ? k.M[k.c] : k.M.map(r => r[k.c]);
+  return { q: `Qual é a **${name} da classe ${L[k.c]}**?`, d: { tbl: { h: [k.pr ? 'Previsto \\ Real' : 'Real \\ Previsto', ...L], r: k.M.map((r, i) => [L[i], ...r.map(String)]) } },
+    res: gOne(name, hit / d, [[hit / o, `Somaste na direção errada: ${k.m === 'prec' ? 'a precisão divide pelos previstos' : 'a sensibilidade divide pelos reais'} ${L[k.c]}. Vê o que está nas linhas.`], [gSum(k.M.map((r, i) => r[i])) / all, 'Isso é a accuracy, com as três classes.'], [hit / all, `Divide só pelos ${k.m === 'prec' ? 'previstos' : 'reais'} ${L[k.c]}, não por todos.`]]),
+    e: `**1. Orientação:** as linhas são o ${k.pr ? 'previsto' : 'real'}.\n**2.** A ${name} divide os ${L[k.c]} acertados por todos os que ${k.m === 'prec' ? 'foram previstos' : 'são mesmo'} ${L[k.c]}, que estão na ${byRow ? 'linha' : 'coluna'} ${L[k.c]}: ${line.join(' + ')} = ${d}.\n${hit}/${d} = **${R.num(hit / d)}**.` }; };
+const gcBack = R => { const k = R.until(() => ({ P: R.pick([10, 20, 40, 50]), N: R.pick([30, 50, 60, 80]), r: R.pick([0.5, 0.6, 0.8, 0.9]), p: R.pick([0.5, 0.6, 0.75, 0.8, 0.9]), fp: R.chance(0.65) }),
+    y => { y.tp = y.P * y.r; y.pp = y.tp / y.p; y.FP = y.pp - y.tp; const int = v => Math.abs(v - Math.round(v)) < 1e-9; return int(y.tp) && int(y.pp) && y.FP > 0 && y.FP < y.N; });
+  const fn = k.P - k.tp, tn = k.N - k.FP;
+  return { q: `Num teste com **${k.P} positivos** e **${k.N} negativos**, um classificador teve sensibilidade ${R.num(k.r)} e precisão ${R.num(k.p)}.\nQuantos ${k.fp ? '**falsos positivos**' : '**verdadeiros negativos**'} houve?`,
+    res: gOne(k.fp ? 'FP' : 'TN', k.fp ? k.FP : tn, [[k.pp, 'Esses são todos os que previu positivos: falta tirar os certos.'], [fn, 'Esses são os falsos negativos: os positivos que escaparam.'], [k.fp ? tn : k.FP, k.fp ? 'Esses são os verdadeiros negativos.' : 'Esses são os falsos positivos: os outros negativos é que estão certos.'], [k.tp, 'Esses são os verdadeiros positivos.']]),
+    e: `**1. Sensibilidade:** TP = ${R.num(k.r)}·${k.P} = ${R.num(k.tp)}.\n**2. Precisão:** TP/(TP + FP) = ${R.num(k.p)}, logo previu ${R.num(k.tp)}/${R.num(k.p)} = ${R.num(k.pp)} positivos.\n**3.** FP = ${R.num(k.pp)} − ${R.num(k.tp)} = ${k.fp ? `**${R.num(k.FP)}**` : `${R.num(k.FP)}, e TN = ${k.N} − ${R.num(k.FP)} = **${R.num(tn)}**`}.` }; };
+
+/* ---------- Bayes ---------- */
+const gbNaive = R => { const k = R.until(() => { const A = R.int(3, 8), B = R.int(3, 8); return { A, B, a: [R.int(1, A - 1), R.int(1, A - 1)], b: [R.int(1, B - 1), R.int(1, B - 1)], x: [1, R.int(0, 1)] }; }, y => { const f = (m, n) => m.reduce((a, v, i) => a * (y.x[i] ? v : n - v) / n, n), a = f(y.a, y.A), b = f(y.b, y.B), p = a / (a + b); return y.A !== y.B && p > 0.08 && p < 0.92; });
+  const n = k.A + k.B, ca = k.a.map((v, i) => k.x[i] ? v : k.A - v), cb = k.b.map((v, i) => k.x[i] ? v : k.B - v), la = ca[0] * ca[1] / k.A ** 2, lb = cb[0] * cb[1] / k.B ** 2, ja = k.A / n * la, jb = k.B / n * lb, p = ja / (ja + jb);
+  return { q: `Treino com **${k.A} exemplos de A** e **${k.B} de B**, e dois atributos binários. A tabela conta os que têm 1.\nCom Naive Bayes, quanto vale **p(A | x)** para x = (${k.x.join('; ')})?`,
+    d: { tbl: { h: ['Exemplos com', 'y₁ = 1', 'y₂ = 1'], r: [[`A (${k.A})`, ...k.a.map(String)], [`B (${k.B})`, ...k.b.map(String)]] } },
+    res: gOne('p(A | x)', p, [[ja, 'Isso é p(A)·p(x | A): falta dividir pela soma das duas classes.'], [la / (la + lb), 'Faltaram os priors p(A) e p(B).'], [1 - p, 'Isso é p(B | x).'], [la, 'Isso é a verosimilhança p(x | A).'], ...(k.x[1] ? [] : [[(() => { const u = k.A / n * k.a[0] * k.a[1] / k.A ** 2, v = k.B / n * k.b[0] * k.b[1] / k.B ** 2; return u / (u + v); })(), 'Em y₂ o valor é 0, e a tabela conta os que têm 1: usa os restantes.']])]),
+    e: `**1. Classe A:** p(A)·p(y₁|A)·p(y₂|A) = ${k.A}/${n}·${ca[0]}/${k.A}·${ca[1]}/${k.A} = ${R.num(ja)}.\n**2. Classe B:** ${k.B}/${n}·${cb[0]}/${k.B}·${cb[1]}/${k.B} = ${R.num(jb)}.\n**3. Normalizar:** ${R.num(ja)}/(${R.num(ja)} + ${R.num(jb)}) = **${R.num(p)}**, logo a classe é ${p > 0.5 ? 'A' : 'B'}.` }; };
+const gbJoint = R => { const k = R.until(() => ({ r: Array.from({ length: 7 }, () => [R.int(0, 1), R.int(0, 1), R.pick(['A', 'B'])]), x: [R.int(0, 1), R.int(0, 1)] }),
+    y => { const A = y.r.filter(v => v[2] === 'A'), eq = v => v[0] === y.x[0] && v[1] === y.x[1]; y.nA = A.length; y.h = A.filter(eq).length; y.all = y.r.filter(eq).length; y.nb = A.filter(v => v[0] === y.x[0]).length * A.filter(v => v[1] === y.x[1]).length / y.nA ** 2;
+      return y.nA >= 3 && y.nA <= 5 && y.h >= 1 && y.h < y.nA && y.all > y.h && Math.abs(y.nb - y.h / y.nA) > 0.04; });
+  const p = k.h / k.nA;
+  return { q: `**Sem assumir independência** entre os atributos, quanto vale **p(x | A)** para x = (${k.x.join('; ')})?`, d: { tbl: { h: ['', 'y₁', 'y₂', 'Classe'], r: k.r.map((v, i) => [`x${GS[i]}`, ...v.map(String)]) } },
+    res: gOne('p(x | A)', p, [[k.nb, 'Multiplicaste os atributos um a um: isso é Naive Bayes, que assume independência.'], [k.h / 7, 'Divide só pelos exemplos de A, não por todos.'], [k.h / k.all, 'Isso é p(A | x): divide pelos exemplos de A, não pelos que têm este x.']]),
+    e: `Sem independência conta-se o par **inteiro**, dentro da classe.\nHá ${k.nA} exemplos de A, e ${k.h} ${k.h === 1 ? 'tem' : 'têm'} exatamente (${k.x.join('; ')}): ${k.h}/${k.nA} = **${R.num(p)}**.\nCom Naive Bayes daria ${R.num(k.nb)}.` }; };
+const gbTest = R => { const at = y => { const u = y.pos ? y.s : 1 - y.s, v = y.pos ? y.f : 1 - y.f, j = y.d * u, o = (1 - y.d) * v; return { u, v, j, o, p: j / (j + o) }; };
+  // an answer close to 0 or 1 would be right without working it out
+  const k = R.until(() => ({ d: R.pick([1, 2, 3, 5, 8, 10, 15, 20, 30, 40]) / 100, s: R.pick([70, 80, 85, 90, 95, 99]) / 100, f: R.pick([2, 5, 10, 15, 20, 30]) / 100, pos: R.chance(0.7) }), y => { const p = at(y).p; return p > 0.05 && p < 0.95; });
+  const { d, s, f, pos } = k, { u, v, j, o, p } = at(k), pc = x => `${R.num(x * 100)}%`;
+  return { q: `Uma doença afeta **${pc(d)}** das pessoas. O teste dá positivo em **${pc(s)}** dos doentes e em **${pc(f)}** dos saudáveis.\nQual é a probabilidade de estar doente com um teste **${pos ? 'positivo' : 'negativo'}**?`,
+    res: gOne('p(doente)', p, [[u, `Isso é p(${pos ? '+' : '−'} | doente), ao contrário do que se pede.`], [u / (u + v), 'Faltou a frequência da doença (o prior).'], [j, 'Isso é p(doente e este resultado): falta dividir por todos os que o têm.'], [1 - p, 'Isso é a probabilidade de estar saudável.']]),
+    e: `**1. Doente e ${pos ? 'positivo' : 'negativo'}:** ${R.num(d)}·${R.num(u)} = ${R.num(j, 4)}.\n**2. Saudável e ${pos ? 'positivo' : 'negativo'}:** ${R.num(1 - d)}·${R.num(v)} = ${R.num(o, 4)}.\n**3. Dividir:** ${R.num(j, 4)}/(${R.num(j, 4)} + ${R.num(o, 4)}) = **${R.num(p)}**.` }; };
+
+/* ---------- kNN: five points at five different whole distances, so no tie ever decides ---------- */
+const G_OFF = { 1: [[1, 0], [0, 1]], 2: [[2, 0], [0, 2]], 3: [[3, 0], [0, 3]], 4: [[4, 0], [0, 4]], 5: [[3, 4], [4, 3]] };
+const gkPts = R => { const x = [R.int(-1, 3), R.int(-1, 3)], P = gShuf(R, [1, 2, 3, 4, 5]).map(d => { const o = R.pick(G_OFF[d]), s = [R.pick([1, -1]), R.pick([1, -1])]; return { d, y: o.map((v, i) => x[i] + s[i] * v) }; }); return { x, P }; };
+const gkTbl = (R, P, h, f) => ({ tbl: { h: ['', 'y₁', 'y₂', h], r: P.map((p, i) => [`x${GS[i]}`, ...p.y.map(v => R.num(v)), f(p)]) } });
+const gkVote = R => { const k = gkPts(R); R.until(() => { k.P.forEach(p => { p.c = R.pick(['A', 'B']); }); return k; }, y => { const n = y.P.filter(p => p.d <= 3).map(p => p.c); return n.includes('A') && n.includes('B'); });
+  const N = k.P.filter(p => p.d <= 3).sort((a, b) => a.d - b.d), s = c => gSum(N.filter(p => p.c === c).map(p => 1 / p.d)), v = [s('A'), s('B')], cnt = c => N.filter(p => p.c === c).length, w = c => gSum(N.filter(p => p.c === c).map(p => p.d));
+  return { q: `kNN com **k = 3**, distância euclidiana e votos com peso **1/d**.\nPara **x = ${R.vec(k.x)}**, quantos votos tem cada classe, pela ordem (A; B)?`, d: gkTbl(R, k.P, 'Classe', p => p.c),
+    res: gOne('votos', v, [[[cnt('A'), cnt('B')], 'Isso é com pesos uniformes: cada voto vale 1/d.'], [[w('A'), w('B')], 'O peso é 1/d, não d: os mais próximos contam mais.'], [[s('B'), s('A')], 'Trocaste a ordem: primeiro A, depois B.'], [['A', 'B'].map(c => gSum(k.P.filter(p => p.c === c).map(p => 1 / p.d))), 'Só votam os 3 mais próximos, não os 5.']]),
+    e: `**1. Os 3 mais próximos:** ${N.map(p => `x${GS[k.P.indexOf(p)]} (d = ${p.d}, ${p.c})`).join(', ')}.\n**2. Somar 1/d:** A = ${R.num(v[0])}, B = ${R.num(v[1])} → **${R.vec(v)}**, ${Math.abs(v[0] - v[1]) < 1e-9 ? 'um empate' : `ganha ${v[0] > v[1] ? 'A' : 'B'}`}.` }; };
+const gkReg = R => { const k = gkPts(R), med = R.chance(0.5); R.until(() => { k.P.forEach(p => { p.z = R.int(0, 9); }); return k; }, y => { const z = y.P.filter(p => p.d <= 3).map(p => p.z).sort((a, b) => a - b); return new Set(z).size === 3 && Math.abs(gMean(z) - z[1]) > 0.1; });
+  const N = k.P.filter(p => p.d <= 3).sort((a, b) => a.d - b.d), z = N.map(p => p.z), m = [...z].sort((a, b) => a - b)[1], v = med ? m : gMean(z), all = k.P.map(p => p.z).sort((a, b) => a - b);
+  return { q: `kNN para regressão com **k = 3**, distância euclidiana e a **${med ? 'mediana' : 'média'}** dos vizinhos.\nQue valor prevê para **x = ${R.vec(k.x)}**?`, d: gkTbl(R, k.P, 'z', p => R.num(p.z)),
+    res: gOne('ẑ', v, [[med ? gMean(z) : m, med ? 'Isso é a média: pede-se a mediana, o valor do meio.' : 'Isso é a mediana: pede-se a média.'], [med ? all[2] : gMean(all), 'Só contam os 3 mais próximos, não os 5.'], [z[0], 'Isso é só o vizinho mais próximo (k = 1).']]),
+    e: `**1. Os 3 mais próximos:** ${N.map(p => `x${GS[k.P.indexOf(p)]} (d = ${p.d}, z = ${p.z})`).join(', ')}.\n**2. ${med ? 'Mediana' : 'Média'}** de ${z.join('; ')}: **${R.num(v)}**.` }; };
+const gkHam = R => { const k = R.until(() => ({ x: [0, 1, 2, 3].map(() => R.int(0, 1)), P: Array.from({ length: 5 }, () => ({ b: [0, 1, 2, 3].map(() => R.int(0, 1)), z: R.int(0, 9) })) }),
+    y => { y.P.forEach(p => { p.d = p.b.filter((v, i) => v !== y.x[i]).length; }); const s = [...y.P].sort((a, b) => a.d - b.d); y.N = s.slice(0, 3); return s[2].d < s[3].d && Math.abs(gMean(y.N.map(p => p.z)) - gMean(y.P.map(p => p.z))) > 0.1 && new Set(y.P.map(p => p.b.join(''))).size === 5; });
+  const z = k.N.map(p => p.z), v = gMean(z);
+  return { q: `kNN para regressão com **k = 3**, distância de **Hamming** e a média dos vizinhos.\nQue valor prevê para **x = (${k.x.join('; ')})**?`, d: { tbl: { h: ['', 'y₁', 'y₂', 'y₃', 'y₄', 'z'], r: k.P.map((p, i) => [`x${GS[i]}`, ...p.b.map(String), String(p.z)]) } },
+    res: gOne('ẑ', v, [[gMean(k.P.map(p => p.z)), 'Só contam os 3 mais próximos, não os 5.'], [gMean([...k.P].sort((a, b) => b.d - a.d).slice(0, 3).map(p => p.z)), 'Usaste os 3 mais afastados: a distância de Hamming conta as posições diferentes.']]),
+    e: `**1. Hamming** (posições diferentes): ${k.P.map((p, i) => `x${GS[i]}: ${p.d}`).join(', ')}.\n**2. Média** dos 3 mais próximos, ${k.N.map(p => `x${GS[k.P.indexOf(p)]}`).join(', ')}: (${z.join(' + ')})/3 = **${R.num(v)}**.` }; };
+
+/* ---------- regression with basis functions ---------- */
+const G_NORM = { l1: ['‖x‖₁', 'a soma dos valores absolutos', x => Math.abs(x[0]) + Math.abs(x[1])], l2: ['‖x‖₂', 'o comprimento √(x₁² + x₂²)', x => Math.hypot(...x)], li: ['‖x‖∞', 'o maior valor absoluto', x => Math.max(Math.abs(x[0]), Math.abs(x[1]))] };
+const grX = (R, n) => { const s = () => R.pick([1, -1]); return n === 'l2' ? gShuf(R, R.pick([[3, 4], [3, 4], [0, 2], [0, 3], [0, 4], [6, 8], [0, 5], [5, 12]])).map(v => v * s() + 0) : R.until(() => [R.int(-6, 6), R.int(-6, 6)], x => x[0] && x[1]); };
+const grRow = R => { const n = R.pick(['l1', 'l2', 'li']), x = grX(R, n), [t, why, f] = G_NORM[n], u = f(x), row = v => [1, v, v * v];
+  return { q: `Regressão polinomial de grau 2 com **φ(x) = ${t}**.\nQual é a linha da matriz de design Φ para **x = ${R.vec(x)}**?`,
+    res: gOne('linha', row(u), [...Object.keys(G_NORM).filter(m => m !== n).map(m => [row(G_NORM[m][2](x)), `Usaste ${G_NORM[m][0]}, e aqui é ${t}: ${why}.`]), [[1, x[0], x[1]], 'Primeiro transforma-se x num só número, com φ.'], [[1, u, 2 * u], 'A última coluna é φ ao quadrado, não 2φ.']]),
+    e: `**1. φ(x)** = ${t} = ${R.num(u)}: é ${why}.\n**2. Linha:** [1, φ, φ²] = **${R.vec(row(u))}**. O 1 é do bias.` }; };
+const grPred = R => { const n = R.pick(['l1', 'l2', 'li']), k = R.until(() => ({ x: grX(R, n), w: [R.nz(-4, 4), R.nz(-2, 2), R.pick([-1, -0.5, 0.5, 1])] }), y => G_NORM[n][2](y.x) <= 5), [t, why, f] = G_NORM[n], g = u => k.w[0] + k.w[1] * u + k.w[2] * u * u, u = f(k.x);
+  return { q: `Modelo ŷ = w₀ + w₁φ + w₂φ², com **φ(x) = ${t}** e **w = ${R.vec(k.w)}**.\nQue valor prevê para **x = ${R.vec(k.x)}**?`,
+    res: gOne('ŷ', g(u), [...Object.keys(G_NORM).filter(m => m !== n).map(m => [g(G_NORM[m][2](k.x)), `Usaste ${G_NORM[m][0]}, e aqui é ${t}: ${why}.`]), [g(u) - k.w[0], 'Faltou somar o bias w₀.'], [k.w[0] + (k.w[1] + k.w[2]) * u, 'O último termo leva φ ao quadrado.']]),
+    e: `**1. φ(x)** = ${t} = ${R.num(u)}: é ${why}.\n**2. Prever:** ${R.num(k.w[0])} + ${R.par(k.w[1])}·${R.num(u)} + ${R.par(k.w[2])}·${R.num(u)}² = **${R.num(g(u))}**.` }; };
+const grErr = R => { const mae = R.chance(0.4), k = R.until(() => ({ w: [R.int(-2, 3), R.nz(-2, 2)], x: gShuf(R, [0, 1, 2, 3, 4]).slice(0, 3), e: [R.int(-3, 3), R.int(-3, 3), R.int(-3, 3)] }), y => { const a = y.e.map(Math.abs); return new Set(a).size > 1 && Math.max(...a) >= 2; });
+  const y = k.x.map(x => k.w[0] + k.w[1] * x), t = y.map((v, i) => v + k.e[i]), ab = gMean(k.e.map(Math.abs)), ms = gMean(k.e.map(v => v * v)), rm = Math.sqrt(ms), v = mae ? ab : rm;
+  return { q: `Modelo **ŷ = ${R.num(k.w[0])} ${k.w[1] < 0 ? '−' : '+'} ${Math.abs(k.w[1]) === 1 ? '' : Math.abs(k.w[1])}x**. Qual é o **${mae ? 'MAE' : 'RMSE'}** nestes exemplos?`, d: { tbl: { h: ['x', 't'], r: k.x.map((x, i) => [R.num(x), R.num(t[i])]) } },
+    res: gOne(mae ? 'MAE' : 'RMSE', v, [[mae ? rm : ab, mae ? 'Isso é o RMSE: no MAE somam-se os valores absolutos, sem quadrados.' : 'Isso é o MAE: no RMSE os erros vão ao quadrado, e no fim tira-se a raiz.'], [ms, 'Isso é o MSE.'], [gMean(k.e), 'Os erros não se podem cancelar: usa o valor absoluto ou o quadrado.'], [mae ? 3 * ab : Math.sqrt(3 * ms), 'Faltou dividir pelo número de exemplos.']]),
+    e: `**1. Previsões:** ${y.map(v_ => R.num(v_)).join('; ')}.\n**2. Erros t − ŷ:** ${k.e.map(v_ => R.num(v_)).join('; ')}.\n**3. ${mae ? 'MAE' : 'RMSE'}** = ${mae ? `(${k.e.map(v_ => Math.abs(v_)).join(' + ')})/3` : `√((${k.e.map(v_ => v_ * v_).join(' + ')})/3)`} = **${R.num(v)}**.` }; };
+const grLs = R => { const k = R.until(() => ({ x: gShuf(R, [-1, 0, 1, 2, 3, 4]).slice(0, 3), w: [R.int(-4, 6) / 2, R.nz(-4, 4) / 2] }), y => y.w[0] !== y.w[1] && y.w[0]), n = 3, a = gSum(k.x), b = gSum(k.x.map(v => v * v)), det = n * b - a * a, r = [n * k.w[0] + a * k.w[1], a * k.w[0] + b * k.w[1]];
+  return { q: `Numa regressão y = w₀ + w₁x obtiveste **ΦᵀΦ = ${gMat([[n, a], [a, b]], R)}** e **Φᵀt = ${R.vec(r)}**.\nQuais são os pesos de mínimos quadrados, (w₀; w₁)?`,
+    res: gOne('w', k.w, [[[k.w[1], k.w[0]], 'Trocaste a ordem: primeiro w₀, o bias.'], [[b * r[0] / det, n * r[1] / det], 'Na inversa, os elementos fora da diagonal também contam.'], [[(b * r[0] + a * r[1]) / det, (a * r[0] + n * r[1]) / det], 'Na inversa 2 × 2, os elementos fora da diagonal trocam de sinal.'], [k.w.map(v => v * det), 'Faltou dividir pelo determinante.']]),
+    e: `**1. Fórmula:** w = (ΦᵀΦ)⁻¹Φᵀt.\n**2. Inversa:** det = ${n}·${b} − ${R.par(a)}² = ${det}, e (ΦᵀΦ)⁻¹ = (1/${det})·${gMat([[b, -a], [-a, n]], R)}.\n**3. Multiplicar:** w = (1/${det})·(${b}·${R.par(r[0])} + ${R.par(-a)}·${R.par(r[1])}; ${R.par(-a)}·${R.par(r[0])} + ${n}·${R.par(r[1])}) = **${R.vec(k.w)}**.` }; };
+
+STUDY.grinds('ml', [
+  { id: 'ig', skill: 'dt-gain', name: 'ganho de informação', vars: [{ id: 'h', label: 'Entropia de um nó', gen: gtH }, { id: 'ig', label: 'Ganho de um atributo', gen: gtIG }, { id: 'root', label: 'Escolher o atributo', gen: gtRoot }] },
+  { id: 'cm', skill: 'ev-cm', name: 'matriz de confusão', vars: [{ id: 'leaf', label: 'A partir de uma árvore', gen: gcLeaf }, { id: 'multi', label: 'Com três classes', gen: gcMulti }, { id: 'back', label: 'Ao contrário', gen: gcBack }] },
+  { id: 'bay', skill: 'bay', name: 'Bayes', vars: [{ id: 'nb', label: 'Naive Bayes', gen: gbNaive }, { id: 'joint', label: 'Sem independência', gen: gbJoint }, { id: 'test', label: 'Teste e doença', gen: gbTest }] },
+  { id: 'knn', skill: 'knn', name: 'kNN', vars: [{ id: 'vote', label: 'Votos com peso', gen: gkVote }, { id: 'reg', label: 'Prever um valor', gen: gkReg }, { id: 'ham', label: 'Distância de Hamming', gen: gkHam }] },
+  { id: 'lr', skill: 'lr-fit', name: 'regressão com funções base', vars: [{ id: 'row', label: 'Linha da matriz de design', gen: grRow }, { id: 'pred', label: 'Prever', gen: grPred }, { id: 'err', label: 'Erro de treino', gen: grErr }, { id: 'ls', label: 'Pesos de mínimos quadrados', gen: grLs }] },
+]);
+
+/* --- courses/ml/grind-nets.js --- */
+/* ===== GRIND MODE: perceptron, logistic regression and neural networks =====
+   Same rules and helpers as grind.js and grind-trees.js. A whole network belongs to the key problem: here, one value of it. */
+
+/* ---------- Rosenblatt ---------- */
+const gpSign = n => n >= 0 ? 1 : -1;
+const gpStep = (w, x, t, eta) => { const o = gpSign(gSum(w.map((v, i) => v * x[i]))); return w.map((v, i) => v + eta * (t - o) * x[i]); };
+const gpNetT = (w, x, R) => `${R.num(w[0])} + ${w.slice(1).map((v, i) => `${R.par(v)}·${R.par(x[i + 1])}`).join(' + ')} = ${R.num(gSum(w.map((v, i) => v * x[i])))}`;
+const gpOne = R => {
+  const hit = R.chance(0.3), k = R.until(() => ({ w: [R.nz(-2, 2), R.nz(-2, 2), R.nz(-2, 2)], x: [1, R.nz(-3, 3), R.nz(-3, 3)], t: R.pick([1, -1]), eta: R.pick([0.1, 0.5, 1]) }),
+    y => { y.n = gSum(y.w.map((v, i) => v * y.x[i])); return y.n !== 0 && (gpSign(y.n) === y.t) === hit; });
+  const o = gpSign(k.n), nw = gpStep(k.w, k.x, k.t, k.eta), mv = (c, b = 1) => k.w.map((v, i) => v + c * k.eta * (i ? 1 : b) * k.x[i]);
+  return { q: `Perceptrão com o = sinal(wᵀx), **w = ${R.vec(k.w)}** com o bias primeiro, e **η = ${R.num(k.eta)}**.\nComo ficam os pesos, com a regra de Rosenblatt, depois de **x = ${R.vec(k.x.slice(1))}** com alvo **t = ${R.num(k.t)}**?`,
+    res: gOne('w novo', nw, hit ? [[mv(k.t), 'O exemplo já está bem classificado: os pesos só mudam quando erra.'], [mv(2 * k.t), 'O exemplo já está bem classificado: os pesos só mudam quando erra.']]
+      : [[mv(k.t), `A diferença t − o é ${R.num(k.t - o)}, não ${R.num(k.t)}: a saída era ${R.num(o)}.`], [mv(-2 * k.t), 'Sinal trocado: soma-se η(t − o)x.'], [k.w, 'O exemplo está mal classificado: os pesos têm de mudar.'], [mv(2 * k.t, 0), 'O bias também se atualiza, com x₀ = 1.']]),
+    e: `**1. Saída:** net = ${gpNetT(k.w, k.x, R)} → o = ${R.num(o)}.\n` + (hit ? `**2.** Acertou (o = t), por isso t − o = 0 e os pesos não mudam: **${R.vec(nw)}**.`
+      : `**2. Errou:** t − o = ${R.num(k.t)} − ${R.par(o)} = ${R.num(k.t - o)}.\n**3. Atualizar:** ${R.vec(k.w)} + ${R.num(k.eta)}·${R.par(k.t - o)}·${R.vec(k.x)} = **${R.vec(nw)}**.`) };
+};
+const gpLine = R => {
+  const k = R.until(() => ({ w: [R.nz(-6, 6), R.nz(-3, 3), R.nz(-2, 2)], a: R.nz(-3, 3) }), y => { y.b = -(y.w[0] + y.w[1] * y.a) / y.w[2]; return Number.isInteger(y.b * 2) && Math.abs(y.b) <= 8 && y.b !== 0; });
+  const s = k.w[0] + k.w[1] * k.a;
+  return { q: `Um perceptrão aprendeu **w = ${R.vec(k.w)}**, com o bias primeiro.\nEm que valor de x₂ passa a fronteira de decisão quando **x₁ = ${R.num(k.a)}**?`,
+    res: gOne('x₂', k.b, [[-k.b, 'Sinal trocado: ao passar para o outro lado, os termos mudam de sinal.'], [-(k.w[1] * k.a) / k.w[2], 'Faltou o bias w₀.'], [-s, 'Faltou dividir por w₂.']]),
+    e: `A fronteira é onde net = 0: w₀ + w₁x₁ + w₂x₂ = 0.\n**1.** ${R.num(k.w[0])} + ${R.par(k.w[1])}·${R.par(k.a)} + ${R.par(k.w[2])}·x₂ = 0.\n**2.** x₂ = −${R.par(s)}/${R.par(k.w[2])} = **${R.num(k.b)}**.` };
+};
+const gpTwo = R => {
+  const net = (w, x) => w[0] + w[1] * x[1];
+  const k = R.until(() => ({ w: [R.int(-2, 2), R.nz(-2, 2)], X: [[1, R.nz(-3, 3)], [1, R.nz(-3, 3)]], T: [R.pick([1, -1]), R.pick([1, -1])], eta: R.pick([0.5, 1]) }),
+    y => { y.a = gpStep(y.w, y.X[0], y.T[0], y.eta); y.b = gpStep(y.a, y.X[1], y.T[1], y.eta); return y.X[0][1] !== y.X[1][1] && net(y.w, y.X[0]) && net(y.w, y.X[1]) && net(y.a, y.X[1]) && y.a.join() !== y.w.join(); });
+  const o1 = gpSign(net(k.w, k.X[0])), n2 = net(k.a, k.X[1]), o2 = gpSign(n2), old = gpStep(k.w, k.X[1], k.T[1], k.eta);
+  return { q: `Perceptrão com uma entrada, o = sinal(w₀ + w₁x), **w = ${R.vec(k.w)}** e **η = ${R.num(k.eta)}**.\nComo ficam os pesos depois de uma época com **x = ${R.num(k.X[0][1])}** (t = ${R.num(k.T[0])}) e depois **x = ${R.num(k.X[1][1])}** (t = ${R.num(k.T[1])})?`,
+    res: gOne('w final', k.b, [[k.a, 'Isso é só depois do 1.º exemplo: falta ver o 2.º.'], [k.a.map((v, i) => v + old[i] - k.w[i]), 'O 2.º exemplo já se testa com os pesos novos, não com os iniciais.'], [k.w, 'O 1.º exemplo está mal classificado: os pesos têm de mudar.']]),
+    e: `**1. x = ${R.num(k.X[0][1])}:** net = ${R.num(net(k.w, k.X[0]))} → o = ${R.num(o1)}, errou. w = ${R.vec(k.w)} + ${R.num(k.eta)}·${R.par(k.T[0] - o1)}·${R.vec(k.X[0])} = ${R.vec(k.a)}.\n**2. x = ${R.num(k.X[1][1])}**, já com estes pesos: net = ${R.num(n2)} → o = ${R.num(o2)}, ${o2 === k.T[1] ? 'acertou: não muda' : 'errou: atualiza outra vez'}. w = **${R.vec(k.b)}**.` };
+};
+
+/* ---------- logistic regression ---------- */
+const G_SIG = 'Usa σ(1) = 0,731; σ(2) = 0,881; σ(3) = 0,953 e σ(−z) = 1 − σ(z).';
+const gsStep = (w, x, t, eta) => { const o = GD_UNIT.sig.f(gdNet(w, x)); return w.map((v, i) => v + eta * (t - o) * x[i]); };
+const glOne = R => {
+  const k = R.until(() => ({ w: [R.nz(-4, 4), R.nz(-3, 3)], x: [1, R.nz(-4, 5)], t: R.int(0, 1), eta: R.pick([0.1, 0.2, 0.5, 1]) }), y => { const n = gdNet(y.w, y.x); return n && Math.abs(n) <= 3 && y.x[1] !== 1 && y.eta * Math.abs(y.t - GD_UNIT.sig.f(n)) >= 0.05; });
+  const n = gdNet(k.w, k.x), o = GD_UNIT.sig.f(n), e = k.t - o, nw = gsStep(k.w, k.x, k.t, k.eta);
+  return { q: `Regressão logística com **entropia cruzada**, p = σ(w₀ + w₁x), **w = ${R.vec(k.w)}** e **η = ${R.num(k.eta)}**.\nComo ficam os pesos depois de uma atualização com **x = ${R.num(k.x[1])}** e **t = ${k.t}**?\n${G_SIG}`,
+    res: gOne('w novo', nw, [[gdStep(k, GD_UNIT.sig), 'Multiplicaste por o(1 − o). Isso é com erro quadrático: na entropia cruzada esse fator corta.'], [k.w.map((v, i) => v - k.eta * e * k.x[i]), 'Sinal trocado: com (t − o), a atualização soma-se.'],
+      [k.w.map((v, i) => v + k.eta * (k.t - n) * k.x[i]), 'Usaste net no lugar de o: falta aplicar a sigmoide.'], [[k.w[0], nw[1]], 'O bias também se atualiza, com x₀ = 1.'], [k.w.map((v, i) => v + e * k.x[i]), 'Faltou a taxa de aprendizagem η.']]),
+    e: `**1. Saída:** net = ${gdNetT(k.w, k.x, R)} → o = σ(${R.num(n)}) = ${R.num(o)}.\n**2. Erro:** t − o = ${R.num(e)}. Com entropia cruzada não há f′: Δw = η(t − o)x.\n**3. Atualizar:** ${R.vec(k.w)} + ${R.num(k.eta)}·${R.par(e)}·${R.vec(k.x)} = **${R.vec(nw)}**.` };
+};
+const glBatch = R => {
+  const k = R.until(() => ({ w: [R.int(-2, 2), R.nz(-2, 2)], X: [[1, R.int(-2, 2)], [1, R.int(-2, 2)]], T: [R.int(0, 1), R.int(0, 1)], eta: R.pick([0.5, 1]) }), y => { const n = y.X.map(x => gdNet(y.w, x)); return y.X[0][1] !== y.X[1][1] && n.every(v => v && Math.abs(v) <= 3); });
+  const n = k.X.map(x => gdNet(k.w, x)), o = n.map(GD_UNIT.sig.f), e = o.map((v, i) => k.T[i] - v), g = [0, 1].map(j => e[0] * k.X[0][j] + e[1] * k.X[1][j]), b = k.w.map((v, j) => v + k.eta * g[j]);
+  return { q: `Regressão logística com entropia cruzada, p = σ(w₀ + w₁x), **w = ${R.vec(k.w)}** e **η = ${R.num(k.eta)}**.\nComo ficam os pesos depois de uma atualização **batch** com **x = ${R.num(k.X[0][1])}** (t = ${k.T[0]}) e **x = ${R.num(k.X[1][1])}** (t = ${k.T[1]})?\n${G_SIG}`,
+    res: gOne('w novo', b, [[gsStep(k.w, k.X[0], k.T[0], k.eta), 'Só contaste o 1.º exemplo: no batch somam-se todos.'], [gsStep(k.w, k.X[1], k.T[1], k.eta), 'Só contaste o 2.º exemplo: no batch somam-se todos.'], [k.w.map((v, j) => v - k.eta * g[j]), 'Sinal trocado: com (t − o), a atualização soma-se.'],
+      [k.w.map((v, j) => v + k.eta * gSum([0, 1].map(i => e[i] * o[i] * (1 - o[i]) * k.X[i][j]))), 'Multiplicaste por o(1 − o): na entropia cruzada esse fator corta.'], [k.w.map((v, j) => v + k.eta * g[j] / 2), 'Aqui soma-se, não se faz a média.']]),
+    e: `**1. Saídas:** net = ${R.num(n[0])} e ${R.num(n[1])} → o = ${R.num(o[0])} e ${R.num(o[1])}; t − o = ${R.num(e[0])} e ${R.num(e[1])}.\n**2. Somar (t − o)·(1; x):** ${R.par(e[0])}·${R.vec(k.X[0])} + ${R.par(e[1])}·${R.vec(k.X[1])} = ${R.vec(g)}.\n**3. Atualizar:** ${R.vec(k.w)} + ${R.num(k.eta)}·${R.vec(g)} = **${R.vec(b)}**.` };
+};
+const G_PROB = [[0.7, 0.2, 0.1], [0.6, 0.3, 0.1], [0.5, 0.3, 0.2], [0.8, 0.1, 0.1], [0.4, 0.4, 0.2], [0.5, 0.4, 0.1]];
+const glSoft = R => {
+  const o = gShuf(R, R.pick(G_PROB)), c = R.int(0, 2), t = [0, 1, 2].map(i => i === c ? 1 : 0), b = [R.int(-1, 1), R.int(-1, 1), R.int(-1, 1)], eta = R.pick([0.1, 0.5, 1]), d = o.map((v, i) => v - t[i]), nb = b.map((v, i) => v - eta * d[i]);
+  return { q: `Saída **softmax** com entropia cruzada: **o = ${R.vec(o)}**, e a classe certa é a **${c + 1}.ª**.\nCom biases **b = ${R.vec(b)}** e **η = ${R.num(eta)}**, como ficam depois de uma atualização?`,
+    res: gOne('b novo', nb, [[b.map((v, i) => v + eta * d[i]), 'Sinal trocado: subtrai-se η(o − t).'], [b.map((v, i) => v - eta * o[i]), 'Faltou subtrair o alvo: δ = o − t.'], [b.map((v, i) => v - eta * d[i] * o[i] * (1 - o[i])), 'Com softmax e entropia cruzada não há f′: δ = o − t.'], [b.map((v, i) => i === c ? nb[i] : v), 'As outras classes também mudam: o δ delas é o − 0.']]),
+    e: `**1. Alvo:** t = ${R.vec(t)}.\n**2. Delta:** δ = o − t = ${R.vec(d)}, que é também o gradiente dos biases.\n**3. Atualizar:** b − η·δ = **${R.vec(nb)}**. A classe certa sobe e as outras descem.` };
+};
+
+/* ---------- forward propagation ---------- */
+const gmMul = (W, x) => W.map(r => gSum(r.map((v, i) => v * x[i])));
+const G_ACT = { relu: ['ReLU', z => Math.max(0, z)], sq: ['f(z) = z²', z => z * z] };
+const gfNet = R => {
+  const k = R.until(() => ({ W: [[R.int(-2, 2), R.int(-2, 2)], [R.int(-2, 2), R.int(-2, 2)]], b: [R.int(-1, 1), R.int(-1, 1)], x: [R.nz(-2, 3), R.nz(-2, 3)], v: [R.nz(-2, 3), R.nz(-2, 3)], c: R.nz(-2, 2), f: R.pick(['relu', 'relu', 'sq']) }),
+    y => { y.z = gmMul(y.W, y.x).map((v, i) => v + y.b[i]); y.a = y.z.map(G_ACT[y.f][1]);
+      return y.W.every(r => r.some(v => v)) && y.b.some(v => v) && y.W[0][1] !== y.W[1][0] && (y.f === 'sq' ? y.z.every(v => v && Math.abs(v) <= 3) : y.z.some(v => v < 0) && y.z.some(v => v > 0)); });
+  const F = G_ACT[k.f][1], out = a => k.v[0] * a[0] + k.v[1] * a[1] + k.c, o = out(k.a), T = gmMul([[k.W[0][0], k.W[1][0]], [k.W[0][1], k.W[1][1]]], k.x).map((v, i) => F(v + k.b[i]));
+  return { q: `Rede 2-2-1 com **${G_ACT[k.f][0]}** na camada escondida e saída linear.\nQuanto é a saída x[2] para **x[0] = ${R.vec(k.x)}**?`,
+    d: [{ mat: [{ n: 'W[1]', v: k.W }, { n: 'b[1]', v: k.b.map(v => [v]) }] }, { mat: [{ n: 'W[2]', v: [k.v] }, { n: 'b[2]', v: [[k.c]] }] }],
+    res: gOne('x[2]', o, [[out(k.z), 'Faltou aplicar a ativação na camada escondida.'], [o - k.c, 'Faltou somar b[2].'], [out(gmMul(k.W, k.x).map(F)), 'Faltou somar b[1].'], [out(T), 'Cada neurónio é uma linha de W[1], não uma coluna.'], [F(o), 'A saída é linear: não leva ativação.']]),
+    e: `**1. Camada escondida:** z[1] = W[1]x[0] + b[1] = ${R.vec(k.z)}.\n**2. Ativação:** x[1] = ${R.vec(k.a)}${k.f === 'relu' ? ' (a ReLU põe os negativos a 0)' : ''}.\n**3. Saída:** ${R.par(k.v[0])}·${R.num(k.a[0])} + ${R.par(k.v[1])}·${R.num(k.a[1])} + ${R.par(k.c)} = **${R.num(o)}**.` };
+};
+const gfDim = R => {
+  const A = R.until(() => { const n = R.int(3, 4); return Array.from({ length: n }, () => R.int(2, 9)); }, a => new Set(a).size === a.length), l = R.int(1, A.length - 1);
+  return { q: `Uma rede tem a arquitetura **${A.join('-')}** (entrada primeiro).\nQual é o tamanho da matriz **W[${l}]**, em (linhas; colunas)?`,
+    res: gOne(`W[${l}]`, [A[l], A[l - 1]], [[[A[l - 1], A[l]], 'Está ao contrário: há uma linha por neurónio e uma coluna por entrada.'], ...(l < A.length - 1 ? [[[A[l + 1], A[l]], `Isso é W[${l + 1}]: a camada 0 é a entrada.`]] : []), ...(l > 1 ? [[[A[l - 1], A[l - 2]], `Isso é W[${l - 1}]: a camada 0 é a entrada.`]] : []),
+      [[A[l], A[l - 1] + 1], 'O bias não é uma coluna de W: está à parte, em b.']]),
+    e: `W[${l}] liga a camada ${l - 1}, com ${A[l - 1]} unidades, à camada ${l}, com ${A[l]}.\nTem uma linha por neurónio e uma coluna por entrada: **(${A[l]}; ${A[l - 1]})**. Só assim W[${l}]·x[${l - 1}] faz sentido.` };
+};
+const gfPar = R => {
+  const A = R.until(() => { const n = R.int(3, 4); return Array.from({ length: n }, () => R.int(1, 8)); }, a => a[0] > 1), L = A.slice(1).map((n, i) => [A[i], n]), w = gSum(L.map(([a, b]) => a * b)), v = gSum(L.map(([a, b]) => (a + 1) * b));
+  return { q: `Quantos parâmetros (pesos e biases) tem uma rede **${A.join('-')}**?`,
+    res: gOne('parâmetros', v, [[w, 'Faltaram os biases: um por neurónio, menos na entrada.'], [w + A.length - 1, 'O bias é um por neurónio, não um por camada.'], [v + A[0], 'A camada de entrada não tem biases.'], [gSum(L.map(([a, b]) => a * (b + 1))), 'O bias junta-se às entradas de cada neurónio: (entradas + 1)·neurónios.']]),
+    e: `Cada neurónio tem um peso por entrada e um bias: (entradas + 1)·neurónios.\n${L.map(([a, b]) => `(${a} + 1)·${b}`).join(' + ')} = ${L.map(([a, b]) => (a + 1) * b).join(' + ')} = **${v}**.` };
+};
+
+/* ---------- backpropagation ---------- */
+// the output layer: activation, error, f′ as text and as a function of (z, x); null when f′ cancels
+const G_OUT = {
+  soft: ['softmax', 'entropia cruzada', '', null], sigce: ['sigmoide', 'entropia cruzada', '', null],
+  lin: ['linear', 'erro quadrático', 'f′ = 1', () => 1], sig: ['sigmoide', 'erro quadrático', 'f′ = x(1 − x)', (z, a) => a * (1 - a)],
+  tanh: ['tanh', 'erro quadrático', 'f′ = 1 − x²', (z, a) => 1 - a * a], sq: ['f(z) = 2z²', 'erro quadrático', 'f′ = 4z', z => 4 * z],
+};
+const gbOut = R => {
+  const id = R.pick(['soft', 'soft', 'sigce', 'lin', 'sig', 'tanh', 'sq', 'sq']), [act, err, ft, f] = G_OUT[id];
+  const k = R.until(() => {
+    if (id === 'soft') { const p = R.pick([0.1, 0.2, 0.3, 0.6, 0.7, 0.8, 0.9]), c = R.int(0, 1); return { a: [p, 1 - p], t: [1 - c, c] }; }
+    if (id === 'sigce' || id === 'sig') return { a: [R.pick([0.1, 0.3, 0.7, 0.9]), R.pick([0.2, 0.4, 0.5, 0.6, 0.8])], t: [R.int(0, 1), R.int(0, 1)] };
+    if (id === 'tanh') return { a: [R.pick([-0.8, -0.5, 0.5, 0.6]), R.pick([-0.6, -0.4, 0, 0.8])], t: [R.pick([-1, 1]), R.pick([-1, 1])] };
+    if (id === 'sq') { const z = [R.nz(-2, 2), R.nz(-2, 2)]; return { z, a: z.map(v => 2 * v * v), t: [R.int(0, 9), R.int(0, 9)] }; }
+    return { a: [R.int(-3, 5), R.int(-3, 5)], t: [R.int(-3, 5), R.int(-3, 5)] }; }, y => y.a.every((v, i) => Math.abs(v - y.t[i]) > 0.05));
+  const d0 = k.a.map((v, i) => v - k.t[i]), fp = f ? k.a.map((v, i) => f(k.z ? k.z[i] : 0, v)) : [1, 1], d = d0.map((v, i) => v * fp[i]);
+  return { q: `Saída **${act}** com **${err}**${f ? ', E = ½Σ(x − t)²' : ''}.\nA forward deu ${k.z ? `z[2] = ${R.vec(k.z)} e ` : ''}**x[2] = ${R.vec(k.a)}**, e o alvo é **t = ${R.vec(k.t)}**. Quanto é δ[2] = ∂E/∂z[2]?`,
+    res: gOne('δ[2]', d, [...(f ? [[d0, `Faltou multiplicar por f′(z): aqui ${ft}.`]] : [[d0.map((v, i) => v * k.a[i] * (1 - k.a[i])), 'Com entropia cruzada o f′ corta: fica só x − t.']]), [d.map(v => -v), 'Sinal trocado: é x − t.'], [fp.map((v, i) => v * k.a[i]), 'Faltou subtrair o alvo t.']]),
+    e: f ? `Com erro quadrático, δ = (x − t) ⊙ f′(z).\n**1.** x − t = ${R.vec(d0)}.\n**2.** ${ft}: ${R.vec(fp)}.\n**3.** Elemento a elemento: **${R.vec(d)}**.` : `Com ${act} e entropia cruzada, o f′ corta e fica δ = x − t.\n${R.vec(k.a)} − ${R.vec(k.t)} = **${R.vec(d)}**.` };
+};
+const G_HID = { relu: ['ReLU', '1 se z > 0, senão 0', z => z > 0 ? 1 : 0], sig: ['sigmoide', 'x(1 − x)', (z, a) => a * (1 - a)], tanh: ['tanh', '1 − x²', (z, a) => 1 - a * a] };
+const gbHid = R => {
+  const id = R.pick(['relu', 'relu', 'sig', 'tanh']), [act, ft, f] = G_HID[id];
+  const k = R.until(() => ({ W: [[R.int(-2, 3), R.int(-2, 3)], [R.int(-2, 3), R.int(-2, 3)]], d: [R.nz(-4, 4) / 2, R.nz(-4, 4) / 2], z: [R.nz(-3, 3), R.nz(-3, 3)], a: id === 'sig' ? [R.pick([0.5, 0.2, 0.8]), R.pick([0.5, 0.6, 0.9])] : [R.pick([0, 0.5, -0.5]), R.pick([0.6, -0.8, 0])] }),
+    y => { y.g = [0, 1].map(j => y.W[0][j] * y.d[0] + y.W[1][j] * y.d[1]); return y.W[0][1] !== y.W[1][0] && y.g.every(v => v) && (id !== 'relu' || (y.z.some(v => v < 0) && y.z.some(v => v > 0))); });
+  const fp = k.z.map((z, i) => f(z, k.a[i])), v = k.g.map((x, i) => x * fp[i]), wr = gmMul(k.W, k.d);
+  return { q: `Camada escondida com **${act}** e **${id === 'relu' ? `z[1] = ${R.vec(k.z)}` : `x[1] = ${R.vec(k.a)}`}**. Já tens **δ[2] = ${R.vec(k.d)}**.\nQuanto é δ[1]?`, d: { mat: [{ n: 'W[2]', v: k.W }] },
+    res: gOne('δ[1]', v, [[k.g, `Faltou multiplicar por f′(z[1]): na ${act} é ${ft}.`], [wr.map((x, i) => x * fp[i]), 'Para trás usa-se W[2] transposta: cada coluna dá um valor.'], [k.d.map((x, i) => x * fp[i]), 'Faltou propagar pelos pesos: (W[2])ᵀδ[2].']]),
+    e: `δ[1] = (W[2])ᵀδ[2] ⊙ f′(z[1]).\n**1. Para trás:** (W[2])ᵀδ[2] = (${[0, 1].map(j => `${R.par(k.W[0][j])}·${R.par(k.d[0])} + ${R.par(k.W[1][j])}·${R.par(k.d[1])}`).join('; ')}) = ${R.vec(k.g)}.\n**2. f′(z[1])** (${ft}): ${R.vec(fp)}.\n**3.** Elemento a elemento: **${R.vec(v)}**.` };
+};
+const gbUpd = R => {
+  const k = R.until(() => ({ w: [[R.int(-2, 2), R.int(-2, 2)], [R.int(-2, 2), R.int(-2, 2)]], d: [R.nz(-4, 4) / 2, R.nz(-4, 4) / 2], a: [R.int(0, 3), R.int(1, 3)], eta: R.pick([0.1, 0.5]), r: R.int(0, 1) }), y => Math.abs(y.d[0]) !== Math.abs(y.d[1]) && y.a[0] !== y.a[1]);
+  const w = k.w[k.r], d = k.d[k.r], go = (c, u) => w.map((v, i) => v + c * u[i]), v = go(-k.eta * d, k.a), g = k.a.map(x => x * d);
+  return { q: `Já tens **x[1] = ${R.vec(k.a)}** e **δ[2] = ${R.vec(k.d)}**, com **η = ${R.num(k.eta)}**.\nComo fica a **${k.r + 1}.ª linha** de W[2] depois da atualização?`, d: { mat: [{ n: 'W[2]', v: k.w }] },
+    res: gOne('linha', v, [[go(k.eta * d, k.a), 'Sinal trocado: descer o gradiente é subtrair.'], [go(-k.eta * k.d[1 - k.r], k.a), `A ${k.r + 1}.ª linha usa o ${k.r + 1}.º δ.`], [go(-d, k.a), 'Faltou a taxa de aprendizagem η.'], [go(-k.eta * k.a[k.r], k.d), 'Trocaste δ e x: o gradiente é δ[2]·(x[1])ᵀ, com uma linha por neurónio de saída.'], [go(-k.eta * d, [1, 1]), 'Faltou multiplicar por x[1].']]),
+    e: `O gradiente é δ[2]·(x[1])ᵀ: a ${k.r + 1}.ª linha usa δ = ${R.num(d)}.\n**1. Gradiente:** ${R.par(d)}·${R.vec(k.a)} = ${R.vec(g)}.\n**2. Atualizar:** ${R.vec(w)} − ${R.num(k.eta)}·${R.vec(g)} = **${R.vec(v)}**.` };
+};
+
+STUDY.grinds('ml', [
+  { id: 'pe', skill: 'pe-update', name: 'perceptrão', vars: [{ id: 'one', label: 'Uma atualização', gen: gpOne }, { id: 'line', label: 'A fronteira', gen: gpLine }, { id: 'two', label: 'Uma época', gen: gpTwo }] },
+  { id: 'lg', skill: 'lg', name: 'regressão logística', vars: [{ id: 'one', label: 'Um exemplo', gen: glOne }, { id: 'batch', label: 'Batch', gen: glBatch }, { id: 'soft', label: 'Softmax', gen: glSoft }] },
+  { id: 'fwd', skill: 'mlp-fwd', name: 'forward propagation', vars: [{ id: 'net', label: 'Calcular a saída', gen: gfNet }, { id: 'dim', label: 'Tamanho das matrizes', gen: gfDim }, { id: 'par', label: 'Contar parâmetros', gen: gfPar }] },
+  { id: 'bp', skill: 'mlp-bp', name: 'backpropagation', vars: [{ id: 'out', label: 'Delta da saída', gen: gbOut }, { id: 'hid', label: 'Delta da camada escondida', gen: gbHid }, { id: 'upd', label: 'Atualizar pesos', gen: gbUpd }] },
+]);
+
+/* --- courses/ml/grind-unsup.js --- */
+/* ===== GRIND MODE: k-means, cluster validation, EM and PCA =====
+   Same rules and helpers as grind.js and grind-trees.js. */
+
+/* ---------- k-means ---------- */
+const gkmIt = R => {
+  const man = R.chance(0.4), dist = man ? (a, b) => Math.abs(a[0] - b[0]) + Math.abs(a[1] - b[1]) : (a, b) => (a[0] - b[0]) ** 2 + (a[1] - b[1]) ** 2, pt = () => [R.int(-3, 5), R.int(-3, 5)];
+  const k = R.until(() => ({ P: [pt(), pt(), pt(), pt()], C: [pt(), pt()], j: R.int(0, 1) }),
+    y => { const D = y.P.map(p => y.C.map(c => dist(p, c))); y.w = D.map(d => d[0] < d[1] ? 0 : 1); y.in = y.P.filter((p, i) => y.w[i] === y.j); return D.every(d => d[0] !== d[1]) && new Set(y.P.map(String)).size === 4 && y.in.length >= 2 && y.in.length <= 3; });
+  const av = A => [0, 1].map(i => gMean(A.map(p => p[i]))), v = av(k.in), out = k.P.filter((p, i) => k.w[i] !== k.j), nm = `c${GS[k.j]}`;
+  return { q: `k-means com distância **${man ? 'Manhattan' : 'euclidiana'}** e centros iniciais **c₁ = ${R.vec(k.C[0])}** e **c₂ = ${R.vec(k.C[1])}**.\nOs pontos são ${k.P.map((p, i) => `x${GS[i]} = ${R.vec(p)}`).join(', ')}.\nOnde fica **${nm}** depois de uma iteração?`,
+    res: gOne(nm, v, [[av(out), `Esses são os pontos do outro cluster: pede-se ${nm}.`], [av([...k.in, k.C[k.j]]), 'O centro antigo não entra na média, só os pontos.'], [av(k.P), 'Só entram os pontos mais próximos deste centro.'], [[0, 1].map(i => gSum(k.in.map(p => p[i]))), 'Faltou dividir pelo número de pontos do cluster.'], [k.C[k.j], 'Esse é o centro inicial: falta recalculá-lo.']]),
+    e: `**1. Atribuir:** ficam com ${nm} os pontos mais perto dele do que de c${GS[1 - k.j]}: ${k.P.map((p, i) => k.w[i] === k.j ? `x${GS[i]}` : '').filter(Boolean).join(', ')}.\n**2. Média** desses pontos: ${nm} = **${R.vec(v)}**.` };
+};
+const gkmEnd = R => {
+  const step = (P, c) => { const w = P.map(p => Math.abs(p - c[0]) < Math.abs(p - c[1]) ? 0 : 1); return { w, c: [0, 1].map(j => gMean(P.filter((p, i) => w[i] === j))) }; };
+  const k = R.until(() => { const P = R.until(() => Array.from({ length: 5 }, () => R.int(0, 14)), a => new Set(a).size === 5).sort((a, b) => a - b); return { P, c: [P[R.int(0, 1)], P[R.int(2, 4)]] }; },
+    // exactly two iterations that change something, and no point ever half way between the centres
+    y => { let c = y.c; y.S = []; for (let i = 0; i < 4; i++) { if (y.P.some(p => Math.abs(Math.abs(p - c[0]) - Math.abs(p - c[1])) < 1e-9)) return false; const s = step(y.P, c); y.S.push(s); if (String(s.c) === String(c)) break; c = s.c; }
+      return y.S.length === 3 && String(y.S[2].c) === String(y.S[1].c) && String(y.S[0].w) !== String(y.S[1].w); });
+  const v = k.S[2].c, g = (s, j) => `{${k.P.filter((p, i) => s.w[i] === j).join(', ')}}`;
+  return { q: `k-means a uma dimensão com os pontos **${k.P.join(', ')}** e centros iniciais **c₁ = ${k.c[0]}** e **c₂ = ${k.c[1]}**.\nOnde ficam os centros (c₁; c₂) **quando converge**?`,
+    res: gOne('centros', v, [[k.S[0].c, 'Isso é depois da 1.ª iteração: na 2.ª ainda há um ponto que muda de cluster.'], [[v[1], v[0]], 'Trocaste a ordem: primeiro c₁.']]),
+    e: `${k.S.slice(0, 2).map((s, i) => `**${i + 1}.ª iteração:** ${g(s, 0)} e ${g(s, 1)} → centros ${R.num(s.c[0])} e ${R.num(s.c[1])}.`).join('\n')}\nNa 3.ª ninguém muda de cluster: convergiu em **${R.vec(v)}**.` };
+};
+
+/* ---------- validation ---------- */
+const gvSil = R => {
+  const k = R.until(() => { const n = R.chance(0.5) ? 3 : 2, s = [R.int(2, 3), R.int(1, 2), R.int(1, 2)].slice(0, n); return { C: s.map(m => Array.from({ length: m }, () => R.int(0, 16)).sort((a, b) => a - b)) }; },
+    y => { const all = y.C.flat(), p = y.p = y.C[0][0]; y.a = gSum(y.C[0].map(q => Math.abs(q - p))) / (y.C[0].length - 1); y.B = y.C.slice(1).map(c => gMean(c.map(q => Math.abs(q - p)))); y.b = Math.min(...y.B);
+      // mostly well placed points, and now and then one that belongs next door
+      return new Set(all).size === all.length && y.a !== y.b && Math.abs(y.b - y.a) / Math.max(y.a, y.b) < 0.95 && (y.a < y.b || p % 3 === 0) && (y.B.length < 2 || y.B[0] !== y.B[1]); });
+  const s = (a, b) => (b - a) / Math.max(a, b), v = s(k.a, k.b), oth = k.C.slice(1).flat(), m = k.C[0].length;
+  return { q: `Pontos a uma dimensão, em ${k.C.length} clusters: ${k.C.map((c, i) => `**C${GS[i]} = {${c.join(', ')}}**`).join(', ')}.\nQual é a silhueta do ponto **${k.p}**?`,
+    res: gOne(`s(${k.p})`, v, [[s(k.a * (m - 1) / m, k.b), 'Em a, o próprio ponto não conta: divide por um a menos.'], [s(k.a, gMean(oth.map(q => Math.abs(q - k.p)))), 'b é a média ao cluster vizinho mais próximo, não a todos os outros pontos.'], [s(k.a, Math.max(...k.B)), 'b usa o cluster vizinho mais próximo, não o mais afastado.'], [-v, 'A ordem é b − a: positivo quando o ponto está bem no seu cluster.']]),
+    e: `**1. a** = distância média aos outros de C₁ = ${R.num(k.a)}.\n**2. b** = menor distância média a outro cluster: ${k.B.map((b, i) => `C${GS[i + 1]} = ${R.num(b)}`).join(', ')} → b = ${R.num(k.b)}.\n**3. s** = (b − a)/max(a, b) = (${R.num(k.b)} − ${R.num(k.a)})/${R.num(Math.max(k.a, k.b))} = **${R.num(v)}**.${v < 0 ? '\nÉ negativa: está mais perto do cluster vizinho.' : ''}` };
+};
+const gvPur = R => {
+  const L = ['A', 'B', 'C'], top = c => Math.max(...L.map(l => c.filter(v => v === l).length));
+  const k = R.until(() => { const n = R.int(2, 3); return { C: Array.from({ length: n }, () => { const m = R.int(2, 5); return Array.from({ length: m }, () => R.pick(L)); }) }; }, y => { y.m = y.C.map(top); y.n = y.C.flat().length; return y.m.some((m, i) => m < y.C[i].length) && new Set(y.C.map(c => c.length)).size > 1; });
+  const v = gSum(k.m) / k.n;
+  return { q: `Um clustering deu estes grupos, aqui com a classe verdadeira de cada ponto:\n${k.C.map((c, i) => `• C${GS[i]}: ${c.join(', ')}`).join('\n')}\nQual é a pureza?`,
+    res: gOne('pureza', v, [[gMean(k.m.map((m, i) => m / k.C[i].length)), 'Os clusters têm tamanhos diferentes: soma primeiro e divide no fim por todos.'], [top(k.C.flat()) / k.n, 'Conta-se a classe mais comum em cada cluster, não no total.'], [gSum(k.m) / k.C.length, 'Divide pelo número de pontos, não pelo de clusters.']]),
+    e: `**1. Classe mais comum de cada cluster:** ${k.m.map((m, i) => `C${GS[i]} = ${m}`).join(', ')}.\n**2. Pureza:** (${k.m.join(' + ')})/${k.n} = **${R.num(v)}**.` };
+};
+
+/* ---------- EM ---------- */
+const geResp = R => {
+  const k = R.until(() => ({ p: R.pick([0.2, 0.3, 0.4, 0.5, 0.6, 0.7]), l: [R.int(1, 9) / 20, R.int(1, 9) / 20] }), y => { const a = y.p * y.l[0], b = (1 - y.p) * y.l[1]; return y.l[0] !== y.l[1] && a / (a + b) > 0.05 && a / (a + b) < 0.95; }), j = [k.p * k.l[0], (1 - k.p) * k.l[1]], v = j[0] / (j[0] + j[1]);
+  return { q: `EM com dois clusters e priors **π₁ = ${R.num(k.p)}** e **π₂ = ${R.num(1 - k.p)}**. Para um ponto x, **p(x | c₁) = ${R.num(k.l[0])}** e **p(x | c₂) = ${R.num(k.l[1])}**.\nQual é a responsabilidade do cluster 1 por este ponto?`,
+    res: gOne('γ₁', v, [[k.l[0] / (k.l[0] + k.l[1]), 'Faltaram os priors π₁ e π₂.'], [j[0], 'Isso é π₁·p(x | c₁): falta dividir pela soma dos dois clusters.'], [1 - v, 'Isso é γ₂, a do cluster 2.']]),
+    e: `É a regra de Bayes.\n**1. Produtos:** ${R.num(k.p)}·${R.num(k.l[0])} = ${R.num(j[0])} e ${R.num(1 - k.p)}·${R.num(k.l[1])} = ${R.num(j[1])}.\n**2. Normalizar:** ${R.num(j[0])}/(${R.num(j[0])} + ${R.num(j[1])}) = **${R.num(v)}**.` };
+};
+const geMean = R => {
+  const k = R.until(() => ({ x: gShuf(R, [-2, -1, 0, 1, 2, 3, 4, 5]).slice(0, 3), g: [0, 1, 2].map(() => R.int(1, 9) / 10) }), y => { y.N = gSum(y.g); y.s = gSum(y.x.map((v, i) => v * y.g[i])); return new Set(y.g).size > 1 && Math.abs(y.s / y.N - gMean(y.x)) > 0.1; });
+  const pi = R.chance(0.35), mu = k.s / k.N, v = pi ? k.N / 3 : mu;
+  return { q: `EM a uma dimensão com os pontos **x = ${R.vec(k.x)}**. Depois do passo E, as responsabilidades do cluster 1 são **γ₁ = ${R.vec(k.g)}**.\nQual é ${pi ? 'o novo **prior π₁**' : 'a nova **média μ₁**'}?`,
+    res: gOne(pi ? 'π₁' : 'μ₁', v, pi ? [[k.N, 'Isso é N₁: falta dividir pelo número de pontos.'], [1 - v, 'Isso é π₂.'], [mu, 'Isso é a nova média, não o prior.']] : [[k.s / 3, 'Divide por N₁, a soma das responsabilidades, não pelo número de pontos.'], [k.s, 'Faltou dividir por N₁.'], [gMean(k.x), 'Cada ponto pesa pela sua responsabilidade: isso é a média simples.']]),
+    e: `**1. N₁** = soma das responsabilidades = ${R.num(k.N)}.\n` + (pi ? `**2. π₁** = N₁/N = ${R.num(k.N)}/3 = **${R.num(v)}**.` : `**2. Soma pesada:** ${k.x.map((a, i) => `${R.num(k.g[i])}·${R.par(a)}`).join(' + ')} = ${R.num(k.s)}.\n**3. μ₁** = ${R.num(k.s)}/${R.num(k.N)} = **${R.num(v)}**.`) };
+};
+const geVar = R => {
+  // the mean has to be the real weighted mean of these points, so it is drawn first and the points around it
+  const k = R.until(() => { const m = R.int(-1, 3); return { m, x: gShuf(R, [-3, -2, -1, 0, 1, 2, 3]).slice(0, 3).map(d => m + d), g: [0, 1, 2].map(() => R.int(1, 9) / 10) }; }, y => Math.abs(gSum(y.x.map((v, i) => (v - y.m) * y.g[i]))) < 1e-9 && new Set(y.g).size > 1);
+  const N = gSum(k.g), q = k.x.map(v => (v - k.m) ** 2), s = gSum(q.map((v, i) => v * k.g[i])), v = s / N;
+  return { q: `EM a uma dimensão com os pontos **x = ${R.vec(k.x)}** e responsabilidades do cluster 1 **γ₁ = ${R.vec(k.g)}**. A nova média já é **μ₁ = ${R.num(k.m)}**.\nQual é a nova **variância σ₁²**?`,
+    res: gOne('σ₁²', v, [[s / 3, 'Divide por N₁, a soma das responsabilidades, não pelo número de pontos.'], [gMean(q), 'Cada quadrado pesa pela responsabilidade do ponto.'], [Math.sqrt(v), 'Isso é o desvio padrão: pede-se a variância.'], [s, 'Faltou dividir por N₁.']]),
+    e: `**1. Desvios ao quadrado (x − μ₁)²:** ${q.join('; ')}.\n**2. Pesar e somar:** ${q.map((a, i) => `${R.num(k.g[i])}·${a}`).join(' + ')} = ${R.num(s)}.\n**3. Dividir por N₁** = ${R.num(N)}: σ₁² = **${R.num(v)}**.` };
+};
+
+/* ---------- covariance, eigenvalues and eigenvectors ---------- */
+// symmetric 2 × 2 matrices with whole eigenvalues, none negative
+const gcDraw = R => R.until(() => ({ a: R.int(1, 14), b: R.nz(-6, 6), d: R.int(1, 14) }), y => { const s = Math.sqrt((y.a - y.d) ** 2 + 4 * y.b * y.b); y.l = [(y.a + y.d + s) / 2, (y.a + y.d - s) / 2]; return Number.isInteger(s) && Number.isInteger(y.l[0]) && y.l[1] >= 0 && y.l[0] <= 18; });
+const gcUnit = v => { const n = Math.hypot(...v); return v.map(x => x / n); };
+const gcTxt = (k, R) => gMat([[k.a, k.b], [k.b, k.d]], R);
+const gcCov = R => {
+  const k = R.until(() => ({ X: [0, 1, 2].map(() => [R.int(-2, 6), R.int(-2, 6)]), e: R.pick([[0, 1], [0, 1], [0, 0], [1, 1]]) }), y => { y.m = [0, 1].map(i => gMean(y.X.map(p => p[i]))); y.D = y.X.map(p => p.map((v, i) => v - y.m[i])); y.s = gSum(y.D.map(d => d[y.e[0]] * d[y.e[1]])); return y.m.every(Number.isInteger) && y.s !== 0; });
+  const [i, j] = k.e, v = k.s / 2, nm = `c${GS[i]}${GS[j]}`;
+  return { q: `Amostra com 3 pontos: **${k.X.map(p => R.vec(p)).join(', ')}**.\nQuanto é o elemento **${nm}** da matriz de covariância?`,
+    res: gOne(nm, v, [[k.s / 3, 'Numa amostra divide-se por n − 1, não por n.'], [k.s, 'Faltou dividir por n − 1 = 2.'], [gSum(k.X.map(p => p[i] * p[j])) / 2, 'Faltou subtrair a média antes de multiplicar.'], [-v, i === j ? 'Uma variância nunca é negativa.' : 'Vê os sinais dos produtos dos desvios.']]),
+    e: `**1. Média:** ${R.vec(k.m)}.\n**2. Desvios** ${i === j ? `do ${i + 1}.º atributo: ${k.D.map(d => R.num(d[i])).join('; ')}` : `dos dois atributos: ${k.D.map(d => R.vec(d)).join(', ')}`}.\n**3.** ${nm} = (${k.D.map(d => `${R.par(d[i])}·${R.par(d[j])}`).join(' + ')})/2 = **${R.num(v)}**.` };
+};
+const gcEig = R => {
+  const k = gcDraw(R), t = k.a + k.d, D = k.a * k.d - k.b * k.b;
+  return { q: `Quais são os valores próprios de **C = ${gcTxt(k, R)}**, do maior para o menor?`,
+    res: gOne('(λ₁; λ₂)', k.l, [[[k.l[1], k.l[0]], 'Põe o maior primeiro.'], [[Math.max(k.a, k.d), Math.min(k.a, k.d)], 'Isso é a diagonal: só são os valores próprios quando o resto é 0.'], [k.l.map(v => -v), 'Sinal trocado: λ² − (traço)λ + det = 0.']]),
+    e: `**1.** Traço = ${t} e det = ${k.a}·${k.d} − ${R.par(k.b)}² = ${D}.\n**2.** λ² − ${t}λ + ${D} = 0 → λ = (${t} ± √(${t}² − 4·${D}))/2.\n**3.** **${R.vec(k.l)}**. Confirma: somam ${t} e multiplicados dão ${D}.` };
+};
+const gcVec = R => {
+  const k = gcDraw(R), f = R.chance(0.7) ? 0 : 1, l = k.l[f], r = [k.b, l - k.a], v = gcUnit(r), o = gcUnit([k.b, k.l[1 - f] - k.a]), neg = a => a.map(x => -x);
+  const other = `Esse é o vetor próprio do outro valor próprio, λ = ${k.l[1 - f]}.`, norm = 'A direção está certa, mas falta normalizar: divide pela norma.', swap = 'Trocaste as componentes: confirma com Cu = λu.';
+  // both signs are right, so a known mistake must differ from the two
+  const miss = [[r, norm], [neg(r), norm], [o, other], [neg(o), other], [[v[1], v[0]], swap], [[-v[1], -v[0]], swap]].filter(([m]) => [v, neg(v)].every(a => m.some((x, i) => Math.abs(x - a[i]) > 0.03))).map(([x, m]) => ({ v: x, m }));
+  return { q: `A matriz **C = ${gcTxt(k, R)}** tem o valor próprio **λ = ${l}**.\nQual é o vetor próprio **normalizado**? (Qualquer dos dois sinais serve.)`,
+    res: [{ name: 'u', ans: v, alt: [neg(v)], miss }],
+    e: `**1.** (C − λI)u = 0. A 1.ª linha dá ${R.num(k.a - l)}·u₁ + ${R.par(k.b)}·u₂ = 0, por exemplo u = ${R.vec(r)}.\n**2. Norma:** √(${R.num(r[0] ** 2)} + ${R.num(r[1] ** 2)}) = ${R.num(Math.hypot(...r))}.\n**3. Normalizar:** u = **${R.vec(v)}**.` };
+};
+
+/* ---------- using the PCA ---------- */
+// results with their own tolerance: known mistakes closer than gap to the answer are dropped
+const gaRes = (name, v, tol, gap, miss) => [{ name, ans: [v], tol, miss: miss.filter(([m]) => Math.abs(m - v) > gap).map(([x, m]) => ({ v: [x], m })) }];
+const gaVar = R => {
+  const k = R.until(() => gcDraw(R), y => y.l[1] > 0), t = k.a + k.d, v = 100 * k.l[0] / t;
+  return { q: `A covariância é **C = ${gcTxt(k, R)}** e a 1.ª componente principal tem **λ₁ = ${k.l[0]}**.\nQue percentagem da variância explica?`,
+    res: gaRes('%', v, 0.6, 1.5, [[100 * k.l[1] / t, 'Isso é a 2.ª componente.'], [100 * Math.max(k.a, k.d) / t, 'A diagonal tem a variância dos atributos originais, não a das componentes.'], [v / 100, 'Pede-se em percentagem: multiplica por 100.'], [100 * k.l[1] / k.l[0], 'Divide λ₁ pela soma dos valores próprios, que é o traço.']]),
+    e: `A variância total é o traço, que é a soma dos valores próprios: não é preciso calcular λ₂.\n${k.l[0]}/(${k.a} + ${k.d}) = ${k.l[0]}/${t} = **${R.num(v, 1)}%**.` };
+};
+const gaNum = R => {
+  const p = R.pick([75, 80, 90, 95]), k = R.until(() => ({ L: gShuf(R, [8, 6, 5, 4, 3, 2.5, 2, 1.5, 0.8, 0.5, 0.4, 0.2]).slice(0, 5).sort((a, b) => b - a) }),
+    y => { y.t = gSum(y.L); y.c = y.L.map((_, i) => 100 * gSum(y.L.slice(0, i + 1)) / y.t); y.K = y.L.filter(v => v > 1).length; y.n = y.c.findIndex(v => v >= p) + 1; return y.c.every(v => Math.abs(v - p) > 1) && y.K !== y.n && y.K >= 1 && y.K < 5; });
+  return { q: `Uma PCA deu os valores próprios **${k.L.map(v => R.num(v)).join('; ')}**.\nQuantas componentes ficam pelo critério de **Kaiser**, e quantas para explicar pelo menos **${p}%** da variância?`,
+    res: gOne('(Kaiser; %)', [k.K, k.n], [[[k.n, k.K], 'Trocaste a ordem: primeiro Kaiser.'], [[k.K, k.n - 1], `Com ${k.n - 1} ainda não chega a ${p}%.`], [[k.K, k.K], 'Os dois critérios são diferentes: no segundo somas até chegar à percentagem.']]),
+    e: `**1. Kaiser:** as de λ > 1 → **${k.K}**.\n**2. Acumulado** (a soma é ${R.num(k.t)}): ${k.c.slice(0, k.n).map(v => `${R.num(v, 1)}%`).join('; ')} → **${k.n}**.` };
+};
+const G_DIR = [[0.6, 0.8], [0.8, 0.6], [0.8, -0.6], [0.6, -0.8], [-0.6, 0.8]];
+const gaProj = R => {
+  const k = R.until(() => ({ u: R.pick(G_DIR), x: [R.nz(-3, 5), R.nz(-3, 5)] }), y => { y.y = y.u[0] * y.x[0] + y.u[1] * y.x[1]; return Math.abs(y.y) > 0.3 && Math.hypot(y.y * y.u[0] - y.x[0], y.y * y.u[1] - y.x[1]) > 0.3; }), v = k.u.map(a => a * k.y);
+  return { q: `A 1.ª componente principal é **u₁ = ${R.vec(k.u)}**. Projeta **x = ${R.vec(k.x)}** nela, como nos slides (sem subtrair a média), e reconstrói.\nQual é a reconstrução x̂?`,
+    res: gOne('x̂', v, [[k.x, 'Com uma só componente perde-se informação: x̂ não é o ponto original.'], [k.u.map((a, i) => a * k.x[i]), 'A projeção é um só número: soma os produtos, y = u₁ᵀx.'], [v.map(a => -a), 'Vê o sinal da projeção y.'], [[k.y, k.y], 'A reconstrução é y vezes u₁, componente a componente.']]),
+    e: `**1. Projetar:** y = u₁ᵀx = ${R.par(k.u[0])}·${R.par(k.x[0])} + ${R.par(k.u[1])}·${R.par(k.x[1])} = ${R.num(k.y)}.\n**2. Reconstruir:** x̂ = y·u₁ = ${R.num(k.y)}·${R.vec(k.u)} = **${R.vec(v)}**.` };
+};
+const gaLam = R => {
+  const k = gcDraw(R), f = R.int(0, 1), l = k.l[f], u = gcUnit([k.b, l - k.a]).map(v => Math.round(v * 1000) / 1000), m = [k.a * u[0] + k.b * u[1], k.b * u[0] + k.d * u[1]], i = Math.abs(u[0]) > Math.abs(u[1]) ? 0 : 1;
+  return { q: `A covariância é **C = ${gcTxt(k, R)}** e um dos vetores próprios é **u = ${R.vec(u)}**.\nQual é a variância dos dados nessa direção?`,
+    res: gaRes('λ', l, 0.06, 0.15, [[k.l[1 - f], 'Esse é o valor próprio do outro vetor próprio.'], [l / (k.a + k.d), 'Isso é a fração explicada: pede-se o valor próprio.'], [1, 'A norma de u é 1: o que interessa é por quanto C o multiplica.']]),
+    e: `A variância numa direção própria é o seu λ, e Cu = λu.\n**1.** Cu = ${R.vec(m)}.\n**2.** Dividir pela componente de u: ${R.num(m[i])}/${R.par(u[i])} ≈ **${l}**. É a ${f ? '2.ª' : '1.ª'} componente principal.` };
+};
+
+STUDY.grinds('ml', [
+  { id: 'km', skill: 'km', name: 'k-means', vars: [{ id: 'it', label: 'Uma iteração', gen: gkmIt }, { id: 'end', label: 'Até convergir', gen: gkmEnd }] },
+  { id: 'val', skill: 'cl-valid', name: 'silhueta e pureza', vars: [{ id: 'sil', label: 'Silhueta', gen: gvSil }, { id: 'pur', label: 'Pureza', gen: gvPur }] },
+  { id: 'em', skill: 'em', name: 'EM', vars: [{ id: 'resp', label: 'Passo E', gen: geResp }, { id: 'mean', label: 'Passo M: média e prior', gen: geMean }, { id: 'var', label: 'Passo M: variância', gen: geVar }] },
+  { id: 'cov', skill: 'pca-cov', name: 'valores e vetores próprios', vars: [{ id: 'cov', label: 'Covariância', gen: gcCov }, { id: 'eig', label: 'Valores próprios', gen: gcEig }, { id: 'vec', label: 'Vetor próprio', gen: gcVec }] },
+  { id: 'pca', skill: 'pca-use', name: 'PCA', vars: [{ id: 'var', label: 'Variância explicada', gen: gaVar }, { id: 'num', label: 'Quantas componentes', gen: gaNum }, { id: 'proj', label: 'Projetar e reconstruir', gen: gaProj }, { id: 'lam', label: 'Variância numa direção', gen: gaLam }] },
 ]);
 
 })();
@@ -28007,7 +28652,23 @@ STUDY.ids("ml", ["data-01",
 "ev-22",
 "data-21",
 "cl-19",
-"sv-13"]);
+"sv-13",
+"rb-01",
+"rb-02",
+"x22-rbf-1",
+"x22-rbf-2",
+"x22-knn",
+"x22-rg",
+"x22-pca-1",
+"x22-pca-2",
+"x22-km",
+"x23-cm",
+"x23b-knn",
+"x23b-em",
+"x23b-pur",
+"x23b-ln",
+"x23b-nn-1",
+"x23b-nn-2"]);
 STUDY.ids("so", ["fs-01",
 "fs-02",
 "fs-03",
@@ -28967,6 +29628,8 @@ window.PROGRESS_KEY = (() => {
     const F = S.fin || {}; if (Object.keys(F).length) o.fn = Object.fromEntries(Object.entries(F).map(([k, [at, d]]) => [k, [toDay(at), d || '']]));
     // open questions (app-open.js): day, points had, points there were. The written answer stays on the device.
     const Q = Object.entries(S.open || {}).filter(x => x[1].d); if (Q.length) o.op = Object.fromEntries(Q.map(([k, r]) => [k, [toDay(r.d), r.ok | 0, r.of | 0]]));
+    // Grind Mode (app-grind.js): done, right, last day, spacing level, day the level last moved
+    const Gd = S.grind || {}; if (Object.keys(Gd).length) o.gr = Object.fromEntries(Object.entries(Gd).map(([k, r]) => [k, [r.n | 0, r.ok | 0, toDay(r.last), r.lv | 0, r.d || '']]));
     return Object.keys(o).length ? JSON.stringify(o) : '';
   }
   function extIn(j) {
@@ -28978,6 +29641,7 @@ window.PROGRESS_KEY = (() => {
       if (a.length >= 10) Object.assign(x.pace, { q: a[4], qn: a[5], h: a[6], hn: a[7], lr: a[8], ln: a[9] }); }
     if (o.td) x.today = { d: o.td[0], ms: o.td[1] * 60000, did: o.td[2] || [] };
     if (o.md) x.minDay = o.md;
+    if (o.gr) x.grind = Object.fromEntries(Object.entries(o.gr).map(([k, [n, ok, last, lv, d]]) => [k, { n, ok, last: fromDay(last), lv, d: d || '', v: {} }]));
     if (o.pd) x.partDates = o.pd;
     if (o.fn) x.fin = Object.fromEntries(Object.entries(o.fn).map(([k, [day, d]]) => [k, [fromDay(day), d || '']]));
     if (o.op) x.open = Object.fromEntries(Object.entries(o.op).map(([k, [day, ok, of]]) => [k, { d: fromDay(day), ok, of }]));
@@ -29072,6 +29736,8 @@ window.PROGRESS_KEY = (() => {
     if (X.fin) { L.fin = L.fin || {}; for (const [k, v] of Object.entries(X.fin)) if (!L.fin[k] || v[0] > L.fin[k][0] + 864e5 / 2) L.fin[k] = v; }
     // an open question: the side with more of its points wins; the answer written on this device stays
     if (X.open) { L.open = L.open || {}; const pct = r => r && r.d && r.of ? r.ok / r.of : -1; for (const [k, r] of Object.entries(X.open)) if (pct(r) > pct(L.open[k])) { L.open[k] = Object.assign({}, L.open[k], r, { tk: [] }); report.opens = (report.opens || 0) + 1; } }
+    // Grind Mode: the side that did more of it wins
+    if (X.grind) { L.grind = L.grind || {}; for (const [k, r] of Object.entries(X.grind)) if (!L.grind[k] || r.n > L.grind[k].n) L.grind[k] = Object.assign({}, L.grind[k], r, { v: (L.grind[k] || {}).v || {} }); }
     // a diagram exercise: the side that worked on it last wins
     if (X.bld) { L.bld = L.bld || {}; for (const [k, b] of Object.entries(X.bld)) if (!L.bld[k] || (b.last || 0) > (L.bld[k].last || 0) + 864e5 / 2) { L.bld[k] = b; report.builds = (report.builds || 0) + 1; } }
   }
@@ -29448,6 +30114,113 @@ function fracBefore(src, p) {
 }
 
 ROOT.CALC = { parse, run, render, show, ser, de, CHUNK, exitText, fracBefore };
+})();
+
+/* ===== Grind Mode maths: seeded random numbers, typed formulas and number formatting =====
+   Pure functions with no state (window.GRIND). app-grind.js draws the screen; tools/validate.js runs every generator
+   with many seeds through the same functions.
+   - rng(seed): the R a course's generator receives: random draws, and num/vec/par to write numbers as the app does.
+     The same seed always gives the same exercise.
+   - parse(text): a formula typed by the student, in one variable ("net"), into a tree; throws when it makes no sense.
+     It reads 2net, net², (net+1)(net−1), e^net, exp(…), ln(…), tanh(…), σ(…), √(…), and "o" for the unit's output.
+   - same(tree, f, o): is the formula equal to the function f? Compared at several points, so any equivalent form is right.
+   - show(tree): the formula as it was understood, with every bracket that matters, for the preview under the box. */
+(() => {
+const ROOT = typeof window !== 'undefined' ? window : globalThis;
+
+/* ---------- random ---------- */
+function rng(seed) {
+  let s = seed >>> 0;
+  const next = () => { s = (s + 0x6D2B79F5) >>> 0; let t = s; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  const R = {
+    next, num, vec, par,
+    int: (a, b) => a + Math.floor(next() * (b - a + 1)),
+    nz: (a, b) => { let x; do x = R.int(a, b); while (!x); return x; },   // an integer that is not 0
+    pick: a => a[Math.floor(next() * a.length)],
+    chance: p => next() < p,
+    // keeps drawing until the exercise is a good one (clean numbers, no ambiguous answer)
+    until: (make, ok) => { for (let i = 0; i < 500; i++) { const x = make(); if (ok(x)) return x; } throw new Error('no good exercise found'); },
+  };
+  return R;
+}
+
+/* ---------- numbers as the app writes them: 0,5 and −3 ---------- */
+const num = (n, d = 3) => { const k = 10 ** d, r = Math.round(n * k) / k; return String(r === 0 ? 0 : r).replace('.', ',').replace('-', '−'); };
+const vec = (a, d) => `(${a.map(x => num(x, d)).join('; ')})`;
+const par = n => n < 0 ? `(${num(n)})` : num(n);   // a negative number inside a sum or a product
+
+/* ---------- typed formulas ---------- */
+const FN = { exp: Math.exp, ln: Math.log, tanh: Math.tanh, sig: x => 1 / (1 + Math.exp(-x)), sqrt: Math.sqrt };
+const NAMES = [['sigmoide', 'sig'], ['sigmoid', 'sig'], ['sig', 'sig'], ['σ', 'sig'], ['tanh', 'tanh'], ['tgh', 'tanh'], ['sqrt', 'sqrt'], ['raiz', 'sqrt'], ['√', 'sqrt'], ['exp', 'exp'], ['ln', 'ln'], ['log', 'ln'],
+  ['wᵀx', 'net'], ['wtx', 'net'], ['net', 'net'], ['o', 'o'], ['z', 'net'], ['x', 'net'], ['n', 'net'], ['e', 'e']];
+const SUP = { '⁰': 0, '¹': 1, '²': 2, '³': 3, '⁴': 4, '⁵': 5 };
+function lex(src) {
+  const s = String(src).toLowerCase().replace(/[−–]/g, '-').replace(/[×·∙•]/g, '*').replace(/[[{]/g, '(').replace(/[\]}]/g, ')').replace(/\s+/g, ' '), T = [];
+  for (let i = 0; i < s.length;) {
+    const c = s[i], rest = s.slice(i);
+    if (c === ' ') { i++; continue; }
+    const n = rest.match(/^(\d+([.,]\d+)?|[.,]\d+)/); if (n) { T.push({ t: 'num', v: Number(n[0].replace(',', '.')) }); i += n[0].length; continue; }
+    if (SUP[c] !== undefined) { T.push({ t: '^' }, { t: 'num', v: SUP[c] }); i++; continue; }
+    if ('+-*/^()'.includes(c)) { T.push({ t: c }); i++; continue; }
+    const m = NAMES.find(([k]) => rest.startsWith(k)); if (!m) throw new Error('symbol');
+    T.push(FN[m[1]] ? { t: 'fn', f: m[1] } : { t: 'var', v: m[1] }); i += m[0].length;
+  }
+  return T;
+}
+function parse(src) {
+  const T = lex(src); let i = 0; if (!T.length) throw new Error('empty');
+  const is = t => T[i] && T[i].t === t, starts = () => T[i] && ['num', 'var', 'fn', '('].includes(T[i].t);
+  const sum = () => { let a = prod(); while (is('+') || is('-')) { const op = T[i++].t; a = { t: op, a, b: prod() }; } return a; };
+  const prod = () => { let a = unary(); for (;;) { if (is('*') || is('/')) { const op = T[i++].t; a = { t: op, a, b: unary() }; } else if (starts()) a = { t: '*', a, b: power() }; else return a; } };
+  const unary = () => { if (is('-')) { i++; return { t: 'neg', a: unary() }; } if (is('+')) { i++; return unary(); } return power(); };
+  const power = () => { const a = atom(); if (is('^')) { i++; return { t: '^', a, b: unary() }; } return a; };
+  const atom = () => {
+    const x = T[i++]; if (!x) throw new Error('incomplete');
+    if (x.t === 'num' || x.t === 'var') return x;
+    if (x.t === '(') { const a = sum(); if (!is(')')) throw new Error('bracket'); i++; return a; }
+    if (x.t === 'fn') {   // tanh²(net) is (tanh(net))²; "ln net" needs no brackets
+      let p = null; if (is('^')) { i++; p = atom(); }
+      const a = is('(') ? atom() : atomPow(), c = { t: 'call', f: x.f, a }; return p ? { t: '^', a: c, b: p } : c; }
+    throw new Error('order');
+  };
+  const atomPow = () => { const a = atom(); if (is('^')) { i++; return { t: '^', a, b: unary() }; } return a; };
+  const r = sum(); if (i < T.length) throw new Error('extra'); return r;
+}
+function val(n, net, o) {
+  switch (n.t) {
+    case 'num': return n.v;
+    case 'var': return n.v === 'net' ? net : n.v === 'o' ? o : Math.E;
+    case 'neg': return -val(n.a, net, o);
+    case 'call': return FN[n.f](val(n.a, net, o));
+    case '+': return val(n.a, net, o) + val(n.b, net, o);
+    case '-': return val(n.a, net, o) - val(n.b, net, o);
+    case '*': return val(n.a, net, o) * val(n.b, net, o);
+    case '/': return val(n.a, net, o) / val(n.b, net, o);
+    default: return Math.pow(val(n.a, net, o), val(n.b, net, o));
+  }
+}
+const POINTS = [-1.7, -0.9, -0.35, 0.45, 0.8, 1.6];
+// f: the right function of net; out: the unit's output, for who writes it with "o" (σ′ = o(1 − o))
+function same(tree, f, out) {
+  return POINTS.every(p => { const a = f(p), b = val(tree, p, out ? out(p) : NaN); return Number.isFinite(b) && Math.abs(a - b) <= 1e-6 * Math.max(1, Math.abs(a)); });
+}
+const LV = { '+': 1, '-': 1, neg: 1, '*': 2, '/': 2, '^': 3 };
+function show(n) {
+  const lv = x => LV[x.t] || 4, w = (x, min) => lv(x) < min ? `(${show(x)})` : show(x);
+  switch (n.t) {
+    case 'num': return num(n.v, 6);
+    case 'var': return n.v;
+    case 'neg': return `−${w(n.a, 2)}`;
+    case 'call': return n.f === 'sqrt' ? `√(${show(n.a)})` : `${n.f === 'sig' ? 'σ' : n.f}(${show(n.a)})`;
+    case '+': return `${show(n.a)} + ${w(n.b, 1)}`;
+    case '-': return `${show(n.a)} − ${w(n.b, 2)}`;
+    case '*': return `${w(n.a, 2)}·${w(n.b, n.b.t === '/' ? 3 : 2)}`;
+    case '/': return `${n.a.t === '*' ? `(${show(n.a)})` : w(n.a, 3)} / ${w(n.b, 3)}`;
+    default: { const b = n.b.t === 'num' && [2, 3].includes(n.b.v) ? (n.b.v === 2 ? '²' : '³') : `^${w(n.b, 4)}`; if (n.a.t === 'call' && n.a.f !== 'sqrt') return `${n.a.f === 'sig' ? 'σ' : n.a.f}${b}(${show(n.a.a)})`;   // tanh²(net), never tanh(net)²
+      return `${w(n.a, 4)}${b}`; }
+  }
+}
+ROOT.GRIND = { rng, num, vec, par, parse, same, show, val };
 })();
 
 /* ===== Graph lab, core (window.GRAPH) =====
@@ -30105,15 +30878,17 @@ function skillLeft(k, noCalc) {
 // what it needs that can be done now: without calculations, only the questions without them (the rest waits for paper)
 const skillLeftNow = k => { const np = noCalcNow(); return skillLeft(k, np).filter(q => !np || !q.calc); };
 // A type with diagram exercises (app-build.js) is ready only when they are done too; each one weighs BD_W questions.
-const BD_W = 5;
+// A type with a key problem (app-problems.js) is ready only once one was solved alone, as on the written exam: PB_W questions.
+const BD_W = 5, PB_W = 5;
 function readiness(k) {
   const qs = skillQs(k), need = skillNeed(qs), left = skillLeft(k).length; let ok = 0, pend = 0, tried = 0;
   qs.forEach(q => { const s = peek(q.id); const p = isPending(q.id);
     if (s.c || s.w || s.ew) tried++; if (p) pend++; else if (s.c) ok++; });
   const B = bdNeed(k), bd = B.filter(bdDone).length, bdLeft = B.length - bd, bdTried = B.some(bdTouched);
-  const state = !qs.length && !B.length ? 'none' : !left && !bdLeft ? 'ready' : tried || bdTried ? 'training' : 'todo';
-  const W = need + B.length * BD_W;
-  return { total: qs.length + B.length, need, left, done: need - Math.min(need, left), ok, pend, state, bn: B.length, bd, bdLeft, pct: W ? (need - Math.min(need, left) + bd * BD_W) / W : 0 };
+  const p = pbOfSkill(k), pbn = p ? 1 : 0, pbOk = p && pbSolved(p) ? 1 : 0, pbTried = !!(p && S.prob.t[p.id]);
+  const state = !qs.length && !B.length ? 'none' : !left && !bdLeft && pbOk === pbn ? 'ready' : tried || bdTried || pbTried ? 'training' : 'todo';
+  const W = need + B.length * BD_W + pbn * PB_W;
+  return { total: qs.length + B.length, need, left, done: need - Math.min(need, left), ok, pend, state, bn: B.length, bd, bdLeft, pb: p, pbLeft: pbn - pbOk, pct: W ? (need - Math.min(need, left) + bd * BD_W + pbOk * PB_W) / W : 0 };
 }
 // Readiness of the part, weighted by how often each type came up; and the type to train next
 // Open-book exam (C.exam.book): the cheat sheet opens while practising and in the mock exam, as the real sheet would
@@ -30177,7 +30952,7 @@ function renderView() {
   fxClose();
   if (view.name !== 'build' && bdCtl) { bdCtl.destroy(); bdCtl = null; }   // leaving a diagram exercise keeps it where it stopped
   const v = C || view.name === 'sync' ? view.name : 'courses';
-  const html = v === 'courses' ? Courses() : v === 'home' ? Home() : v === 'quiz' ? Quiz() : v === 'lesson' ? LessonScreen() : v === 'results' ? Results() : v === 'library' ? Library() : v === 'reader' ? Reader() : v === 'bank' ? Bank() : v === 'notes' ? Notes() : v === 'learnpick' ? LearnPick() : v === 'reviewpick' ? ReviewPick() : v === 'examreview' ? ExamReview() : v === 'routepick' ? RoutePick() : v === 'brief' ? BriefScreen() : v === 'sync' ? Sync() : v === 'ready' ? Ready() : v === 'past' ? Past() : v === 'sheet' ? Sheet() : v === 'formulas' ? Formulas() : v === 'recap' ? Recap() : v === 'prob' ? ProblemPick() : v === 'problem' ? Problem() : v === 'glab' ? GraphLab() : v === 'opens' ? OpenList() : v === 'open' ? OpenScreen() : v === 'builds' ? BuildList() : v === 'build' ? BuildScreen() : Home();
+  const html = v === 'courses' ? Courses() : v === 'home' ? Home() : v === 'quiz' ? Quiz() : v === 'lesson' ? LessonScreen() : v === 'results' ? Results() : v === 'library' ? Library() : v === 'reader' ? Reader() : v === 'bank' ? Bank() : v === 'notes' ? Notes() : v === 'learnpick' ? LearnPick() : v === 'reviewpick' ? ReviewPick() : v === 'examreview' ? ExamReview() : v === 'routepick' ? RoutePick() : v === 'brief' ? BriefScreen() : v === 'sync' ? Sync() : v === 'ready' ? Ready() : v === 'past' ? Past() : v === 'sheet' ? Sheet() : v === 'formulas' ? Formulas() : v === 'recap' ? Recap() : v === 'prob' ? ProblemPick() : v === 'problem' ? Problem() : v === 'glab' ? GraphLab() : v === 'opens' ? OpenList() : v === 'open' ? OpenScreen() : v === 'grind' ? Grind() : v === 'builds' ? BuildList() : v === 'build' ? BuildScreen() : Home();
   document.documentElement.dataset.course = C && v !== 'courses' && v !== 'sync' ? C.id : '';
   $app.classList.toggle('wide', WIDE_VIEWS.includes(v));   // side-by-side screens get the room a wide window has
   $app.innerHTML = Top() + html;
@@ -30187,6 +30962,7 @@ function renderView() {
   if (v === 'problem') afterProblemRender();
   if (v === 'glab') afterGraphLabRender();
   if (v === 'build') afterBuildRender();
+  if (v === 'grind') afterGrindRender();
   calcSync();
 }
 const toast = (msg) => { const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); };
@@ -30262,7 +31038,7 @@ function Home() {
   const PBS = pbTypes(), BDS = bdPartList(), OPS = opList();
   const prep = [
     BDS.length ? ['builds', 'Oficina de diagramas', 'Do texto ao diagrama: constróis peça a peça, no dia seguinte desenhas sozinho no papel e corriges com a grelha.', `${BDS.filter(bdDone).length}/${BDS.length} pronto${BDS.length === 1 ? '' : 's'}`, glyph('pen')] : null,
-    PBS.length ? ['prob', 'Problemas-chave', 'Os grandes problemas do exame, feitos por ti: escreves os valores, pedes pistas se encravares, e o que já sabes passa a vir feito.', `${PBS.filter(p => S.prob.t[p.id] && S.prob.t[p.id].done).length}/${PBS.length} pronto${PBS.length === 1 ? '' : 's'}`, glyph('star')] : null,
+    PBS.length ? ['prob', 'Problemas-chave', 'Os grandes problemas do exame, feitos por ti: escreves os valores, pedes pistas se encravares, e o que já sabes passa a vir feito.', `${PBS.filter(pbSolved).length}/${PBS.length} pronto${PBS.length === 1 ? '' : 's'}`, glyph('star')] : null,
     OPS.length ? ['opens', 'Perguntas abertas', 'As perguntas de escrever do exame: respondes, vês a resolução e marcas ponto a ponto o que acertaste.', `${OPS.filter(opDone).length}/${OPS.length} feitas`, glyph('pen')] : null,
     RS && RS.rows.length ? ['ready', 'Prontidão', 'A checklist dos tipos de problema que saem nos exames, com o teu estado em cada um.', `${RS.ready}/${RS.rows.length} tipos prontos`, glyph('flag')] : null,
     PG.length ? ['past', 'Exames anteriores', 'Cada exame, pela ordem original, com as perguntas reescritas aqui. Os problemas grandes vêm por partes.', `${PG.length} exame${PG.length === 1 ? '' : 's'}`, glyph('clock')] : null,
@@ -30491,8 +31267,9 @@ function start(mode, opts = {}) {
    Rules:
    - a step that is stuck never blocks: hint after hint, and in the end the answer;
    - a concept (step.c) done cleanly last time is filled in next time, so nobody repeats arithmetic they have shown they can do;
-   - a clean first problem finishes the type; otherwise the next stage comes the next day;
-   - a finished type comes back once, alone, as a review;
+   - a type is solved only with a problem done alone, no answer seen (a slip found and fixed is fine). A clean first
+     problem goes straight to the alone one; otherwise the next stage comes the next day;
+   - a solved type comes back a week later, alone, as a review; seeing the answer then sends it back to a stage with help;
    - the end screen shows the whole worked solution, and the stage's final result (stage.sol: { t, d }) when it has one.
    Progress lives in S.prob = { t: { typeId: { stage, done, due, last: { stageId: ms } } }, con: { concept: 1 | 0 } }.
    A problem left half done (back button, closed tab, refresh) is kept in S.pbCur and picks up where it stopped. */
@@ -30508,12 +31285,22 @@ const pbLater = ms => { const d = Math.ceil((ms - Date.now()) / PB_DAY); return 
 const pbOldest = (p, T) => p.stages.map((s, i) => [T.last[s.id] || 0, i]).sort((a, b) => a[0] - b[0])[0][1];
 // a type can have several "alone" stages: the next one is the alone stage seen longest ago, so a retry gets new data
 const pbAfter = (p, T, si) => { const n = si + 1; if (!p.stages[n] || !p.stages[n].alone) return Math.min(n, p.stages.length - 1);
-  return p.stages.map((s, i) => [s.alone ? T.last[s.id] || 0 : Infinity, i]).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0][1]; };
+  return pbFirstAlone(p, T); };
 // after a failed alone stage, back to the last stage that still has help
 const pbHelp = (p, si) => { for (let i = si - 1; i >= 0; i--) if (!p.stages[i].alone) return i; return 0; };
+/* Solved: a whole problem done alone (an "alone" stage), with no answer seen. The exam type is ready only then
+   (readiness, app-core.js): getting the steps right with help, or as multiple choice, is not yet solving it on paper.
+   Older progress could be "done" after one guided problem: it still owes the alone one. */
+const pbAlone = p => p.stages.some(s => s.alone);
+const pbSolved = p => { const T = S.prob.t[p.id]; return !!(T && T.done && (!pbAlone(p) || p.stages.some(s => s.alone && T.last[s.id]))); };
+const pbFirstAlone = (p, T) => p.stages.map((s, i) => [s.alone ? T.last[s.id] || 0 : Infinity, i]).sort((a, b) => a[0] - b[0] || a[1] - b[1])[0][1];
+const pbOfSkill = k => (C.problems || []).find(p => p.skill === k) || null;
+// problems still to do until the type is solved, if they go well: one with help (when it needs it), then one alone
+const pbLeft = p => { if (pbSolved(p)) return 0; const T = S.prob.t[p.id]; return !T ? (pbAlone(p) ? 2 : 1) : p.stages[pbStatus(p).stage].alone || !pbAlone(p) ? 1 : 2; };
 function pbStatus(p) {
   const T = S.prob.t[p.id], now = Date.now();
   if (!T) return { k: 'new', label: 'Por começar', due: true, stage: 0 };
+  if (T.done && !pbSolved(p)) { const i = pbFirstAlone(p, T); return { k: 'next', label: `A seguir: ${PB_KIND[p.stages[i].kind]}`, due: true, stage: i }; }
   if (T.done) return { k: T.due <= now ? 'review' : 'done', label: T.due <= now ? 'Revisão: sem ajudas' : `Pronto · revisão ${pbLater(T.due)}`, due: T.due <= now, stage: pbOldest(p, T) };
   return { k: T.due <= now ? 'next' : 'wait', label: T.due <= now ? `A seguir: ${PB_KIND[p.stages[T.stage].kind]}` : `Volta ${pbLater(T.due)}`, due: T.due <= now, stage: T.stage };
 }
@@ -30621,13 +31408,16 @@ function pbFinish() {
   const cons = {}; typed.forEach(x => { if (x.s.c) cons[x.s.c] = cons[x.s.c] !== 0 && x.state === 'clean' ? 1 : 0; }); Object.assign(S.prob.con, cons);
   const T = S.prob.t[pb.p.id] || (S.prob.t[pb.p.id] = { stage: 0, done: false, due: 0, last: {} }), N = pb.p.stages.length;
   T.last[pb.stage.id] = now;
+  const wasAlone = !!pb.stage.alone || (!pbAlone(pb.p) && pb.si === N - 1);
   let next;
   if (pb.review) {
     if (clean) { T.done = true; T.due = now + 3 * PB_REVIEW; next = 'Continua a saber. Só volta daqui a 3 semanas.'; }
+    else if (!heavy) { T.due = now + PB_REVIEW; next = 'Continua a saber, com um deslize. Volta daqui a uma semana.'; }
     else { T.done = false; T.stage = Math.min(1, N - 1); T.due = now + PB_DAY; next = 'Vale a pena mais uma volta: amanhã há um problema com mais ajuda.'; }
-  } else if (clean && (pb.si === 0 || pb.stage.alone || pb.si === N - 1)) { T.done = true; T.due = now + PB_REVIEW; next = 'Este tipo está pronto. Volta uma vez daqui a uma semana, sem ajudas.'; }
-  else if (clean) { T.stage = pbAfter(pb.p, T, pb.si); T.due = now + PB_DAY; next = 'Amanhã, o último: sem pistas, como no exame.'; }
-  else if (pb.stage.alone || pb.si === N - 1) { T.stage = pbHelp(pb.p, pb.si); T.due = now + PB_DAY; next = 'Amanhã há outro com mais ajuda, e depois tentas sozinho outra vez.'; }
+  } else if (wasAlone && !heavy) { T.done = true; T.due = now + PB_REVIEW; next = `${clean ? 'Resolveste sozinho' : 'Resolveste sozinho, e corrigiste tu o que falhou'}. Volta uma vez daqui a uma semana, sem ajudas.`; }
+  else if (clean && pb.si === 0 && pbAlone(pb.p)) { T.done = false; T.stage = pbFirstAlone(pb.p, T); T.due = now + PB_DAY; next = 'Amanhã fazes um sozinho, sem pistas, como no exame. É o que falta neste problema.'; }
+  else if (clean) { T.done = false; T.stage = pbAfter(pb.p, T, pb.si); T.due = now + PB_DAY; next = 'Amanhã, o último: sem pistas, como no exame.'; }
+  else if (pb.stage.alone || pb.si === N - 1) { T.done = false; T.stage = pbHelp(pb.p, pb.si); T.due = now + PB_DAY; next = 'Amanhã há outro com mais ajuda, e depois tentas sozinho outra vez.'; }
   else { T.stage = pbAfter(pb.p, T, pb.si); T.due = now + PB_DAY; next = heavy ? 'Amanhã há outro parecido, com mais ajuda onde precisaste.' : 'Amanhã há outro parecido, e já não repetes o que fizeste bem.'; }
   planLog(pb.planKey || 'pb:' + pb.p.id, now - pb.startedAt, pb.steps.length, pbNominal(pb.p));
   S.pbCur = null; S.rounds++; save();
@@ -30644,7 +31434,7 @@ function ProblemPick() {
     return `<div class="pb-type" style="--c:${TOPICS[p.t].c}"><div class="pb-type-main"><h3>${esc(p.title)}</h3><p class="muted">${esc(p.sub || '')}</p><span class="meta"><span class="pb-dots" aria-hidden="true">${dots}</span>${half ? `A meio, no passo ${pbSaved(p).i + 1} de ${pbSaved(p).st.length}` : esc(st.label)} · ${esc(p.time || '5 a 8 min')}</span></div>
       <button class="btn ${st.due ? 'primary' : ''}" data-act="pbGo" data-k="${esc(p.id)}">${go_} →</button></div>`; }).join('');
   return `<div class="qhead">${BACK}<span class="eyebrow">Problemas-chave</span></div>
-    <p class="muted" style="font-size:13.5px;margin-bottom:12px">Os grandes problemas do exame, feitos por ti. Escreves só os valores que importam, pedes pistas quando encravares, e o que já mostraste que sabes passa a vir feito. Se resolveres à primeira, fica pronto.</p>
+    <p class="muted" style="font-size:13.5px;margin-bottom:12px">Os grandes problemas do exame, feitos por ti. Escreves só os valores que importam, pedes pistas quando encravares, e o que já mostraste que sabes passa a vir feito. Um problema fica pronto quando resolves um sozinho, sem ver a resposta.</p>
     <div class="stack">${list}</div>`;
 }
 function Problem() {
@@ -30746,6 +31536,9 @@ document.addEventListener('keydown', ev => {
       the training once they are all seen; a key problem stays its own task; a topic's lessons outside every type come
       after that topic's types; a course without types (AMS) goes topic by topic, then level by level;
    3. when everything is ready, the final review (Revisão final, below: one question per type), then the mock exam.
+   A type is ready only once its key problem was solved alone, so that problem stays in the plan until then; a solved one
+   comes back when its review is due, after the types not ready yet. The mock exam never waits for everything to be
+   ready: without one done lately, it opens the plan in the last MOCK_DAYS days (not on the day of the test).
    A course with open questions (app-open.js) gets one a day at most, for the types already ready.
    New types come NEW_DAY at a time (more when the days left need it), so the list never jumps across many topics; with
    those done and minutes left, the next ones come. The day ends when its minutes do ("Fazer mais um pouco" then opens more).
@@ -30769,6 +31562,16 @@ const NEW_DAY = 3;                 // new types shown at once, more only when th
    or in the last FIN_DAYS days with the types trained so far (FIN_MIN at least). A mistake sends its type back to the plan.
    S.fin = { typeId: [when its question was answered, the test date then] }, in the progress key. */
 const FIN_Q = 13, FIN_DAYS = 2, FIN_MIN = 6;
+const MOCK_DAYS = 3, MOCK_KEEP = 14 * 864e5;   // an exam done in the last two weeks counts as the one for this test
+const mockDone = () => (S.exams || []).some(x => x.part === S.settings.part && Date.now() - x.d < MOCK_KEEP);
+// The mock exam before the test, ready or not: the first thing that day, since it takes the whole day's minutes
+function mockTask(np) {
+  const d = daysLeft(); if (np || d === null || d < 1 || d > MOCK_DAYS || mockDone()) return null;
+  const rows = readySummary().rows; if (rows.filter(x => x.r.ok).length < Math.min(FIN_MIN, rows.length)) return null;
+  return { key: 'exam', kind: 'exam', label: 'Exame simulado', why: `${d === 1 ? 'O teste é amanhã' : `Faltam ${d} dias`}: vê como te sais com o tempo a contar e o que ainda tens de rever.`, min: examCfg().min, fq: 0, fl: 0 };
+}
+// minutes of a type's key problem still ahead, until it is solved alone
+const pbWork = k => { const p = pbOfSkill(k); return p ? pbLeft(p) * pbMin(p) : 0; };
 const todayStr = () => new Date().toLocaleDateString('sv');
 const planToday = () => { if (!S.today || S.today.d !== todayStr()) S.today = { d: todayStr(), ms: 0, did: [] }; return S.today; };
 const paceObj = () => { if (!S.pace) S.pace = { s: PLAN_UNIT, n: 0, pb: 1, pbn: 0 }; const P = S.pace;
@@ -30801,6 +31604,7 @@ function planSample(it, ms) {
   if (heavy(q)) { P.h = mix(P.h, P.hn, examPace(), Math.min(x, 3 * paceH())); P.hn++; }
   else { P.q = mix(P.q, P.qn, PLAN_Q, Math.min(x, 3 * paceQ())); P.qn++; }
 }
+const pbMin = p => pbNominal(p) * ((S.pace && S.pace.pbn) ? S.pace.pb : 1);
 const pbNominal = p => { const m = String(p.time || '').match(/(\d+)\D+(\d+)/); return m ? (+m[1] + +m[2]) / 2 : 6; };
 // one sitting of theory: up to LEARN_MAX lessons, fewer when they are long (about 12 minutes of work)
 const learnBatch = ids => { const out = []; let u = 0; for (const id of ids) { const x = learnUnits(LBYID[id]); if (out.length && (out.length >= LEARN_MAX || u + x > 16)) break; out.push(id); u += x; } return out; };
@@ -30902,7 +31706,9 @@ function planAll() {
       const LQ = skillLeftNow(s.id), left = LQ.length, round = left <= SKILL_FOCUS ? left : 10, lq = qSec(LQ), rq = qSec(LQ.slice(0, round));
       // its diagram exercise (Oficina de diagramas), when one is due; the one left half way is already up front
       let bt = bdTaskFor(s.id, w, np || noPaper()); if (bt && hb && bt.id === hb.id) bt = null;
-      const pbT = () => ({ key: 'pb:' + p.id, kind: 'pb', skill: s.id, w, id: p.id, label: `Problema-chave: ${p.short || p.title}`, why, min: pbNominal(p) * ((S.pace && S.pace.pbn) ? S.pace.pb : 1), fq: lq, fl: 0 });
+      const solo = ps && !!p.stages[ps.stage].alone;
+      const pbT = () => ({ key: 'pb:' + p.id, kind: 'pb', skill: s.id, w, id: p.id, label: `Problema-chave${solo ? ', sozinho' : ''}: ${p.short || p.title}`,
+        why: solo ? `Sem pistas, como no exame.${left ? '' : ' É o que falta para este tipo ficar pronto.'}` : why, min: pbMin(p), fq: lq, fl: 0, next: ps.k === 'next' && !L.length });
       if (L.length && B.length === L.length && left && !pbDue && !(half && p && p.id === half.id)) {
         // the whole theory fits in one sitting: lessons and training are one task, one session
         T.push({ key: 'learn:' + s.id, kind: 'learn', train: true, skill: s.id, w, t: s.t, les: B, label: `Aprender e treinar: ${s.label}`,
@@ -30922,6 +31728,9 @@ function planAll() {
       else if (left) T.push({ key: 'skill:' + s.id, kind: 'skill', skill: s.id, w, label: `Treinar: ${s.label}`, why: left <= SKILL_FOCUS ? `${why} ${left === 1 ? `Falta 1 pergunta${sc}.` : `Faltam ${left} perguntas${sc}.`}` : np ? `${why} Só as perguntas sem contas.` : why, sec: rq, fq: lq, fl: 0, left, need: r.left });
       if (bt) T.push(bt);
     });
+    // a key problem already solved comes back when its review is due (a week later), after the types not ready yet
+    if (!np) readySummary().rows.filter(x => x.r.state === 'ready' && x.r.pb && pbStatus(x.r.pb).due && !(half && x.r.pb.id === half.id)).forEach(({ s, r, w }) =>
+      T.push({ key: 'pb:' + r.pb.id, kind: 'pb', skill: s.id, w, id: r.pb.id, label: `Rever o problema-chave: ${r.pb.short || r.pb.title}`, why: 'Já o resolveste sozinho. Vê se ainda sai, sem ajudas.', min: pbMin(r.pb), fq: 0, fl: 0 }));
     // types one to NEAR_MAX questions from ready: one task, right after the mistakes, instead of a line each.
     // need: what the type really needs (left is only what can be done now, without calculations).
     const near = T.filter(t => t.kind === 'skill' && t.need <= NEAR_MAX), take = []; let nq = 0;
@@ -30935,7 +31744,14 @@ function planAll() {
     const fin = rs && rs.mode === 'final' ? null : finTask(extraLeft, np); if (fin) T.splice(nFront, 0, fin);
     // one open question a day, of a type already ready: before today's new types, so the writing is not left for the last day
     const op = opTask(np); if (op) T.splice(nFront + (fin ? 1 : 0), 0, op);
-    if (!T.length && !np) T.push({ key: 'exam', kind: 'exam', label: 'Exame simulado', why: 'Todos os tipos estão prontos.', min: examCfg().min, fq: 0, fl: 0 });
+    // a key problem begun on another day carries on right after the mistakes: it is short, and left for later the last
+    // types would reach the test without one solved alone
+    const on = T.filter(t => t.next); if (on.length) { on.forEach(t => T.splice(T.indexOf(t), 1)); T.splice(T.findIndex(t => t.kind === 'review') + 1, 0, ...on); }
+    const mock = mockTask(np); if (mock) T.unshift(mock);
+    // the sheet to print (last days) is not work left: it must not hide the mock exam
+    // (types whose key problem only comes back tomorrow are not ready: then it is worth it once, not every day)
+    const allReady = readySummary().rows.every(x => x.r.state === 'ready');
+    if (!T.some(t => t.kind !== 'sheet') && !np && dl !== 0 && (allReady || !mockDone())) T.push({ key: 'exam', kind: 'exam', label: 'Exame simulado', why: allReady ? 'Todos os tipos estão prontos.' : 'O que falta só volta amanhã. Vê já como te sais com o tempo a contar.', min: examCfg().min, fq: 0, fl: 0 });
   } else {
     Object.keys(TOPICS).filter(k => pt.includes(k)).forEach(k => { const L = unseen(LESSONS.filter(l => l.t === k).map(l => l.id)), B = learnBatch(L);
       if (L.length) T.push({ key: 'learn:' + k, kind: 'learn', t: k, les: B, label: `Aprender: ${TOPICS[k].label || TOPICS[k].short}`, why: L.length > B.length ? `${B.length === 1 ? 'A próxima' : `As próximas ${B.length}`} de ${L.length} lições por ver.` : `${L.length} ${L.length === 1 ? 'lição' : 'lições'} por ver.`, sec: secOf(lesSec(B)), ...lesSec(L), w: 1 }); });
@@ -30958,18 +31774,21 @@ function planPace(T) {
   // minutes: reading, the questions with the mistakes they will bring back, a key problem's own time
   const err = errRate(), work = t => (t.xmin || 0) + (['pb', 'exam', 'build', 'open'].includes(t.kind) ? taskMin(t) : 0) + (t.fl + t.fq * (t.rep ? 1 : 1 + err * TRAIN_CLEAR)) / 60;
   // one mock exam and its review, unless the plan already holds it
-  const X = examCfg(), mock = !T.some(t => t.kind === 'exam') && X && X.min ? X.min + X.n * err * EXAM_CLEAR * paceH() / 60 : 0;
+  const X = examCfg(), mock = !mockDone() && !T.some(t => t.kind === 'exam') && X && X.min ? X.min + X.n * err * EXAM_CLEAR * paceH() / 60 : 0;
   // the diagram exercises' turns still ahead that are not in the list yet (the paper turn of tomorrow, the next exercise)
   const bdAhead = Math.max(0, partSkills().reduce((a, s) => a + bdWorkLeft(s.id), 0) - T.filter(t => t.kind === 'build').reduce((a, t) => a + taskMin(t), 0));
   // the final review, unless the plan already holds it
   const fin = T.some(t => t.kind === 'final') || !SKILLS.length ? 0 : qSec(finList(readySummary().rows.filter(x => !finDone(x.s.id)))) * (1 + err * TRAIN_CLEAR) / 60;
   const opAhead = Math.max(0, opLeft() - T.filter(t => t.kind === 'open').reduce((a, t) => a + taskMin(t), 0));
-  const total = T.reduce((a, t) => a + work(t), 0) + fin + mock + bdAhead + opAhead;
+  // the key problems still ahead that are not in the list yet (the one alone, tomorrow), by type
+  const pbAhead = {}; partSkills().forEach(s => { const x = pbWork(s.id) - T.filter(t => t.skill === s.id).reduce((a, t) => a + (t.xmin || 0) + (t.kind === 'pb' ? taskMin(t) : 0), 0); if (x > 0) pbAhead[s.id] = x; });
+  const total = T.reduce((a, t) => a + work(t), 0) + Object.values(pbAhead).reduce((a, x) => a + x, 0) + fin + mock + bdAhead + opAhead;
   if (d === null || d < 1) return { d, total, per, later: [] };
   const budget = d * per; let need = total; const later = [];
   // a base type (in no past exam) stays in its place: the types after it build on it
   const base = t => t.skill && !(SKBYID[t.skill].seen || []).length;
   const bySkill = {}; T.forEach(t => { const g = planGroup(t); if (g && !base(t)) (bySkill[g] = bySkill[g] || { w: t.w, m: 0, label: t.skill ? SKBYID[t.skill].label : `${TOPICS[t.base].short} (teoria extra)`, n: t.skill ? (SKBYID[t.skill].seen || []).length : 0 }).m += work(t); });
+  Object.keys(bySkill).forEach(k => { bySkill[k].m += pbAhead[k] || 0; });
   Object.entries(bySkill).sort((a, b) => a[1].w - b[1].w).forEach(([k, v]) => { if (need > budget) { need -= v.m; later.push(Object.assign({ k }, v)); } });
   // the fewest minutes a day, among the choices, that fit everything
   const fit = later.length ? PLAN_MIN.find(m => m > per && m * d >= total) : null;
@@ -30982,7 +31801,7 @@ function planFor(more) {
   const all = planAll(), P = planPace(noCalcNow() ? withPaper(planAll) : all), later = new Set(P.later.map(c => c.k)), td = planToday();
   const left = more ? (S.settings.minDay || 30) : (S.settings.minDay || 30) - td.ms / 60000;
   // what doesn't fit goes after everything else, in course order, so it is still done if there is time
-  const open = all.filter(t => !td.did.includes(t.key)), isLater = t => later.has(planGroup(t));
+  const open = all.filter(t => !td.did.includes(t.key)), isLater = t => !t.next && later.has(planGroup(t));
   const pool = [...open.filter(t => !isLater(t)), ...open.filter(isLater)], list = []; let m = 0;
   // New types in batches of NEW_DAY (or what the days left need): the theory done today uses up the batch, and once it
   // is all done the next batch opens, as long as today's minutes last. The minutes chosen end the day, never the batch.
@@ -31045,10 +31864,10 @@ function PlanCard() {
   if (np && !p.next) return `<section class="plan-card"><div class="row"><h2>Hoje</h2><span class="spacer"></span>${npBtn}</div>${npNote}${rcStrip('warm')}${rcStrip('recap')}<p class="plan-pace">${pace}</p>${set}</section>`;
   if (p.done && !view.planMore) return `<section class="plan-card done"><div class="row"><h2>Hoje ✓</h2><span class="spacer"></span>${npBtn}<span class="mono muted">${Math.round(p.spent)} min feitos</span></div>
       <p>Plano de hoje feito.${p.next ? ` Amanhã começas por <b>${esc(p.next.label)}</b>.` : ''}</p>
-      <div class="row"><button class="btn" data-act="planMore">Fazer mais um pouco</button></div>${rcStrip('recap')}<p class="plan-pace">${pace}</p>${set}</section>`;
+      <div class="row"><button class="btn" data-act="planMore">Fazer mais um pouco</button></div>${grindStrip()}${rcStrip('recap')}<p class="plan-pace">${pace}</p>${set}</section>`;
   const items = p.list.map((t, i) => `<li><button class="plan-item" data-act="planGo" data-i="${i}"><span class="pi-n mono">${i + 1}</span><span class="pi-main"><b>${esc(t.label)}</b>${t.why ? `<span class="muted">${esc(t.why)}</span>` : ''}</span><span class="pi-t mono">${minRange(taskMin(t))}</span></button></li>`).join('');
   return `<section class="plan-card"><div class="row"><h2>Hoje</h2><span class="spacer"></span>${npBtn}<span class="mono muted">${minRange(p.min)}</span></div>
-    ${npNote}${rcStrip('warm')}
+    ${npNote}${rcStrip('warm')}${grindStrip()}
     <ol class="plan-list">${items}</ol>
     <div class="row"><button class="btn primary" data-act="planGo" data-i="0">Começar →</button>${p.spent >= 1 ? `<span class="muted" style="font-size:13px">${Math.round(p.spent)} min feitos hoje</span>` : ''}</div>${rcStrip('recap')}
     <p class="plan-pace">${pace}</p>${set}</section>`;
@@ -31125,6 +31944,180 @@ function rcNext(rate) {
   if (rc.i >= rc.items.length) { planLog(rc.k, Date.now() - rc.t0, rc.items.length, 0, true); rc.done = true; }
   save(); renderView(); window.scrollTo(0, 0);
 }
+
+/* ---------- GRIND MODE: endless exercises with new values ----------
+   Optional practice under an exam type: every exercise is generated, the student types the result, and another one
+   follows for as long as they want. It never counts for a type to be ready and is never a task of the plan.
+   Generic: a course supplies generators with STUDY.grinds (see README, Grind Mode). A grind:
+     { id, skill, name: 'descida do gradiente' (as in "não mexes em …"), vars: [{ id, label, gen: R => exercise }] }
+   An exercise: { q: statement, d: diagram (or a list, one per line), res: [results], e: worked solution }. A result is one of
+     { name, ans: [numbers], alt: [other right answers], miss: [{ v, m }] }   boxes, one per number (alt: a vector with either sign)
+     { name, f: net => value, out: net => output, as: 'the formula as text', miss: [{ f, m }] }   a formula, typed
+     { pick: [lines], a: index, say: 'verdict' }             choose one; without say, it is the line with the mistake
+   - Variants come mixed, the ones that went wrong more often; after a mistake the next one is of the same kind.
+   - Right means right at the first check. A wrong result can be fixed, or the solution opened.
+   - Spacing: the home shows a small optional strip ("Há 9 dias que não mexes em …") when a trained type was left alone
+     for GR_GAP[level] days. The first GR_ROUND exercises of a day move the level: up with at most one wrong, else to 0.
+   S.grind[id] = { n: done, ok: right, last: ms, lv: level, d: day the level last moved, v: { variant: extra weight 0–3 } }.
+   It travels in the progress key, without v. */
+const GR_GAP = [2, 5, 12, 21], GR_ROUND = 3, GR_ENOUGH = 5, GR_TOL = 0.011, GR_XP = 5;
+const GR = window.GRIND;
+let gr = null;   // the grind on screen: { g, only: variant or '', ex, v: variant, first: was the last check the first, … }
+
+const grindAll = () => { const pt = partTopics(); return (C.grinds || []).filter(g => SKBYID[g.skill] && pt.includes(SKBYID[g.skill].t)); };
+const grindOf = k => (C.grinds || []).find(g => g.skill === k) || null;
+const grindRec = g => (S.grind || {})[g.id] || { n: 0, ok: 0, last: 0, lv: 0, d: '', v: {} };
+const grindAgo = ms => { const d = daysSince(ms); return d <= 0 ? 'hoje' : d === 1 ? 'ontem' : `há ${d} dias`; };
+
+/* ---------- which exercise ---------- */
+function grindNew(v) {
+  const g = gr.g, w = grindRec(g).v || {};
+  // mixed: a variant that went wrong weighs more, and the same one does not come twice in a row
+  let V = g.vars.find(x => x.id === (v || gr.only));
+  if (!V) { const pool = g.vars.length > 1 ? g.vars.filter(x => x.id !== gr.v) : g.vars, W = pool.map(x => 1 + (w[x.id] || 0)); let r = Math.random() * W.reduce((a, b) => a + b, 0);
+    V = pool.find((x, i) => (r -= W[i]) < 0) || pool[0]; }
+  let ex; for (let i = 0; i < 5; i++) { ex = V.gen(GR.rng(Math.floor(Math.random() * 2 ** 32))); if (ex.q !== gr.lastQ) break; }
+  Object.assign(gr, { v: V.id, ex, lastQ: ex.q, t0: Date.now(), tries: 0, done: null, msg: '', focus: 'first',
+    res: ex.res.map(r => ({ r, vals: r.ans ? r.ans.map(() => '') : [''], ok: false, marks: null, msg: '' })) });
+}
+// want: how many were asked for (from the home strip); 0 = until they leave
+function grindStart(id, from, want = 0) {
+  const g = (C.grinds || []).find(x => x.id === id); if (!g) return;
+  gr = { g, only: '', v: '', from, want, n: 0, ok: 0, run: 0 }; grindNew(); go('grind');
+}
+
+/* ---------- checking ---------- */
+function grindTree(t) { try { return GR.parse(t); } catch { return null; } }
+function grindCheck() {
+  if (!gr || gr.done) return;
+  const todo = gr.res.filter(x => !x.ok);
+  const bad = todo.find(x => x.r.ans ? x.vals.some(v => pbParse(v) === null) : !grindTree(x.vals[0]));
+  if (bad) { gr.msg = bad.r.ans ? 'Preenche todas as caixas com números. Aceita vírgula, ponto e frações (2/3).' : bad.vals[0].trim() ? 'Não percebi a fórmula. Vê se falta um parêntese ou um número.' : 'Escreve a fórmula.'; gr.focus = 'empty'; renderView(); return; }
+  gr.msg = '';
+  for (const x of todo) {
+    const r = x.r; let miss;
+    if (r.ans) { const got = x.vals.map(pbParse), tol = r.tol || GR_TOL; const mk = A => got.map((v, i) => Math.abs(v - A[i]) <= tol), all = [r.ans, ...(r.alt || [])].map(mk); x.marks = all.find(m => m.every(Boolean)) || all[0]; x.ok = x.marks.every(Boolean);
+      miss = (r.miss || []).find(m => m.v.every((v, i) => Math.abs(v - got[i]) <= tol)); }
+    else { const T = grindTree(x.vals[0]); x.ok = GR.same(T, r.f, r.out); x.marks = [x.ok]; miss = (r.miss || []).find(m => GR.same(T, m.f, r.out)); }
+    x.msg = x.ok ? '' : miss ? miss.m : 'Ainda não.';
+  }
+  gr.tries++;
+  if (gr.res.every(x => x.ok)) grindDone(gr.tries === 1 ? 'ok' : 'fixed'); else { gr.focus = 'bad'; renderView(); }
+}
+// the mistake variant: one tap answers
+function grindPick(i) { if (!gr || gr.done) return; gr.tries++; gr.picked = i; grindDone(i === gr.res[0].r.a ? 'ok' : 'shown'); }
+function grindDone(how) {
+  const ok = how === 'ok', g = gr.g, now = Date.now(), td = todayStr(); gr.done = how; gr.focus = 'next'; gr.n++; if (ok) { gr.ok++; gr.run++; } else gr.run = 0;
+  if (!S.grind) S.grind = {}; const r = S.grind[g.id] = Object.assign({ lv: 0, d: '', v: {} }, grindRec(g)); r.v = r.v || {};
+  r.n++; if (ok) r.ok++; r.last = now; r.v[gr.v] = Math.max(0, Math.min(3, (r.v[gr.v] || 0) + (ok ? -1 : 1)));
+  // the first few of the day say how well it is remembered
+  if (gr.n === GR_ROUND && r.d !== td) { r.lv = gr.ok >= GR_ROUND - 1 ? Math.min(GR_GAP.length - 1, r.lv + 1) : 0; r.d = td; }
+  if (ok) S.xp += GR_XP;
+  planLog(gr.n >= GR_ROUND ? 'grind' : null, Math.min(now - gr.t0, 240e3), 1, 0, true);
+  save(); renderView();
+}
+
+/* ---------- the screen ---------- */
+function grindBoxes(x, j) {
+  const r = x.r, off = x.ok || gr.done ? 'disabled' : '', cl = i => x.marks ? (x.marks[i] ? 'good' : 'bad') : '';
+  if (r.ans) return `<div class="pb-res"><div class="pb-answer"><span class="pb-name mono">${esc(r.name)} =</span><div class="pb-mat v"><div class="pb-gr">${r.ans.map((_, i) =>
+    `<input class="pb-cell ${cl(i)}" data-gv="${j},${i}" inputmode="decimal" autocomplete="off" autocapitalize="off" spellcheck="false" enterkeyhint="next" value="${esc(x.vals[i])}" aria-label="${esc(r.name)}${r.ans.length > 1 ? `, componente ${i + 1}` : ''}" ${off}>`).join('')}</div></div></div>${x.msg && !gr.done ? `<p class="pb-msg" role="status">${md(x.msg)}</p>` : ''}</div>`;
+  const keys = ['net', '²', 'exp(', 'ln(', 'tanh(', 'σ(', '√(', '(', ')', '/'];
+  return `<div class="pb-res"><div class="pb-answer gr-f"><span class="pb-name mono">${esc(r.name)} =</span><input class="pb-cell gr-expr ${cl(0)}" data-gv="${j},0" autocomplete="off" autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="por exemplo 5net + 1" value="${esc(x.vals[0])}" aria-label="${esc(r.name)}, fórmula" ${off}></div>
+    ${off ? '' : `<div class="gr-keys" aria-label="Símbolos">${keys.map(k => `<button type="button" class="btn small" data-gr="key" data-k="${k}">${k}</button>`).join('')}</div>`}
+    <p class="gr-read muted mono" id="grRead${j}">${grindRead(x.vals[0])}</p>${x.msg && !gr.done ? `<p class="pb-msg" role="status">${md(x.msg)}</p>` : ''}</div>`;
+}
+// how the app understood the formula, so a missing bracket shows before checking
+const grindRead = t => { const T = t.trim() && grindTree(t); return T ? `lido como ${esc(GR.show(T))}` : '&nbsp;'; };
+function Grind() {
+  if (!gr) return Ready();
+  const g = gr.g, s = SKBYID[g.skill], T = TOPICS[s.t], x = gr.ex, pick = gr.res[0].r.pick, V = g.vars.find(y => y.id === gr.v), ok = gr.done === 'ok';
+  const count = gr.want && (gr.n < gr.want || (gr.n === gr.want && gr.done)) ? `${Math.min(gr.n + (gr.done ? 0 : 1), gr.want)}/${gr.want}` : gr.n ? `${gr.ok}/${gr.n} certos` : '';
+  const head = `<div class="qhead"><button class="btn small" data-gr="quit" aria-label="Sair do Grind Mode">←</button><span class="badge" style="--c:${T.c}"><span class="sw"></span>${T.short}</span><span class="badge kind">Grind Mode</span><span class="spacer"></span>${gr.run > 1 ? `<span class="mono gr-run">${gr.run} seguidas</span>` : ''}<span class="mono muted">${count}</span></div>`;
+  const sel = `<label class="gr-sel">Variante <select data-gr-var>${[['', 'Misturadas'], ...g.vars.map(y => [y.id, y.label])].map(([k, l]) => `<option value="${esc(k)}" ${gr.only === k ? 'selected' : ''}>${esc(l)}</option>`).join('')}</select></label>`;
+  const body = pick ? `<div class="gr-lines" role="group" aria-label="Opções">${pick.map((l, i) => { const c = !gr.done ? '' : i === gr.res[0].r.a ? 'good' : i === gr.picked ? 'bad' : '';
+      return `<button class="gr-line ${c}" data-gr="pick" data-i="${i}" ${gr.done ? 'disabled' : ''}><span class="mono muted">${i + 1}</span><span>${md(l)}</span></button>`; }).join('')}</div>`
+    : gr.res.map(grindBoxes).join('');
+  let end = '';
+  if (gr.done) {
+    const title = ok ? pickOne(['Certo.', 'Exatamente.', 'Limpinho.', 'Isso mesmo.']) : gr.done === 'fixed' ? 'Corrigido. Vê a resolução e faz outro parecido.' : pick ? esc(gr.res[0].r.say || `O erro está na linha ${gr.res[0].r.a + 1}.`) : 'Vê como se faz e tenta outro parecido.';
+    const tip = gr.want && gr.n === gr.want ? `${gr.want} feitas, ${gr.ok} à primeira. Por hoje chega, se quiseres.` : ok && gr.run === GR_ENOUGH ? `${GR_ENOUGH} seguidas: isto já está. Vai grindar outro tema, ou continua se te apetecer.` : '';
+    end = `<div class="feedback ${ok ? 'ok' : 'ko'}" aria-live="polite"><div class="verdict">${title}</div>
+      ${ok ? `<details class="lesson-peek"><summary>Ver a resolução</summary><p class="explain">${md(x.e)}</p></details>` : `<p class="explain">${md(x.e)}</p>`}</div>${tip ? `<p class="key">${tip}</p>` : ''}`;
+  }
+  const last = gr.want && gr.n === gr.want;
+  const act = gr.done
+    ? `${last ? '<button class="btn primary" data-gr="quit" id="grNext">Início</button><button class="btn" data-gr="next">Continuar</button>' : `<button class="btn primary" data-gr="${ok ? 'next' : 'again'}" id="grNext">${ok ? 'Outro →' : 'Outro parecido →'}</button>${ok || gr.only ? '' : '<button class="btn" data-gr="next">Outra variante</button>'}`}`
+    : pick ? `<span class="muted" style="font-size:13.5px">${gr.res[0].r.say ? 'Escolhe uma.' : 'Toca na linha.'}</span>`
+    : `<button class="btn primary" data-gr="check">Verificar</button>${gr.res.some(y => y.r.ans) ? '<button class="btn pb-sign" data-gr="sign" aria-label="Trocar o sinal da caixa ativa">±</button>' : ''}<span class="spacer"></span><button class="btn ghost small" data-gr="show">Não sei</button>`;
+  return `${head}<article class="card pb-step gr-card" id="grCard"><div class="row gr-top"><span class="eyebrow">${esc(V.label)}</span><span class="spacer"></span>${sel}</div>
+    <p class="qtext" style="margin-top:6px">${md(x.q)}</p>${x.d ? `<div class="diagram gr-d">${[].concat(x.d).map(renderD).join('')}</div>` : ''}
+    ${body}${gr.msg ? `<p class="pb-msg" role="status">${md(gr.msg)}</p>` : ''}
+    ${gr.done ? '' : cabPeek(g.skill, 'gr:' + g.id)}${end}
+    <div class="pb-actions">${act}</div></article>`;
+}
+function afterGrindRender() {
+  if (!gr) return; const f = gr.focus; gr.focus = null; if (!f) return;
+  const cells = [...document.querySelectorAll('#grCard input[data-gv]')].filter(c => !c.disabled);
+  if (f === 'next') { const b = document.getElementById('grNext'); if (b) b.focus({ preventScroll: true });
+    // the verdict must be in sight: with a mistake, the solution from its first line
+    const v = document.querySelector('#grCard .feedback'); if (v) v.scrollIntoView({ block: gr.done === 'ok' ? 'nearest' : v.getBoundingClientRect().bottom > innerHeight - 90 ? 'start' : 'nearest' }); return; }
+  const t = f === 'bad' ? cells.find(c => c.classList.contains('bad')) : cells.find(c => !c.value) || cells[0];
+  // on a phone the keyboard would cover the statement before it was read: the first box is focused only with a mouse
+  if (t && (f !== 'first' || !coarse())) { t.focus({ preventScroll: true }); if (f === 'bad') t.select(); }
+}
+
+/* ---------- where it shows ---------- */
+// under its type, in the checklist
+function grindRow(k) {
+  const g = grindOf(k); if (!g) return ''; const r = grindRec(g);
+  return `<div class="sk-grind"><span class="sk-g-t"><b>Grind Mode</b> <span class="muted">${r.n ? `${r.n} feito${r.n === 1 ? '' : 's'} · última vez ${grindAgo(r.last)}` : `${g.vars.length} variante${g.vars.length === 1 ? '' : 's'}`}</span></span><button class="btn small" data-gr="go" data-k="${esc(g.id)}">Grind</button></div>`;
+}
+const grindBtn = k => { const g = grindOf(k); return g ? `<button class="btn" data-gr="go" data-k="${esc(g.id)}">Grind Mode</button>` : ''; };
+/* On the home: the trained type left alone for longest past its gap. One a day at most, and "Hoje não" hides it. Near the
+   test the gaps shrink, so everything comes by at least once more. */
+function grindDue() {
+  if (!SKILLS.length || noCalcNow() || planToday().did.includes('grind')) return null; const dl = daysLeft();
+  const L = grindAll().map(g => { if (readiness(g.skill).state === 'todo') return null; const r = grindRec(g);
+    const last = Math.max(r.last || 0, ...skillQs(g.skill).map(q => peek(q.id).last || 0)); if (!last) return null;
+    let gap = GR_GAP[r.lv] || GR_GAP[0]; if (dl !== null && dl > 0) gap = Math.min(gap, Math.max(1, Math.ceil(dl / 3)));
+    return { g, days: daysSince(last), over: daysSince(last) / gap }; }).filter(x => x && x.over >= 1).sort((a, b) => b.over - a.over);
+  return L[0] || null;
+}
+function grindStrip() {
+  const x = grindDue(); if (!x) return '';
+  return `<div class="plan-extra"><div class="pe-t"><b>Grind Mode</b> <span class="muted">· opcional</span><span class="muted pe-w">Há ${x.days} dia${x.days === 1 ? '' : 's'} que não mexes em ${esc(x.g.name)}. ${GR_ROUND} rápidas?</span></div>
+    <div class="row"><button class="btn small primary" data-gr="go" data-k="${esc(x.g.id)}" data-n="${GR_ROUND}">Bora</button><button class="btn ghost small" data-act="rcSkip" data-k="grind">Hoje não</button></div></div>`;
+}
+
+/* ---------- events ---------- */
+const grindInput = () => { const a = document.activeElement; return a && a.dataset && a.dataset.gv !== undefined ? a : gr && gr.cell && document.querySelector(`input[data-gv="${gr.cell}"]`); };
+function grindType(el, text, pos) { el.value = text; if (pos !== undefined) el.setSelectionRange(pos, pos); el.dispatchEvent(new Event('input', { bubbles: true })); el.focus(); }
+document.addEventListener('click', ev => {
+  const b = ev.target.closest && ev.target.closest('[data-gr]'); if (!b) return; const a = b.dataset.gr;
+  if (a === 'go') { grindStart(b.dataset.k, view.name, +b.dataset.n || 0); return; }
+  if (!gr || view.name !== 'grind') return;
+  if (a === 'quit') { const to = gr.from === 'ready' ? 'ready' : 'home'; gr = null; ses = null; go(to); }
+  else if (a === 'next') { grindNew(); go('grind'); }
+  else if (a === 'again') { grindNew(gr.v); go('grind'); }
+  else if (a === 'check') grindCheck();
+  else if (a === 'show') grindDone('shown');
+  else if (a === 'pick') grindPick(+b.dataset.i);
+  else if (a === 'sign') { const el = grindInput(); if (el && !el.classList.contains('gr-expr')) grindType(el, /^[−-]/.test(el.value) ? el.value.slice(1) : '−' + el.value); }
+  else if (a === 'key') { const el = b.closest('.pb-res').querySelector('input'), k = b.dataset.k, s = el.selectionStart ?? el.value.length, e = el.selectionEnd ?? s; grindType(el, el.value.slice(0, s) + k + el.value.slice(e), s + k.length); }
+});
+document.addEventListener('change', ev => { if (gr && ev.target.matches && ev.target.matches('[data-gr-var]')) { gr.only = ev.target.value; grindNew(); go('grind'); } });
+document.addEventListener('input', ev => { const t = ev.target; if (!gr || !t.dataset || t.dataset.gv === undefined) return;
+  const [j, i] = t.dataset.gv.split(',').map(Number), x = gr.res[j]; x.vals[i] = t.value; t.classList.remove('bad');
+  if (!x.r.ans) { const p = document.getElementById('grRead' + j); if (p) p.innerHTML = grindRead(t.value); } });
+document.addEventListener('focusin', ev => { if (gr && ev.target.dataset && ev.target.dataset.gv !== undefined) gr.cell = ev.target.dataset.gv; });
+// the symbol buttons must not take the focus away from the box they write in
+document.addEventListener('pointerdown', ev => { if (ev.target.closest && ev.target.closest('[data-gr="key"],[data-gr="sign"]')) ev.preventDefault(); });
+document.addEventListener('keydown', ev => {
+  const t = ev.target; if (!gr || ev.key !== 'Enter' || !t.dataset || t.dataset.gv === undefined) return; ev.preventDefault();
+  const cells = [...document.querySelectorAll('#grCard input[data-gv]')].filter(c => !c.disabled), n = cells.slice(cells.indexOf(t) + 1).find(c => !c.value) || cells.find(c => !c.value);
+  if (n) n.focus(); else grindCheck();
+});
 
 /* ---------- CALCULATOR: a floating panel (the maths is in calc.js) ----------
    A round button in the corner opens it on every screen of a course. Definições turns the button on or off per
@@ -32497,9 +33490,9 @@ function Results() {
       <div><div class="score-big">${big}</div><p class="muted">${sub}</p></div>
       <div class="result-grid"><div class="kpi"><b>+${ses.xp}</b><span>XP ganho</span></div><div class="kpi"><b>${wrong.length}</b><span>para rever</span></div>${ses.mode === 'exam' ? (ses.items.length - tot ? `<div class="kpi"><b>${ses.items.length - tot}</b><span>em branco</span></div>` : '') : skipped.length ? `<div class="kpi"><b>${skipped.length}</b><span>saltadas</span></div>` : ''}<div class="kpi"><b>${topLevel()}</b><span>nível mais alto aberto</span></div></div>
       ${nowUnlocked ? `<p class="key" style="margin:0">Nível ${lvl + 1} desbloqueado. O token avançou.</p>` : ''}
-      ${ses.skill && SKBYID[ses.skill] ? (r_ => `<p class="muted" style="margin:0">${esc(SKBYID[ses.skill].label)}: <b style="color:var(--ink)">${STATE[r_.state] ? STATE[r_.state][1] : ''}</b> · ${r_.done}/${r_.need} perguntas${r_.pend ? `, ${r_.pend} por rever` : ''}.</p>`)(readiness(ses.skill)) : ''}
+      ${ses.skill && SKBYID[ses.skill] ? (r_ => `<p class="muted" style="margin:0">${esc(SKBYID[ses.skill].label)}: <b style="color:var(--ink)">${STATE[r_.state] ? STATE[r_.state][1] : ''}</b> · ${r_.done}/${r_.need} perguntas${r_.pend ? `, ${r_.pend} por rever` : ''}${!r_.left && r_.pbLeft ? '. Falta resolver o problema-chave sozinho' : ''}.</p>`)(readiness(ses.skill)) : ''}
       ${ses.mode === 'final' ? finNote(r) : ''}
-      <div class="row">${ses.rec ? `<button class="btn${ses.planKey ? '' : ' primary'}" data-act="examOpen" data-d="${ses.rec}">Rever o exame todo</button>` : ''}${planNextBtn(!!ses.planKey)}${wrong.length ? `<button class="btn${ses.planKey || ses.rec ? '' : ' primary'}" data-act="retryWrong">${wrong.length === 1 ? 'Repetir a errada' : `Repetir as ${wrong.length} erradas`}</button>` : ''}${skipped.length ? `<button class="btn${wrong.length || ses.planKey || ses.rec ? '' : ' primary'}" data-act="retrySkipped">${skipped.length === 1 ? `Tentar a ${ses.mode === 'exam' ? 'que ficou em branco' : 'saltada'} agora` : `Tentar as ${skipped.length} ${ses.mode === 'exam' ? 'em branco' : 'saltadas'} agora`}</button>` : ''}${ses.mode === 'route' ? routeNextBtn() : ''}${lvl ? `<button class="btn" data-act="level" data-n="${nowUnlocked ? lvl + 1 : lvl}">${nowUnlocked ? `Ir para o nível ${lvl + 1}` : `Outra ronda do nível ${lvl}`}</button>` : ''}${ses.skill ? `<button class="btn" data-act="skill" data-k="${esc(ses.skill)}">Outra ronda deste tipo</button><button class="btn" data-act="mode" data-k="ready">Checklist</button>` : ''}<button class="btn" data-act="home">Início</button></div>
+      <div class="row">${ses.rec ? `<button class="btn${ses.planKey ? '' : ' primary'}" data-act="examOpen" data-d="${ses.rec}">Rever o exame todo</button>` : ''}${planNextBtn(!!ses.planKey)}${wrong.length ? `<button class="btn${ses.planKey || ses.rec ? '' : ' primary'}" data-act="retryWrong">${wrong.length === 1 ? 'Repetir a errada' : `Repetir as ${wrong.length} erradas`}</button>` : ''}${skipped.length ? `<button class="btn${wrong.length || ses.planKey || ses.rec ? '' : ' primary'}" data-act="retrySkipped">${skipped.length === 1 ? `Tentar a ${ses.mode === 'exam' ? 'que ficou em branco' : 'saltada'} agora` : `Tentar as ${skipped.length} ${ses.mode === 'exam' ? 'em branco' : 'saltadas'} agora`}</button>` : ''}${ses.mode === 'route' ? routeNextBtn() : ''}${lvl ? `<button class="btn" data-act="level" data-n="${nowUnlocked ? lvl + 1 : lvl}">${nowUnlocked ? `Ir para o nível ${lvl + 1}` : `Outra ronda do nível ${lvl}`}</button>` : ''}${ses.skill ? `<button class="btn" data-act="skill" data-k="${esc(ses.skill)}">Outra ronda deste tipo</button>${grindBtn(ses.skill)}<button class="btn" data-act="mode" data-k="ready">Checklist</button>` : ''}<button class="btn" data-act="home">Início</button></div>
     </article>
     ${ses.mode === 'exam' && opList().length ? `<div class="card open-note"><p>${esc(examCfg().open || 'O exame real tem ainda perguntas abertas.')}</p><button class="btn small" data-act="mode" data-k="opens">Treinar uma aberta</button></div>` : ''}
     ${ses.rec && examRec(ses.rec) ? ThemeList(examRec(ses.rec), true) : ''}
@@ -32540,11 +33533,11 @@ function Ready() {
     return `<div class="section"><div class="section-h"><h2>${esc(T.label)}</h2></div><div class="skill-list">${rows.map(({ s, r }) => `<div class="skill ${r.state}" style="--c:${T.c}">
       <span class="st" title="${STATE[r.state][1]}" aria-label="${STATE[r.state][1]}">${STATE[r.state][0]}</span>
       <div class="sk-main"><b>${esc(s.label)}</b><span class="sk-meta">${(s.seen || []).length ? `saiu em ${s.seen.length} de ${nPast()}` : s.core ? 'matéria de base' : 'ainda não saiu'} ${seenChips(s)}</span></div>
-      <span class="sk-prog mono" title="Pronto com ${r.need} perguntas (todas as de exames anteriores e mais algumas)${r.bn ? ` e ${r.bn} diagrama${r.bn === 1 ? '' : 's'} feito${r.bn === 1 ? '' : 's'} no papel` : ''}">${r.need ? `${r.done}/${r.need}` : ''}${r.bn ? `${r.need ? ' · ' : ''}✎ ${r.bd}/${r.bn}` : ''}${r.pend ? ` · ${r.pend} por rever` : ''}</span>
-      <button class="btn small${r.state === 'ready' ? '' : ' primary'}" ${r.state !== 'ready' && !r.left && r.bdLeft ? 'data-act="mode" data-k="builds"' : `data-act="skill" data-k="${esc(s.id)}"`}>${r.state === 'ready' ? 'Rever' : !r.left && r.bdLeft ? 'Diagramas' : r.left <= SKILL_FOCUS ? `Fazer ${r.left}` : 'Treinar'}</button></div>`).join('')}</div></div>`; }).join('');
+      <span class="sk-prog mono" title="Pronto com ${r.need} perguntas (todas as de exames anteriores e mais algumas)${r.bn ? ` e ${r.bn} diagrama${r.bn === 1 ? '' : 's'} feito${r.bn === 1 ? '' : 's'} no papel` : ''}${r.pb ? ' e o problema-chave resolvido sozinho' : ''}">${r.need ? `${r.done}/${r.need}` : ''}${r.bn ? `${r.need ? ' · ' : ''}✎ ${r.bd}/${r.bn}` : ''}${r.pb ? r.pbLeft ? ' · falta o problema' : ' · problema ✓' : ''}${r.pend ? ` · ${r.pend} por rever` : ''}</span>
+      <button class="btn small${r.state === 'ready' ? '' : ' primary'}" ${r.state !== 'ready' && !r.left && r.bdLeft ? 'data-act="mode" data-k="builds"' : r.state !== 'ready' && !r.left && r.pbLeft ? `data-act="pbGo" data-k="${esc(r.pb.id)}"` : `data-act="skill" data-k="${esc(s.id)}"`}>${r.state === 'ready' ? 'Rever' : !r.left && r.bdLeft ? 'Diagramas' : !r.left && r.pbLeft ? 'Problema' : r.left <= SKILL_FOCUS ? `Fazer ${r.left}` : 'Treinar'}</button></div>${grindRow(s.id)}`).join('')}</div></div>`; }).join('');
   return `<div class="qhead">${BACK}<span class="eyebrow">Prontidão para ${esc(forWhat())}</span></div>
     <div class="result-grid" style="margin-bottom:10px"><div class="kpi"><b>${Math.round(RS.pct * 100)}%</b><span>pronto (pesa o que sai mais)</span></div><div class="kpi"><b>${n('ready')}</b><span>prontos</span></div><div class="kpi"><b>${n('training')}</b><span>a treinar</span></div><div class="kpi"><b>${n('todo')}</b><span>por começar</span></div></div>
-    <p class="muted" style="font-size:13.5px">Os tipos de problema que saem nos exames, por tema, do mais frequente para o menos. Um tipo fica <b>pronto</b> quando acertaste as perguntas que conta (todas as de exames anteriores) e nenhuma está por rever${bdPartList().length ? ', e quando passaste no papel os seus exercícios da Oficina de diagramas (✎)' : ''}. Conta tudo, com e sem contas.${nq < tq ? ` No total, a checklist pede <b>${nq} das ${tq} perguntas</b>: as outras ${tq - nq} são prática extra, e aparecem nos níveis e nas rondas dos tipos já prontos.` : ''}</p>
+    <p class="muted" style="font-size:13.5px">Os tipos de problema que saem nos exames, por tema, do mais frequente para o menos. Um tipo fica <b>pronto</b> quando acertaste as perguntas que conta (todas as de exames anteriores) e nenhuma está por rever${RS.rows.some(x => x.r.pb) ? ', e quando resolveste sozinho o seu problema-chave, se tiver um' : ''}${bdPartList().length ? ', e quando passaste no papel os seus exercícios da Oficina de diagramas (✎)' : ''}. Conta tudo, com e sem contas.${nq < tq ? ` No total, a checklist pede <b>${nq} das ${tq} perguntas</b>: as outras ${tq - nq} são prática extra, e aparecem nos níveis e nas rondas dos tipos já prontos.` : ''}${grindAll().length ? ' O <b>Grind Mode</b>, por baixo de um tipo, são exercícios sem fim, sempre com valores novos. É opcional.' : ''}</p>
     ${groups}`;
 }
 function Past() {

@@ -7,12 +7,14 @@
     "engine/registry.js",
     "engine/progress-key.js",
     "engine/calc.js",
+    "engine/grind.js",
     "engine/graph.js",
     "engine/graph-algos.js",
     "engine/graph-sound.js",
     "engine/app-core.js",
     "engine/app-problems.js",
     "engine/app-plan.js",
+    "engine/app-grind.js",
     "engine/app-calc.js",
     "engine/app-graph.js",
     "engine/app-build.js",
@@ -132,9 +134,14 @@
         "questions/deep.js",
         "questions/exam.js",
         "questions/exam2-2122.js",
+        "questions/exam-2123.js",
         "questions/prep.js",
         "problems.js",
-        "problems-more.js"
+        "problems-more.js",
+        "grind.js",
+        "grind-trees.js",
+        "grind-nets.js",
+        "grind-unsup.js"
       ]
     },
     "so": {

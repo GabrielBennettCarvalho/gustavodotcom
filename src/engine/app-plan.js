@@ -10,6 +10,9 @@
       the training once they are all seen; a key problem stays its own task; a topic's lessons outside every type come
       after that topic's types; a course without types (AMS) goes topic by topic, then level by level;
    3. when everything is ready, the final review (Revisão final, below: one question per type), then the mock exam.
+   A type is ready only once its key problem was solved alone, so that problem stays in the plan until then; a solved one
+   comes back when its review is due, after the types not ready yet. The mock exam never waits for everything to be
+   ready: without one done lately, it opens the plan in the last MOCK_DAYS days (not on the day of the test).
    A course with open questions (app-open.js) gets one a day at most, for the types already ready.
    New types come NEW_DAY at a time (more when the days left need it), so the list never jumps across many topics; with
    those done and minutes left, the next ones come. The day ends when its minutes do ("Fazer mais um pouco" then opens more).
@@ -33,6 +36,16 @@ const NEW_DAY = 3;                 // new types shown at once, more only when th
    or in the last FIN_DAYS days with the types trained so far (FIN_MIN at least). A mistake sends its type back to the plan.
    S.fin = { typeId: [when its question was answered, the test date then] }, in the progress key. */
 const FIN_Q = 13, FIN_DAYS = 2, FIN_MIN = 6;
+const MOCK_DAYS = 3, MOCK_KEEP = 14 * 864e5;   // an exam done in the last two weeks counts as the one for this test
+const mockDone = () => (S.exams || []).some(x => x.part === S.settings.part && Date.now() - x.d < MOCK_KEEP);
+// The mock exam before the test, ready or not: the first thing that day, since it takes the whole day's minutes
+function mockTask(np) {
+  const d = daysLeft(); if (np || d === null || d < 1 || d > MOCK_DAYS || mockDone()) return null;
+  const rows = readySummary().rows; if (rows.filter(x => x.r.ok).length < Math.min(FIN_MIN, rows.length)) return null;
+  return { key: 'exam', kind: 'exam', label: 'Exame simulado', why: `${d === 1 ? 'O teste é amanhã' : `Faltam ${d} dias`}: vê como te sais com o tempo a contar e o que ainda tens de rever.`, min: examCfg().min, fq: 0, fl: 0 };
+}
+// minutes of a type's key problem still ahead, until it is solved alone
+const pbWork = k => { const p = pbOfSkill(k); return p ? pbLeft(p) * pbMin(p) : 0; };
 const todayStr = () => new Date().toLocaleDateString('sv');
 const planToday = () => { if (!S.today || S.today.d !== todayStr()) S.today = { d: todayStr(), ms: 0, did: [] }; return S.today; };
 const paceObj = () => { if (!S.pace) S.pace = { s: PLAN_UNIT, n: 0, pb: 1, pbn: 0 }; const P = S.pace;
@@ -65,6 +78,7 @@ function planSample(it, ms) {
   if (heavy(q)) { P.h = mix(P.h, P.hn, examPace(), Math.min(x, 3 * paceH())); P.hn++; }
   else { P.q = mix(P.q, P.qn, PLAN_Q, Math.min(x, 3 * paceQ())); P.qn++; }
 }
+const pbMin = p => pbNominal(p) * ((S.pace && S.pace.pbn) ? S.pace.pb : 1);
 const pbNominal = p => { const m = String(p.time || '').match(/(\d+)\D+(\d+)/); return m ? (+m[1] + +m[2]) / 2 : 6; };
 // one sitting of theory: up to LEARN_MAX lessons, fewer when they are long (about 12 minutes of work)
 const learnBatch = ids => { const out = []; let u = 0; for (const id of ids) { const x = learnUnits(LBYID[id]); if (out.length && (out.length >= LEARN_MAX || u + x > 16)) break; out.push(id); u += x; } return out; };
@@ -166,7 +180,9 @@ function planAll() {
       const LQ = skillLeftNow(s.id), left = LQ.length, round = left <= SKILL_FOCUS ? left : 10, lq = qSec(LQ), rq = qSec(LQ.slice(0, round));
       // its diagram exercise (Oficina de diagramas), when one is due; the one left half way is already up front
       let bt = bdTaskFor(s.id, w, np || noPaper()); if (bt && hb && bt.id === hb.id) bt = null;
-      const pbT = () => ({ key: 'pb:' + p.id, kind: 'pb', skill: s.id, w, id: p.id, label: `Problema-chave: ${p.short || p.title}`, why, min: pbNominal(p) * ((S.pace && S.pace.pbn) ? S.pace.pb : 1), fq: lq, fl: 0 });
+      const solo = ps && !!p.stages[ps.stage].alone;
+      const pbT = () => ({ key: 'pb:' + p.id, kind: 'pb', skill: s.id, w, id: p.id, label: `Problema-chave${solo ? ', sozinho' : ''}: ${p.short || p.title}`,
+        why: solo ? `Sem pistas, como no exame.${left ? '' : ' É o que falta para este tipo ficar pronto.'}` : why, min: pbMin(p), fq: lq, fl: 0, next: ps.k === 'next' && !L.length });
       if (L.length && B.length === L.length && left && !pbDue && !(half && p && p.id === half.id)) {
         // the whole theory fits in one sitting: lessons and training are one task, one session
         T.push({ key: 'learn:' + s.id, kind: 'learn', train: true, skill: s.id, w, t: s.t, les: B, label: `Aprender e treinar: ${s.label}`,
@@ -186,6 +202,9 @@ function planAll() {
       else if (left) T.push({ key: 'skill:' + s.id, kind: 'skill', skill: s.id, w, label: `Treinar: ${s.label}`, why: left <= SKILL_FOCUS ? `${why} ${left === 1 ? `Falta 1 pergunta${sc}.` : `Faltam ${left} perguntas${sc}.`}` : np ? `${why} Só as perguntas sem contas.` : why, sec: rq, fq: lq, fl: 0, left, need: r.left });
       if (bt) T.push(bt);
     });
+    // a key problem already solved comes back when its review is due (a week later), after the types not ready yet
+    if (!np) readySummary().rows.filter(x => x.r.state === 'ready' && x.r.pb && pbStatus(x.r.pb).due && !(half && x.r.pb.id === half.id)).forEach(({ s, r, w }) =>
+      T.push({ key: 'pb:' + r.pb.id, kind: 'pb', skill: s.id, w, id: r.pb.id, label: `Rever o problema-chave: ${r.pb.short || r.pb.title}`, why: 'Já o resolveste sozinho. Vê se ainda sai, sem ajudas.', min: pbMin(r.pb), fq: 0, fl: 0 }));
     // types one to NEAR_MAX questions from ready: one task, right after the mistakes, instead of a line each.
     // need: what the type really needs (left is only what can be done now, without calculations).
     const near = T.filter(t => t.kind === 'skill' && t.need <= NEAR_MAX), take = []; let nq = 0;
@@ -199,7 +218,14 @@ function planAll() {
     const fin = rs && rs.mode === 'final' ? null : finTask(extraLeft, np); if (fin) T.splice(nFront, 0, fin);
     // one open question a day, of a type already ready: before today's new types, so the writing is not left for the last day
     const op = opTask(np); if (op) T.splice(nFront + (fin ? 1 : 0), 0, op);
-    if (!T.length && !np) T.push({ key: 'exam', kind: 'exam', label: 'Exame simulado', why: 'Todos os tipos estão prontos.', min: examCfg().min, fq: 0, fl: 0 });
+    // a key problem begun on another day carries on right after the mistakes: it is short, and left for later the last
+    // types would reach the test without one solved alone
+    const on = T.filter(t => t.next); if (on.length) { on.forEach(t => T.splice(T.indexOf(t), 1)); T.splice(T.findIndex(t => t.kind === 'review') + 1, 0, ...on); }
+    const mock = mockTask(np); if (mock) T.unshift(mock);
+    // the sheet to print (last days) is not work left: it must not hide the mock exam
+    // (types whose key problem only comes back tomorrow are not ready: then it is worth it once, not every day)
+    const allReady = readySummary().rows.every(x => x.r.state === 'ready');
+    if (!T.some(t => t.kind !== 'sheet') && !np && dl !== 0 && (allReady || !mockDone())) T.push({ key: 'exam', kind: 'exam', label: 'Exame simulado', why: allReady ? 'Todos os tipos estão prontos.' : 'O que falta só volta amanhã. Vê já como te sais com o tempo a contar.', min: examCfg().min, fq: 0, fl: 0 });
   } else {
     Object.keys(TOPICS).filter(k => pt.includes(k)).forEach(k => { const L = unseen(LESSONS.filter(l => l.t === k).map(l => l.id)), B = learnBatch(L);
       if (L.length) T.push({ key: 'learn:' + k, kind: 'learn', t: k, les: B, label: `Aprender: ${TOPICS[k].label || TOPICS[k].short}`, why: L.length > B.length ? `${B.length === 1 ? 'A próxima' : `As próximas ${B.length}`} de ${L.length} lições por ver.` : `${L.length} ${L.length === 1 ? 'lição' : 'lições'} por ver.`, sec: secOf(lesSec(B)), ...lesSec(L), w: 1 }); });
@@ -222,18 +248,21 @@ function planPace(T) {
   // minutes: reading, the questions with the mistakes they will bring back, a key problem's own time
   const err = errRate(), work = t => (t.xmin || 0) + (['pb', 'exam', 'build', 'open'].includes(t.kind) ? taskMin(t) : 0) + (t.fl + t.fq * (t.rep ? 1 : 1 + err * TRAIN_CLEAR)) / 60;
   // one mock exam and its review, unless the plan already holds it
-  const X = examCfg(), mock = !T.some(t => t.kind === 'exam') && X && X.min ? X.min + X.n * err * EXAM_CLEAR * paceH() / 60 : 0;
+  const X = examCfg(), mock = !mockDone() && !T.some(t => t.kind === 'exam') && X && X.min ? X.min + X.n * err * EXAM_CLEAR * paceH() / 60 : 0;
   // the diagram exercises' turns still ahead that are not in the list yet (the paper turn of tomorrow, the next exercise)
   const bdAhead = Math.max(0, partSkills().reduce((a, s) => a + bdWorkLeft(s.id), 0) - T.filter(t => t.kind === 'build').reduce((a, t) => a + taskMin(t), 0));
   // the final review, unless the plan already holds it
   const fin = T.some(t => t.kind === 'final') || !SKILLS.length ? 0 : qSec(finList(readySummary().rows.filter(x => !finDone(x.s.id)))) * (1 + err * TRAIN_CLEAR) / 60;
   const opAhead = Math.max(0, opLeft() - T.filter(t => t.kind === 'open').reduce((a, t) => a + taskMin(t), 0));
-  const total = T.reduce((a, t) => a + work(t), 0) + fin + mock + bdAhead + opAhead;
+  // the key problems still ahead that are not in the list yet (the one alone, tomorrow), by type
+  const pbAhead = {}; partSkills().forEach(s => { const x = pbWork(s.id) - T.filter(t => t.skill === s.id).reduce((a, t) => a + (t.xmin || 0) + (t.kind === 'pb' ? taskMin(t) : 0), 0); if (x > 0) pbAhead[s.id] = x; });
+  const total = T.reduce((a, t) => a + work(t), 0) + Object.values(pbAhead).reduce((a, x) => a + x, 0) + fin + mock + bdAhead + opAhead;
   if (d === null || d < 1) return { d, total, per, later: [] };
   const budget = d * per; let need = total; const later = [];
   // a base type (in no past exam) stays in its place: the types after it build on it
   const base = t => t.skill && !(SKBYID[t.skill].seen || []).length;
   const bySkill = {}; T.forEach(t => { const g = planGroup(t); if (g && !base(t)) (bySkill[g] = bySkill[g] || { w: t.w, m: 0, label: t.skill ? SKBYID[t.skill].label : `${TOPICS[t.base].short} (teoria extra)`, n: t.skill ? (SKBYID[t.skill].seen || []).length : 0 }).m += work(t); });
+  Object.keys(bySkill).forEach(k => { bySkill[k].m += pbAhead[k] || 0; });
   Object.entries(bySkill).sort((a, b) => a[1].w - b[1].w).forEach(([k, v]) => { if (need > budget) { need -= v.m; later.push(Object.assign({ k }, v)); } });
   // the fewest minutes a day, among the choices, that fit everything
   const fit = later.length ? PLAN_MIN.find(m => m > per && m * d >= total) : null;
@@ -246,7 +275,7 @@ function planFor(more) {
   const all = planAll(), P = planPace(noCalcNow() ? withPaper(planAll) : all), later = new Set(P.later.map(c => c.k)), td = planToday();
   const left = more ? (S.settings.minDay || 30) : (S.settings.minDay || 30) - td.ms / 60000;
   // what doesn't fit goes after everything else, in course order, so it is still done if there is time
-  const open = all.filter(t => !td.did.includes(t.key)), isLater = t => later.has(planGroup(t));
+  const open = all.filter(t => !td.did.includes(t.key)), isLater = t => !t.next && later.has(planGroup(t));
   const pool = [...open.filter(t => !isLater(t)), ...open.filter(isLater)], list = []; let m = 0;
   // New types in batches of NEW_DAY (or what the days left need): the theory done today uses up the batch, and once it
   // is all done the next batch opens, as long as today's minutes last. The minutes chosen end the day, never the batch.
@@ -309,10 +338,10 @@ function PlanCard() {
   if (np && !p.next) return `<section class="plan-card"><div class="row"><h2>Hoje</h2><span class="spacer"></span>${npBtn}</div>${npNote}${rcStrip('warm')}${rcStrip('recap')}<p class="plan-pace">${pace}</p>${set}</section>`;
   if (p.done && !view.planMore) return `<section class="plan-card done"><div class="row"><h2>Hoje ✓</h2><span class="spacer"></span>${npBtn}<span class="mono muted">${Math.round(p.spent)} min feitos</span></div>
       <p>Plano de hoje feito.${p.next ? ` Amanhã começas por <b>${esc(p.next.label)}</b>.` : ''}</p>
-      <div class="row"><button class="btn" data-act="planMore">Fazer mais um pouco</button></div>${rcStrip('recap')}<p class="plan-pace">${pace}</p>${set}</section>`;
+      <div class="row"><button class="btn" data-act="planMore">Fazer mais um pouco</button></div>${grindStrip()}${rcStrip('recap')}<p class="plan-pace">${pace}</p>${set}</section>`;
   const items = p.list.map((t, i) => `<li><button class="plan-item" data-act="planGo" data-i="${i}"><span class="pi-n mono">${i + 1}</span><span class="pi-main"><b>${esc(t.label)}</b>${t.why ? `<span class="muted">${esc(t.why)}</span>` : ''}</span><span class="pi-t mono">${minRange(taskMin(t))}</span></button></li>`).join('');
   return `<section class="plan-card"><div class="row"><h2>Hoje</h2><span class="spacer"></span>${npBtn}<span class="mono muted">${minRange(p.min)}</span></div>
-    ${npNote}${rcStrip('warm')}
+    ${npNote}${rcStrip('warm')}${grindStrip()}
     <ol class="plan-list">${items}</ol>
     <div class="row"><button class="btn primary" data-act="planGo" data-i="0">Começar →</button>${p.spent >= 1 ? `<span class="muted" style="font-size:13px">${Math.round(p.spent)} min feitos hoje</span>` : ''}</div>${rcStrip('recap')}
     <p class="plan-pace">${pace}</p>${set}</section>`;

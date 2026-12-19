@@ -120,7 +120,7 @@ A lesson with no markers works as before: the whole text, then its two easiest q
 
 - **Prontidão**: a checklist of the course's `skills` (exam problem types). A type is *pronto* when none of its
   questions is waiting in review, every past-exam one (`src` naming an exam) was answered right, and at least 60% of
-  all of them were (at least 6; all when it has fewer): `READY_PCT`, `READY_MIN`. The checklist counts against that
+  all of them were (at least 6; all when it has fewer): `READY_PCT`, `READY_MIN`. With a key problem, one must also be solved alone (see Key problems). The checklist counts against that
   number, not the whole bank, and a round puts the questions still needed first, then fills up with others. The course home shows the summary and the type to train next
   (the first one not ready yet, in course order). A type with 8 or fewer questions left (`SKILL_FOCUS`) trains only those,
   mistakes first, from the checklist and from the plan; inside a topic, list the `skills` in the order the lessons teach them; in AMS, a plan level task with fewer than 10 left does the same.
@@ -151,11 +151,12 @@ A lesson with no markers works as before: the whole text, then its two easiest q
 
 The top of every course's home (`src/engine/app-plan.js`). It answers "what do I do now?": mistakes in review first, the themes missed in a mock exam, then each
 exam problem type not ready yet, in the order the course teaches them (topic order, then the order of `skills`). A topic's lessons that belong to no type (APRE's Dados) come after that topic's types. Courses without `skills` go
-topic by topic and level by level. With everything ready, it offers the final review and then the mock exam. Few lines, one per real piece of work:
+topic by topic and level by level. With everything ready, it offers the final review and then the mock exam. The mock exam also opens the
+plan in the last 3 days (`MOCK_DAYS`), ready or not, unless one was done in the last two weeks or fewer than 6 types were trained. Few lines, one per real piece of work:
 
 - **Aprender e treinar:** when a type's unseen theory fits in one sitting (up to 3 lessons, about 12 minutes), its lessons and
   its questions are one task and one session. Longer theory goes first in batches, and the training waits until it is all seen.
-  A key problem stays a task of its own.
+  A key problem stays a task of its own; one begun on another day carries on right after the mistakes, until it is solved alone.
 - **Acabar o que está quase:** the types 1 to 3 questions from ready share one task (up to 12 questions), right after the mistakes.
 - **Left half way:** a round started from the plan and left half way shows as "Continuar: …" right after the mistakes and resumes
   where it stopped (the "Ronda a meio" strip above the plan stays too). A key problem left half done also comes right after the mistakes.
@@ -229,15 +230,41 @@ The end screen also folds out the whole worked solution, every step with its lin
 - `qs` lists the multiple-choice questions that ask for the same value (the same exam's questions). When the student
   already got them right, the step comes filled in ("já fizeste"), except in `alone` stages and reviews. If that would
   fill every step, the last one stays to do.
-- A clean first problem finishes the type. Otherwise the next stage is due the next day ("Fazer já" skips the wait).
+- A type is solved only with an `alone` problem done without seeing the answer (a wrong value the student then fixes is fine, up to
+  2 wrong tries per result). A clean first problem goes straight to the `alone` one; otherwise the next stage is due the next day
+  ("Fazer já" skips the wait). The exam type (`skill`) is not *pronto* before that (`pbSolved`, `readiness`).
 - An `alone` stage (and a review) is not walked step by step: it is one answer sheet, the statement and a box for each
   step's result (labelled by its `name`; the `ask` and the hints are not shown). The student solves on paper, checks
   everything at once, fixes what is wrong, or gives up with "Não sei: ver a resolução".
 - A type can have several `alone` stages (extra full-length practice). A failed `alone` stage goes back to the last stage
   with help, and the next `alone` one is the one seen longest ago, so a retry gets new data.
-- A finished type comes back once, with no hints, a week later.
+- A solved type comes back a week later, with no hints, in the plan too. Seeing the answer then sends it back to a stage with help.
 - A problem left half done (back button, closed tab, refresh) is kept in `S.pbCur` for 3 days and picks up at the same step.
 - Progress is in `S.prob` and travels in the progress key. Never change a published problem or stage id.
+
+## Grind Mode
+
+Endless practice under an exam type: every exercise is generated, the student types the result, and another follows
+(`src/engine/app-grind.js` is the screen, `src/engine/grind.js` the maths; content in `STUDY.grinds`, see `src/courses/ml/grind.js`).
+It is optional: it never counts for a type to be *pronto* and is never a task of the plan.
+
+- APRE has one for each of the 15 exam types with calculations: `grind.js` (gradient descent and the shared helpers), `grind-trees.js` (trees,
+  evaluation, Bayes, kNN, regression), `grind-nets.js` (perceptron, logistic, MLP) and `grind-unsup.js` (clustering, EM, PCA).
+- `{ id, skill, name, vars: [{ id, label, gen: R => exercise }] }`: one grind per exam type (`skill`); `name` completes "não mexes em …". Never change the `id`.
+- An exercise is `{ q, d, res, e }`: statement, optional diagram, results and the worked solution with that exercise's own numbers. A result is
+  `{ name, ans: [numbers], alt: [other right answers], miss: [{ v, m }], tol }` (number boxes), `{ name, f, out, as, miss: [{ f, m }] }` (a typed formula in `net`: any
+  equivalent form is right, and `out` lets the student use `o`) or `{ pick: [lines], a, say }` (choose
+  one; without `say` it is the line with the mistake). `d` can be a list of diagrams, one per line: more than two matrices side by side are too small on a phone.
+- An answer very close to 0 or 1 would be right without any work (the tolerance is 0.011): draw again.
+- **Keep it short:** one idea per exercise. Ask only for the result that matters, never for the values on the way (a known mistake still says where it
+  went wrong), and cut arithmetic that only repeats: the smallest vector and the fewest examples that show the idea. The solution has 3 steps at most.
+- `R` has seeded randomness (`int`, `nz`, `pick`, `chance`, `until`) and number formatting (`num`, `vec`, `par`). Draw until the sums come out clean.
+- `miss` names known mistakes. Drop the ones that give the right value with these numbers (`gdClean` in ml).
+- The build runs every generator with 400 seeds: no broken text, finite answers, no known mistake that is right.
+- Variants come mixed, the ones that went wrong more often; after a mistake the next exercise is of the same variant.
+- It shows under its type in the checklist, in the results of a round of that type, and on the home as an optional strip when a trained type
+  was left alone for 2, 5, 12 or 21 days (`GR_GAP`; shorter near the test). Three exercises a day move the level. "Hoje não" hides it for the day.
+- Progress is `S.grind`, in the progress key.
 
 ## Diagram workshop (Oficina de diagramas)
 

@@ -237,15 +237,17 @@ function skillLeft(k, noCalc) {
 // what it needs that can be done now: without calculations, only the questions without them (the rest waits for paper)
 const skillLeftNow = k => { const np = noCalcNow(); return skillLeft(k, np).filter(q => !np || !q.calc); };
 // A type with diagram exercises (app-build.js) is ready only when they are done too; each one weighs BD_W questions.
-const BD_W = 5;
+// A type with a key problem (app-problems.js) is ready only once one was solved alone, as on the written exam: PB_W questions.
+const BD_W = 5, PB_W = 5;
 function readiness(k) {
   const qs = skillQs(k), need = skillNeed(qs), left = skillLeft(k).length; let ok = 0, pend = 0, tried = 0;
   qs.forEach(q => { const s = peek(q.id); const p = isPending(q.id);
     if (s.c || s.w || s.ew) tried++; if (p) pend++; else if (s.c) ok++; });
   const B = bdNeed(k), bd = B.filter(bdDone).length, bdLeft = B.length - bd, bdTried = B.some(bdTouched);
-  const state = !qs.length && !B.length ? 'none' : !left && !bdLeft ? 'ready' : tried || bdTried ? 'training' : 'todo';
-  const W = need + B.length * BD_W;
-  return { total: qs.length + B.length, need, left, done: need - Math.min(need, left), ok, pend, state, bn: B.length, bd, bdLeft, pct: W ? (need - Math.min(need, left) + bd * BD_W) / W : 0 };
+  const p = pbOfSkill(k), pbn = p ? 1 : 0, pbOk = p && pbSolved(p) ? 1 : 0, pbTried = !!(p && S.prob.t[p.id]);
+  const state = !qs.length && !B.length ? 'none' : !left && !bdLeft && pbOk === pbn ? 'ready' : tried || bdTried || pbTried ? 'training' : 'todo';
+  const W = need + B.length * BD_W + pbn * PB_W;
+  return { total: qs.length + B.length, need, left, done: need - Math.min(need, left), ok, pend, state, bn: B.length, bd, bdLeft, pb: p, pbLeft: pbn - pbOk, pct: W ? (need - Math.min(need, left) + bd * BD_W + pbOk * PB_W) / W : 0 };
 }
 // Readiness of the part, weighted by how often each type came up; and the type to train next
 // Open-book exam (C.exam.book): the cheat sheet opens while practising and in the mock exam, as the real sheet would
@@ -309,7 +311,7 @@ function renderView() {
   fxClose();
   if (view.name !== 'build' && bdCtl) { bdCtl.destroy(); bdCtl = null; }   // leaving a diagram exercise keeps it where it stopped
   const v = C || view.name === 'sync' ? view.name : 'courses';
-  const html = v === 'courses' ? Courses() : v === 'home' ? Home() : v === 'quiz' ? Quiz() : v === 'lesson' ? LessonScreen() : v === 'results' ? Results() : v === 'library' ? Library() : v === 'reader' ? Reader() : v === 'bank' ? Bank() : v === 'notes' ? Notes() : v === 'learnpick' ? LearnPick() : v === 'reviewpick' ? ReviewPick() : v === 'examreview' ? ExamReview() : v === 'routepick' ? RoutePick() : v === 'brief' ? BriefScreen() : v === 'sync' ? Sync() : v === 'ready' ? Ready() : v === 'past' ? Past() : v === 'sheet' ? Sheet() : v === 'formulas' ? Formulas() : v === 'recap' ? Recap() : v === 'prob' ? ProblemPick() : v === 'problem' ? Problem() : v === 'glab' ? GraphLab() : v === 'opens' ? OpenList() : v === 'open' ? OpenScreen() : v === 'builds' ? BuildList() : v === 'build' ? BuildScreen() : Home();
+  const html = v === 'courses' ? Courses() : v === 'home' ? Home() : v === 'quiz' ? Quiz() : v === 'lesson' ? LessonScreen() : v === 'results' ? Results() : v === 'library' ? Library() : v === 'reader' ? Reader() : v === 'bank' ? Bank() : v === 'notes' ? Notes() : v === 'learnpick' ? LearnPick() : v === 'reviewpick' ? ReviewPick() : v === 'examreview' ? ExamReview() : v === 'routepick' ? RoutePick() : v === 'brief' ? BriefScreen() : v === 'sync' ? Sync() : v === 'ready' ? Ready() : v === 'past' ? Past() : v === 'sheet' ? Sheet() : v === 'formulas' ? Formulas() : v === 'recap' ? Recap() : v === 'prob' ? ProblemPick() : v === 'problem' ? Problem() : v === 'glab' ? GraphLab() : v === 'opens' ? OpenList() : v === 'open' ? OpenScreen() : v === 'grind' ? Grind() : v === 'builds' ? BuildList() : v === 'build' ? BuildScreen() : Home();
   document.documentElement.dataset.course = C && v !== 'courses' && v !== 'sync' ? C.id : '';
   $app.classList.toggle('wide', WIDE_VIEWS.includes(v));   // side-by-side screens get the room a wide window has
   $app.innerHTML = Top() + html;
@@ -319,6 +321,7 @@ function renderView() {
   if (v === 'problem') afterProblemRender();
   if (v === 'glab') afterGraphLabRender();
   if (v === 'build') afterBuildRender();
+  if (v === 'grind') afterGrindRender();
   calcSync();
 }
 const toast = (msg) => { const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg; document.body.appendChild(t); setTimeout(() => t.remove(), 2600); };
@@ -394,7 +397,7 @@ function Home() {
   const PBS = pbTypes(), BDS = bdPartList(), OPS = opList();
   const prep = [
     BDS.length ? ['builds', 'Oficina de diagramas', 'Do texto ao diagrama: constróis peça a peça, no dia seguinte desenhas sozinho no papel e corriges com a grelha.', `${BDS.filter(bdDone).length}/${BDS.length} pronto${BDS.length === 1 ? '' : 's'}`, glyph('pen')] : null,
-    PBS.length ? ['prob', 'Problemas-chave', 'Os grandes problemas do exame, feitos por ti: escreves os valores, pedes pistas se encravares, e o que já sabes passa a vir feito.', `${PBS.filter(p => S.prob.t[p.id] && S.prob.t[p.id].done).length}/${PBS.length} pronto${PBS.length === 1 ? '' : 's'}`, glyph('star')] : null,
+    PBS.length ? ['prob', 'Problemas-chave', 'Os grandes problemas do exame, feitos por ti: escreves os valores, pedes pistas se encravares, e o que já sabes passa a vir feito.', `${PBS.filter(pbSolved).length}/${PBS.length} pronto${PBS.length === 1 ? '' : 's'}`, glyph('star')] : null,
     OPS.length ? ['opens', 'Perguntas abertas', 'As perguntas de escrever do exame: respondes, vês a resolução e marcas ponto a ponto o que acertaste.', `${OPS.filter(opDone).length}/${OPS.length} feitas`, glyph('pen')] : null,
     RS && RS.rows.length ? ['ready', 'Prontidão', 'A checklist dos tipos de problema que saem nos exames, com o teu estado em cada um.', `${RS.ready}/${RS.rows.length} tipos prontos`, glyph('flag')] : null,
     PG.length ? ['past', 'Exames anteriores', 'Cada exame, pela ordem original, com as perguntas reescritas aqui. Os problemas grandes vêm por partes.', `${PG.length} exame${PG.length === 1 ? '' : 's'}`, glyph('clock')] : null,

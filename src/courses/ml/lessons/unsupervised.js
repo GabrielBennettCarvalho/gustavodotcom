@@ -128,6 +128,22 @@ STUDY.lessons('ml', [
   <li><b>Gaussiano</b> com σ = 1: ‖x − x<sub>i</sub>‖² = (1 − 3)² + (2 − 1)² = 5 → k = exp(−5/2) ≈ 0,082. Pontos longe dão perto de 0, iguais dão 1.</li></ul>
   <p>Uma SVM com kernel gaussiano parece uma rede RBF, e com kernel sigmoide uma rede de duas camadas, mas o número de “neurónios” (vetores de suporte) é decidido pelo treino.</p>`,
   key: 'k(x, xᵢ) = Φ(x)ᵀΦ(xᵢ) sem calcular Φ. Polinomial (xᵀxᵢ + 1)ᵖ, gaussiano exp(−‖x − xᵢ‖²/2σ²).' },
+{ id: 's-rbf', t: 'svm', title: 'Redes RBF (matéria antiga)',
+  html: `<p>As redes RBF saíram nos dois exames de 2021/22, mas os slides atuais só falam delas de passagem. Deixa esta lição para o fim.</p>
+  <p>Uma rede RBF junta duas coisas que já conheces: o <b>k-means</b> escolhe os centros e uma unidade simples, como o <b>perceptrão</b>, decide.</p>
+  <ol><li><b>Camada escondida</b>: uma unidade por cluster. Em vez de wᵀx, mede a proximidade ao centro: <b>φ<sub>k</sub>(x) = exp(−‖x − c<sub>k</sub>‖²/(2σ²))</b>. Vale 1 em cima do centro e cai para 0 ao afastar-se.</li>
+  <li><b>Saída</b>: uma unidade normal, com bias, aplicada a (1, φ₁(x), φ₂(x), …).</li></ol>
+  <p><b>Exemplo</b>: centros c₁ = (0, 0) e c₂ = (3, 0), σ = 1 e x = (1, 0).</p>
+  <ul><li>‖x − c₁‖² = 1 → φ₁ = exp(−1/2) = 0,607.</li>
+  <li>‖x − c₂‖² = 4 → φ₂ = exp(−4/2) = 0,135.</li>
+  <li>A saída recebe (1; 0,607; 0,135): x está mais perto do 1.º centro.</li></ul>
+  <p>Neste espaço novo, classes que não se separavam com uma reta podem passar a separar-se.</p>
+  <!--card--><p><b>Treinar em duas fases.</b> Primeiro o k-means dá os centros, sem olhar para as classes. Depois os centros ficam fixos e treinam-se só os pesos da saída, com a regra do costume, mas usando φ(x) no lugar de x. Para o perceptrão: w ← w + η(t − o)·(1, φ₁, φ₂, …).</p>
+  <p><b>Contar parâmetros</b>, com entradas de dimensão m e k clusters:</p>
+  <ul><li>Cada unidade escondida tem o centro (m valores) e a variância (1 valor): m + 1. A camada tem <b>k(m + 1)</b>.</li>
+  <li>Uma saída tem mais k pesos e 1 bias.</li></ul>
+  <p>Mais clusters dão mais parâmetros, e por isso mais risco de overfitting.</p>`,
+  key: 'φₖ(x) = exp(−‖x − cₖ‖²/(2σ²)), com os centros do k-means; a saída é uma unidade normal sobre (1, φ₁, φ₂, …).' },
 
 /* ---------------- DEEP LEARNING ---------------- */
 { id: 'dl-why', t: 'deep', title: 'Redes profundas e o gradiente que desaparece',

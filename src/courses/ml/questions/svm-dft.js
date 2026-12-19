@@ -67,4 +67,28 @@ STUDY.questions('ml', [
   o: ['12, um por vetor de suporte', '500, um por exemplo de treino', '1, com o vetor w já calculado', '500², a matriz de Gram toda'], a: 0,
   e: 'o = sgn(Σᵢ αᵢtᵢ k(x, xᵢ) + b), e αᵢ = 0 em todos os pontos que não são vetores de suporte: só os **12** contam. Com RBF não há um w explícito (Φ tem dimensão infinita), por isso não dá para calcular wᵀx diretamente.',
   w: { 1: 'Os exemplos com αᵢ = 0 não entram na soma.', 2: 'Com kernel RBF, w vive num espaço de dimensão infinita: não se calcula.', 3: 'A matriz de Gram serve para treinar, não para classificar um ponto.' } },
+
+/* ===== REDES RBF =====
+   Asked in both 2021/22 exams, but only mentioned in passing in the current slides: supplementary on purpose.
+   That is why their "src" does not start with the name of the exam. */
+{ id: 'rb-01', t: 'svm', l: 1, les: 's-rbf', card: 1,
+  q: 'Numa rede RBF, o que mede cada unidade da camada escondida?',
+  o: ['A proximidade de x a um centro', 'O lado de um hiperplano onde x está', 'A probabilidade de cada classe', 'A variância de um dos atributos'], a: 0,
+  e: 'φₖ(x) = exp(−‖x − cₖ‖²/(2σ²)) vale 1 em cima do centro e cai para 0 ao longe. É uma medida de **proximidade**, e não uma soma pesada das entradas.',
+  w: { 1: 'Isso é o que faz uma unidade de uma MLP, com wᵀx + b.' } },
+{ id: 'rb-02', t: 'svm', l: 3, les: 's-rbf', card: 2, src: 'Matéria antiga (Exame 2 2021/22, 4)',
+  q: 'Uma rede RBF recebe m atributos e tem k clusters, cada um com o seu centro e a sua variância. Quantos parâmetros tem a camada escondida?',
+  o: ['k(m + 1)', 'k + m + 1', 'm(k + 1)', 'k·m'], a: 0,
+  e: 'Cada cluster tem um centro com m coordenadas e 1 variância: m + 1 parâmetros. Com k clusters são **k(m + 1)**. A saída soma-lhes ainda os seus pesos e o bias.',
+  w: { 2: 'Trocaste os papéis: há k unidades, cada uma com m + 1 parâmetros.', 3: 'Faltou a variância de cada cluster.' } },
+{ id: 'x22-rbf-1', t: 'svm', l: 3, les: 's-rbf', card: 1, calc: true, ch: 'x22-rbf', step: '1/2', src: 'Matéria antiga (Exame 1 2021/22, 5.b)',
+  q: 'Rede RBF com centros c₁ = (2, 2, 0, 0) e c₂ = (0, 0, 0, 2) e σ = 1. Quanto valem (φ₁; φ₂) para x = (1, 2, 0, 0)?',
+  o: ['(0,607; 0,011)', '(0,607; 0,223)', '(0,368; 0,0001)', '(0,011; 0,607)'], a: 0,
+  e: '**Dados:** φₖ(x) = exp(−‖x − cₖ‖²/(2σ²)), σ = 1, x = (1, 2, 0, 0).\n**1. Distância a c₁ ao quadrado:** (1 − 2)² + 0 + 0 + 0 = 1 → φ₁ = exp(−1/2) = **0,607**.\n**2. Distância a c₂ ao quadrado:** 1² + 2² + 0 + (0 − 2)² = 9 → φ₂ = exp(−9/2) = **0,011**.\nx está perto de c₁ e longe de c₂, e os valores mostram isso.',
+  w: { 1: 'Em φ₂ usaste a distância 3 em vez do quadrado, 9.', 2: 'Faltou dividir por 2σ² = 2.', 3: 'Trocaste os centros: x está mais perto de c₁.' } },
+{ id: 'x22-rbf-2', t: 'svm', l: 4, les: 's-rbf', card: 2, calc: true, ch: 'x22-rbf', step: '2/2', src: 'Matéria antiga (Exame 1 2021/22, 5.b)',
+  q: 'A saída de uma rede RBF é um perceptrão (sinal, −1 ou 1) com todos os pesos a −1, bias incluído, e η = 1. Chega um exemplo com (φ₁; φ₂) = (0,607; 0,011) e alvo t = 1. Como ficam os pesos (bias primeiro)?',
+  o: ['(1; 0,21; −0,98)', '(0; −0,39; −0,99)', '(−3; −2,21; −1,02)', '(−1; −1; −1)'], a: 0,
+  e: '**Dados:** w = (−1, −1, −1), φ = (1; 0,607; 0,011), t = 1, η = 1.\n**1. Saída:** net = −1 − 0,607 − 0,011 = −1,618 → o = −1. Errou.\n**2. Erro:** t − o = 1 − (−1) = 2.\n**3. Atualizar:** w + η·2·φ = (−1 + 2; −1 + 1,214; −1 + 0,022) = **(1; 0,21; −0,98)**.',
+  w: { 1: 'Usaste t − o = 1, mas a saída era −1: a diferença é 2.', 2: 'Sinal trocado: a regra soma η(t − o)·φ.', 3: 'Só não muda quando acerta, e aqui a saída era −1 com alvo 1.' } },
 ]);

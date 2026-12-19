@@ -7,19 +7,21 @@
      STUDY.labs(id, [ ... ])                           → graph labs: animated algorithms with a problem generator
      STUDY.builds(id, [ ... ])                         → diagram exercises (Oficina de diagramas, app-build.js)
      STUDY.opens(id, [ ... ])                          → open questions, marked by the student (app-open.js)
+     STUDY.grinds(id, [ ... ])                         → generated exercises, by exam type (Grind Mode, app-grind.js)
    The order of these calls doesn't matter. Each course is wrapped in its own scope by the build. */
 window.STUDY = (() => {
   const courses = {}, order = [];
   const get = id => {
-    if (!courses[id]) { order.push(id); courses[id] = { id, lessons: [], questions: [], problems: [], labs: [], builds: [], opens: [], extras: [] }; }
+    if (!courses[id]) { order.push(id); courses[id] = { id, lessons: [], questions: [], problems: [], labs: [], builds: [], opens: [], grinds: [], extras: [] }; }
     return courses[id];
   };
   return {
     courses, order,
-    course(cfg) { const c = get(cfg.id); const { lessons, questions, problems, labs, builds, opens } = c; Object.assign(c, cfg, { lessons, questions, problems, labs, builds, opens }); if (!c.extras) c.extras = []; },
+    course(cfg) { const c = get(cfg.id); const { lessons, questions, problems, labs, builds, opens, grinds } = c; Object.assign(c, cfg, { lessons, questions, problems, labs, builds, opens, grinds }); if (!c.extras) c.extras = []; },
     labs(id, arr) { get(id).labs.push(...arr); },
     builds(id, arr) { get(id).builds.push(...arr); },
     opens(id, arr) { get(id).opens.push(...arr); },
+    grinds(id, arr) { get(id).grinds.push(...arr); },
     lessons(id, arr) { get(id).lessons.push(...arr); },
     questions(id, arr) { get(id).questions.push(...arr); },
     problems(id, arr) { get(id).problems.push(...arr); },
